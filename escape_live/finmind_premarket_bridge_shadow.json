@@ -1,11 +1,11 @@
 {
-  "asof_taipei": "2026-11-27T13:07:05.820717+08:00",
+  "asof_taipei": "2026-11-30T05:50:20.241428+08:00",
   "escape_formal_state": "UNVERIFIED_NO_FRESH_CANONICAL_PACKET",
   "finmind": {
     "canonical_previous_twse_date": "2026-11-27",
     "context_digest": "1355c1a142cf790afe6038a6220cf1831dc3e74d102d63bcca610d2a417a17c8",
     "current_session_coverage": 1.0,
-    "data_role": "CURRENT_INTRADAY_OBSERVATION",
+    "data_role": "PREVIOUS_COMPLETED_TW_SESSION",
     "existing_transport": "taiwan_stock_tick_snapshot",
     "generated_at_taipei": "2026-11-27T13:01:05.151817+08:00",
     "latest_source_taipei": "2026-11-27T13:01:05+08:00",
@@ -44,7 +44,7 @@
   },
   "schema": "HENGCE_FINMIND_PREMARKET_BRIDGE_V1",
   "status": "PASS_READ_ONLY_CONTEXT",
-  "target_tw_date": "2026-11-27",
+  "target_tw_date": "2026-11-30",
   "two_time_scale_display": {
     "decision_policy": {
       "formal_escape_effect": "NONE",
@@ -71,7 +71,7 @@
       "title": "長期資金環境"
     },
     "schema": "HENGCE_TWO_TIME_SCALE_ENVIRONMENT_DISPLAY_V1",
-    "target_tw_date": "2026-11-27",
+    "target_tw_date": "2026-11-30",
     "today_market_environment": {
       "allowed_labels": [
         "強烈偏多",
