@@ -5840,7 +5840,7 @@
       "status": "NOT_PROVIDED"
     },
     "finmind_shadow": {
-      "latest_source_timestamp": "2026-11-30 11:29:31.000000",
+      "latest_source_timestamp": "2026-11-30 11:31:48.000000",
       "original_recorded_state": "SHADOW_CONTEXT_READY_NO_FORMAL_AUTHORITY",
       "role": "INTRADAY_PRICE_LIQUIDITY_SHADOW_ONLY",
       "status": "SHADOW_CONTEXT_READY_NO_FORMAL_AUTHORITY"
@@ -5866,9 +5866,9 @@
         "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
         "expected_us_session": "2026-11-27",
         "observation_window": "ANYTIME_SOURCE_ONLY",
-        "observed_at_taipei": "2026-11-30T11:27:47.946262+08:00",
+        "observed_at_taipei": "2026-11-30T11:30:46.487275+08:00",
         "preopen_forecast_authority": false,
-        "source_observation_sha256": "780e0c2356d50336046754db50f6c132ff0424e32897e12200dc9c266ef66784",
+        "source_observation_sha256": "c2b03094a2872c3a0bf7666a3afb1291ea7344b6d38172fdecb4baf7e0ea2d90",
         "sox": {
           "change_pct": 4.6935,
           "latest_close": 9186.70589758349,
@@ -5890,9 +5890,9 @@
         "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
         "expected_us_session": "2026-11-27",
         "observation_window": "ANYTIME_SOURCE_ONLY",
-        "observed_at_taipei": "2026-11-30T11:27:47.946262+08:00",
+        "observed_at_taipei": "2026-11-30T11:30:46.487275+08:00",
         "preopen_forecast_authority": false,
-        "source_observation_sha256": "780e0c2356d50336046754db50f6c132ff0424e32897e12200dc9c266ef66784",
+        "source_observation_sha256": "c2b03094a2872c3a0bf7666a3afb1291ea7344b6d38172fdecb4baf7e0ea2d90",
         "sox": {
           "change_pct": 4.6935,
           "latest_close": 9186.70589758349,
