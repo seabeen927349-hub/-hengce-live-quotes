@@ -1,0 +1,53 @@
+{
+  "system": "HENGCE",
+  "artifact": "EOD_TO_CANONICAL_HISTORICAL_MOTHER_BRIDGE_RECEIPT",
+  "target_date": "2026-11-30",
+  "status": "PASS",
+  "second_mother": false,
+  "model_authority_created": false,
+  "trade_authority_created": false,
+  "mother_latest_date": "2026-11-30",
+  "mother_sha256": "73d5291d32e702fdfca0d0340a6ec5cfe4afd39f938a9e713f1a26e517418ac0",
+  "mother_rows": 1047361,
+  "promoted_legs": [
+    "price",
+    "institutional",
+    "margin"
+  ],
+  "promoted_leg_sha256": {
+    "price": "358aeb632ce335c21fa3e560b952945efd19133a24d48085221b1e003d361506",
+    "institutional": "d8adbe022293a99ec9400826f2eacfb57a4594599dc22c46253c1e43fe6afa02",
+    "margin": "66e9b6047ea491a4aeab7cb50bd7d8bec91bbc18b303088456648344a5582b49"
+  },
+  "canonical_mother_path": "/HENGCE_CANONICAL/HENGCE_2026_HIST_MOTHER.csv",
+  "canonical_receipt": "/HENGCE_CANONICAL/HENGCE_HIST_MOTHER_INCREMENTAL_RECEIPT_20261130.json",
+  "canonical_integrity": "PASS",
+  "source_run_id": 46430397448,
+  "source_artifact_id": 15383974809,
+  "verified_library_readback": true,
+  "target_mother_rows": 1092,
+  "target_margin_matched_rows": 1063,
+  "missing_margin_rows": 29,
+  "missing_institutional_rows": 14,
+  "verified_at_taipei": "2026-11-30T22:40:00.990718+08:00",
+  "pending_legs": [],
+  "canonical_leg_sha256": {
+    "price": "9accfb99e6acf2f9bada1c57c567fc7bef491b632b9b3fed542c7d0bc428dbdf",
+    "institutional": "d0a5e173da1d48650f4b1f3feaf7b393322ae68d9dc5c02f108181b8396b55ba",
+    "margin": "b9a4840aa321e1eb15e358717bd7651789608dedcec2a6aef7522f7050c68116"
+  },
+  "rule": "PRICE_ROW_UNIVERSE_LEFT_JOIN_MARGIN_AND_INSTITUTIONAL_MISSING_EVIDENCE_NULL",
+  "missing_evidence_is_null": true,
+  "formal_daily_close_ready": true,
+  "three_leg_complete": true,
+  "integrity_result": "/HENGCE_CANONICAL/HENGCE_CANONICAL_INTEGRITY_RESULT_20261130.json",
+  "integrity_status": "PASS",
+  "model_or_schema_mutated": false,
+  "updated_at_taipei": "2026-11-30T22:40:00.990718+08:00",
+  "source_eod_path": "eod/20261130",
+  "source_workflow_run_id": 46430397448,
+  "target_price_rows": 1092,
+  "target_institutional_rows": 1078,
+  "target_margin_rows": 1063,
+  "canonical_library_incremental_receipt": "/HENGCE_CANONICAL/HENGCE_HIST_MOTHER_INCREMENTAL_RECEIPT_20261130.json"
+}
