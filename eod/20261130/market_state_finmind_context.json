@@ -1,0 +1,161 @@
+{
+  "artifact": "MARKET_STATE_FINMIND_DERIVED_CONTEXT",
+  "authority": "RESEARCH_SHADOW_DESCRIPTIVE_CONTEXT_ONLY_NO_MODEL_OR_TRADING_AUTHORITY",
+  "capital_effect": "NONE",
+  "context_snapshot_digest_sha256": "56f5fedb6717cdbf508a7a586de2bc1e102f130579da75278f7f061516cc7f2d",
+  "coverage_gate": {
+    "twse_snapshot_presence_min": 0.98
+  },
+  "data_vessel": "EXISTING_HENGCE_ORIGINAL_EOD_VESSEL",
+  "electronics100_membership": {
+    "path": "hengce/legacy/live_universe.json",
+    "role": "DIAGNOSTIC_ONLY",
+    "version": "HENGCE_TWSE_ELECTRONICS100_20261130"
+  },
+  "escape_effect": "NONE",
+  "finmind_endpoint": "taiwan_stock_tick_snapshot",
+  "formal_classifier_effect": "NONE",
+  "formal_market_state_classifier": "hengce/market_state/HENGCE_MARKET_STATE_CLASSIFIER_FREEZE_v1_0_20261102.json",
+  "forward_outcomes_used": false,
+  "market_scope_definition": "TWSE_CURRENT_LISTED_ORDINARY_EQUITIES_ONLY_EXCLUDES_TPEX_AND_EMERGING",
+  "membership_authority": "OFFICIAL_TWSE_CURRENT_MASTER",
+  "observed_at_taipei": "2026-11-30T21:52:59.117662+08:00",
+  "payload_sha256": "6a7e0847910c98b2dfc87353321a4cd491dcf95f385668df5b2a5e6cf40344b2",
+  "per_ticker_vendor_rows_persisted": false,
+  "primary_scope": "twse_all_listed_equities",
+  "promotion_required_before_formal_use": true,
+  "raw_membership_rows_persisted": false,
+  "raw_vendor_snapshot_persisted": false,
+  "schema": "HENGCE_MARKET_STATE_FINMIND_DERIVED_CONTEXT_V5",
+  "scopes": {
+    "hengce_electronics100_diagnostic": {
+      "abs_change_rate_median_vendor_units": 7.5600000000000005,
+      "advancing_count": 95,
+      "advancing_share": 0.95,
+      "breadth_balance": 0.9,
+      "change_rate_eligible_count": 100,
+      "change_rate_mean_vendor_units": 6.6678,
+      "change_rate_median_vendor_units": 7.5600000000000005,
+      "change_rate_q25_vendor_units": 4.4875,
+      "change_rate_q75_vendor_units": 9.835,
+      "close_at_or_above_average_price_share": 0.85,
+      "close_at_or_above_open_share": 0.82,
+      "current_date_coverage_ratio": 1.0,
+      "current_date_row_count": 100,
+      "declining_count": 5,
+      "declining_share": 0.05,
+      "missing_code_count": 0,
+      "missing_code_sample": [],
+      "raw_rows_persisted": false,
+      "requested_code_count": 100,
+      "scope": "HENGCE_ELECTRONICS100_DIAGNOSTIC_ONLY",
+      "snapshot_presence_ratio": 1.0,
+      "snapshot_present_count": 100,
+      "stale_code_count": 0,
+      "stale_code_sample": [],
+      "turnover_top10_share": 0.501184928953568,
+      "turnover_total_vendor_units": 689664281170.0,
+      "unchanged_count": 0,
+      "volume_ratio_eligible_count": 100,
+      "volume_ratio_median": 1.2149999999999999,
+      "volume_ratio_q75": 1.705,
+      "volume_ratio_q90": 2.1280000000000014
+    },
+    "twse_all_listed_equities": {
+      "abs_change_rate_median_vendor_units": 1.84,
+      "advancing_count": 789,
+      "advancing_share": 0.7251838235294118,
+      "breadth_balance": 0.5091911764705882,
+      "change_rate_eligible_count": 1088,
+      "change_rate_mean_vendor_units": 2.55703125,
+      "change_rate_median_vendor_units": 1.44,
+      "change_rate_q25_vendor_units": 0.0,
+      "change_rate_q75_vendor_units": 4.9925,
+      "close_at_or_above_average_price_share": 0.6214219759926131,
+      "close_at_or_above_open_share": 0.6176470588235294,
+      "current_date_coverage_ratio": 1.0,
+      "current_date_row_count": 1088,
+      "declining_count": 235,
+      "declining_share": 0.21599264705882354,
+      "missing_code_count": 0,
+      "missing_code_sample": [],
+      "raw_rows_persisted": false,
+      "requested_code_count": 1088,
+      "scope": "TWSE_CURRENT_LISTED_ORDINARY_EQUITIES",
+      "snapshot_presence_ratio": 1.0,
+      "snapshot_present_count": 1088,
+      "stale_code_count": 0,
+      "stale_code_sample": [],
+      "turnover_top10_share": 0.39670409252230304,
+      "turnover_total_vendor_units": 902318827250.0,
+      "unchanged_count": 64,
+      "volume_ratio_eligible_count": 1088,
+      "volume_ratio_median": 1.25,
+      "volume_ratio_q75": 1.77,
+      "volume_ratio_q90": 2.41
+    }
+  },
+  "selection_effect": "NONE",
+  "source_revision_class": "FORWARD_COLLECTED_VENDOR_SNAPSHOT",
+  "source_snapshot_audit_digest_sha256": "751438e47500255996166ccf84a83d6c66ef34fa24bd8e91dcca42722021e391",
+  "source_snapshot_latest_timestamp": "2026-11-30 20:02:35.000000",
+  "system": "HENGCE",
+  "target_date": "2026-11-30",
+  "trading_effect": "NONE",
+  "twse_membership": {
+    "emerging_included": false,
+    "finmind_membership_used": false,
+    "market_scope_rule": "twse_only_excludes_tpex_and_emerging",
+    "membership_authority": "OFFICIAL_TWSE_CURRENT_MASTER",
+    "membership_endpoint": "https://openapi.twse.com.tw/v1/opendata/t187ap03_L",
+    "membership_sha256": "954eac36fce3e8e8f0e7fe0125521a4308f9933d80b8738cf7736f642900aff4",
+    "raw_membership_rows_persisted": false,
+    "target_date": "2026-11-30",
+    "tdr_excluded_count": 4,
+    "tdr_exclusion_meta": [
+      {
+        "code": "9103",
+        "industry": "91",
+        "markers": {
+          "full_name_depositary_receipt": false,
+          "industry_91": true,
+          "short_name_dr": true
+        },
+        "short_name": "美德醫療-DR"
+      },
+      {
+        "code": "9105",
+        "industry": "91",
+        "markers": {
+          "full_name_depositary_receipt": false,
+          "industry_91": true,
+          "short_name_dr": true
+        },
+        "short_name": "泰金寶-DR"
+      },
+      {
+        "code": "9110",
+        "industry": "91",
+        "markers": {
+          "full_name_depositary_receipt": false,
+          "industry_91": true,
+          "short_name_dr": true
+        },
+        "short_name": "越南控-DR"
+      },
+      {
+        "code": "9136",
+        "industry": "91",
+        "markers": {
+          "full_name_depositary_receipt": false,
+          "industry_91": true,
+          "short_name_dr": true
+        },
+        "short_name": "巨騰-DR"
+      }
+    ],
+    "tpex_included": false,
+    "twse_count": 1088,
+    "twse_master_report_date": "1151129"
+  }
+}
