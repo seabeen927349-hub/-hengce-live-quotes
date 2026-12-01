@@ -1,9 +1,9 @@
 {
   "schema_version": 3,
   "service": "HENGCE TWSE ELECTRONICS 100 LIVE QUOTES",
-  "snapshot_id": "20261202T005739+0800",
-  "generated_at_taipei": "2026-12-02T01:00:16.396138+08:00",
-  "cache_expires_at_taipei": "2026-12-02T01:07:39.181341+08:00",
+  "snapshot_id": "20261202T071749+0800",
+  "generated_at_taipei": "2026-12-02T07:20:25.958683+08:00",
+  "cache_expires_at_taipei": "2026-12-02T07:27:49.746284+08:00",
   "cache_ttl_seconds": 600,
   "market_phase": "preopen",
   "universe_policy": "TWSE_LISTED_ELECTRONICS_100_HARD_BIND",
