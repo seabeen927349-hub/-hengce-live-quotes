@@ -1,10 +1,10 @@
 {
   "system": "HENGCE",
   "artifact": "LEGACY_LIVE_UNIVERSE",
-  "version": "HENGCE_TWSE_ELECTRONICS100_20261130",
-  "generated_at_taipei": "2026-11-30T17:04:32.119088+08:00",
-  "target_date": "2026-11-30",
-  "source_run_id": "HENGCE_TWSE_ELECTRONICS100_20261130",
+  "version": "HENGCE_TWSE_ELECTRONICS100_20261202",
+  "generated_at_taipei": "2026-12-02T00:41:48.725090+08:00",
+  "target_date": "2026-12-02",
+  "source_run_id": "HENGCE_TWSE_ELECTRONICS100_20261202",
   "policy": "TWSE_LISTED_ELECTRONICS_100_HARD_BIND",
   "scope": "TWSE_LISTED_ELECTRONICS_ONLY",
   "authority": "QUOTE_TRANSPORT_MEMBERSHIP_ONLY_NO_MODEL_RANKING_AUTHORITY",
@@ -21,7 +21,7 @@
   ],
   "liquidity_source": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
   "liquidity_source_status": "PASS",
-  "liquidity_source_date": "1151127",
+  "liquidity_source_date": "1151130",
   "requested_count": 100,
   "pin_count": 7,
   "valid_pins": [
@@ -44,97 +44,97 @@
     "6415",
     "2330",
     "2454",
-    "3037",
+    "8046",
     "2308",
     "2383",
-    "8046",
     "2327",
-    "3017",
-    "6669",
-    "3008",
-    "3189",
-    "2408",
-    "2303",
-    "2368",
-    "3661",
+    "3037",
     "3711",
-    "2313",
-    "2345",
-    "3653",
-    "2412",
     "2317",
-    "2059",
+    "3189",
+    "3017",
+    "2345",
+    "2303",
+    "3533",
+    "2368",
+    "2408",
+    "6669",
+    "2344",
+    "3008",
+    "3661",
+    "6213",
+    "2412",
     "6285",
     "3665",
-    "6213",
+    "2059",
     "3443",
-    "2344",
     "4958",
-    "3026",
-    "2492",
-    "3406",
-    "7769",
-    "2355",
-    "6672",
+    "2379",
     "2449",
     "2301",
-    "3715",
+    "3653",
     "3231",
-    "6515",
-    "2409",
+    "2313",
+    "7769",
     "2382",
-    "6770",
-    "6805",
-    "2357",
+    "3026",
     "2360",
     "3481",
-    "2379",
-    "2337",
-    "2451",
-    "8039",
-    "6442",
-    "2376",
-    "2466",
-    "3034",
-    "2455",
-    "3006",
-    "2468",
-    "3044",
-    "3450",
-    "6271",
-    "3045",
-    "2367",
-    "2413",
-    "3036",
-    "6531",
-    "2356",
-    "3533",
+    "2357",
     "4916",
+    "2376",
+    "6770",
+    "3006",
+    "3715",
+    "6672",
+    "2355",
+    "2492",
+    "2337",
+    "3044",
+    "3045",
+    "2409",
+    "3034",
+    "3406",
     "2395",
-    "3702",
+    "2413",
+    "2468",
+    "6531",
+    "6442",
+    "6805",
     "3701",
     "2316",
+    "2455",
+    "6515",
+    "3450",
     "2404",
-    "8150",
-    "7788",
-    "2465",
-    "4977",
-    "6269",
-    "6426",
-    "6239",
-    "2385",
-    "3035",
-    "8028",
-    "2471",
-    "3305",
-    "6139",
-    "2324",
-    "6443",
     "4904",
+    "3036",
+    "2356",
+    "2451",
+    "4938",
+    "6271",
+    "6239",
+    "8150",
+    "6139",
+    "8039",
+    "7788",
+    "2471",
+    "3702",
+    "2324",
+    "2465",
+    "6269",
+    "6443",
     "2347",
-    "6526",
-    "8210",
-    "2464"
+    "4977",
+    "3035",
+    "5434",
+    "3016",
+    "7711",
+    "2367",
+    "2377",
+    "2464",
+    "6426",
+    "3019"
   ],
   "rows": [
     {
@@ -144,7 +144,7 @@
       "industry_code": "26",
       "selection_rank": 1,
       "selection_reason": "HENGCE_PIN",
-      "reference_trade_value": 745116665.0
+      "reference_trade_value": 1183195037.0
     },
     {
       "Ticker": "3029",
@@ -153,7 +153,7 @@
       "industry_code": "30",
       "selection_rank": 2,
       "selection_reason": "HENGCE_PIN",
-      "reference_trade_value": 241091142.0
+      "reference_trade_value": 462193695.0
     },
     {
       "Ticker": "2493",
@@ -162,7 +162,7 @@
       "industry_code": "28",
       "selection_rank": 3,
       "selection_reason": "HENGCE_PIN",
-      "reference_trade_value": 82494563.0
+      "reference_trade_value": 97620161.0
     },
     {
       "Ticker": "8213",
@@ -171,7 +171,7 @@
       "industry_code": "28",
       "selection_rank": 4,
       "selection_reason": "HENGCE_PIN",
-      "reference_trade_value": 168326976.0
+      "reference_trade_value": 268515728.0
     },
     {
       "Ticker": "3042",
@@ -180,7 +180,7 @@
       "industry_code": "28",
       "selection_rank": 5,
       "selection_reason": "HENGCE_PIN",
-      "reference_trade_value": 639571391.0
+      "reference_trade_value": 1069205824.0
     },
     {
       "Ticker": "6257",
@@ -189,7 +189,7 @@
       "industry_code": "24",
       "selection_rank": 6,
       "selection_reason": "HENGCE_PIN",
-      "reference_trade_value": 420168427.0
+      "reference_trade_value": 681909224.0
     },
     {
       "Ticker": "6415",
@@ -198,7 +198,7 @@
       "industry_code": "24",
       "selection_rank": 7,
       "selection_reason": "HENGCE_PIN",
-      "reference_trade_value": 1163302247.0
+      "reference_trade_value": 1136245119.0
     },
     {
       "Ticker": "2330",
@@ -207,7 +207,7 @@
       "industry_code": "24",
       "selection_rank": 8,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 92160703370.0
+      "reference_trade_value": 152485849836.0
     },
     {
       "Ticker": "2454",
@@ -216,16 +216,16 @@
       "industry_code": "24",
       "selection_rank": 9,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 33079486550.0
+      "reference_trade_value": 55855164575.0
     },
     {
-      "Ticker": "3037",
-      "Name": "欣興",
+      "Ticker": "8046",
+      "Name": "南電",
       "market": "TWSE",
       "industry_code": "28",
       "selection_rank": 10,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 20527668350.0
+      "reference_trade_value": 33296531148.0
     },
     {
       "Ticker": "2308",
@@ -234,7 +234,7 @@
       "industry_code": "28",
       "selection_rank": 11,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 16772005605.0
+      "reference_trade_value": 27453792385.0
     },
     {
       "Ticker": "2383",
@@ -243,70 +243,70 @@
       "industry_code": "28",
       "selection_rank": 12,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 16266574250.0
-    },
-    {
-      "Ticker": "8046",
-      "Name": "南電",
-      "market": "TWSE",
-      "industry_code": "28",
-      "selection_rank": 13,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 16001478131.0
+      "reference_trade_value": 20290720200.0
     },
     {
       "Ticker": "2327",
       "Name": "國巨*",
       "market": "TWSE",
       "industry_code": "28",
+      "selection_rank": 13,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 19699339530.0
+    },
+    {
+      "Ticker": "3037",
+      "Name": "欣興",
+      "market": "TWSE",
+      "industry_code": "28",
       "selection_rank": 14,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 14392742915.0
+      "reference_trade_value": 18902357728.0
     },
     {
-      "Ticker": "3017",
-      "Name": "奇鋐",
+      "Ticker": "3711",
+      "Name": "日月光投控",
       "market": "TWSE",
-      "industry_code": "25",
+      "industry_code": "24",
       "selection_rank": 15,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 13235190155.0
+      "reference_trade_value": 18113621080.0
     },
     {
-      "Ticker": "6669",
-      "Name": "緯穎",
+      "Ticker": "2317",
+      "Name": "鴻海",
       "market": "TWSE",
-      "industry_code": "25",
+      "industry_code": "31",
       "selection_rank": 16,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 12188710255.0
-    },
-    {
-      "Ticker": "3008",
-      "Name": "大立光",
-      "market": "TWSE",
-      "industry_code": "26",
-      "selection_rank": 17,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 11780626360.0
+      "reference_trade_value": 16602549257.0
     },
     {
       "Ticker": "3189",
       "Name": "景碩",
       "market": "TWSE",
       "industry_code": "24",
-      "selection_rank": 18,
+      "selection_rank": 17,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 11663510963.0
+      "reference_trade_value": 15770130335.0
     },
     {
-      "Ticker": "2408",
-      "Name": "南亞科",
+      "Ticker": "3017",
+      "Name": "奇鋐",
       "market": "TWSE",
-      "industry_code": "24",
+      "industry_code": "25",
+      "selection_rank": 18,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 15527197410.0
+    },
+    {
+      "Ticker": "2345",
+      "Name": "智邦",
+      "market": "TWSE",
+      "industry_code": "27",
       "selection_rank": 19,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 10499867278.0
+      "reference_trade_value": 15383469070.0
     },
     {
       "Ticker": "2303",
@@ -315,88 +315,88 @@
       "industry_code": "24",
       "selection_rank": 20,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 10015607390.0
+      "reference_trade_value": 14914507407.0
+    },
+    {
+      "Ticker": "3533",
+      "Name": "嘉澤",
+      "market": "TWSE",
+      "industry_code": "28",
+      "selection_rank": 21,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 14162550880.0
     },
     {
       "Ticker": "2368",
       "Name": "金像電",
       "market": "TWSE",
       "industry_code": "28",
-      "selection_rank": 21,
+      "selection_rank": 22,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 10015448926.0
+      "reference_trade_value": 14122964166.0
+    },
+    {
+      "Ticker": "2408",
+      "Name": "南亞科",
+      "market": "TWSE",
+      "industry_code": "24",
+      "selection_rank": 23,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 14061047610.0
+    },
+    {
+      "Ticker": "6669",
+      "Name": "緯穎",
+      "market": "TWSE",
+      "industry_code": "25",
+      "selection_rank": 24,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 11826861545.0
+    },
+    {
+      "Ticker": "2344",
+      "Name": "華邦電",
+      "market": "TWSE",
+      "industry_code": "24",
+      "selection_rank": 25,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 11583330043.0
+    },
+    {
+      "Ticker": "3008",
+      "Name": "大立光",
+      "market": "TWSE",
+      "industry_code": "26",
+      "selection_rank": 26,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 11218987300.0
     },
     {
       "Ticker": "3661",
       "Name": "世芯-KY",
       "market": "TWSE",
       "industry_code": "24",
-      "selection_rank": 22,
+      "selection_rank": 27,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 9179650430.0
+      "reference_trade_value": 11068665540.0
     },
     {
-      "Ticker": "3711",
-      "Name": "日月光投控",
-      "market": "TWSE",
-      "industry_code": "24",
-      "selection_rank": 23,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 9061367770.0
-    },
-    {
-      "Ticker": "2313",
-      "Name": "華通",
+      "Ticker": "6213",
+      "Name": "聯茂",
       "market": "TWSE",
       "industry_code": "28",
-      "selection_rank": 24,
+      "selection_rank": 28,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 8880628519.0
-    },
-    {
-      "Ticker": "2345",
-      "Name": "智邦",
-      "market": "TWSE",
-      "industry_code": "27",
-      "selection_rank": 25,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 8331127280.0
-    },
-    {
-      "Ticker": "3653",
-      "Name": "健策",
-      "market": "TWSE",
-      "industry_code": "28",
-      "selection_rank": 26,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 7846825245.0
+      "reference_trade_value": 10508005812.0
     },
     {
       "Ticker": "2412",
       "Name": "中華電",
       "market": "TWSE",
       "industry_code": "27",
-      "selection_rank": 27,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 7768130888.0
-    },
-    {
-      "Ticker": "2317",
-      "Name": "鴻海",
-      "market": "TWSE",
-      "industry_code": "31",
-      "selection_rank": 28,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 7501659447.0
-    },
-    {
-      "Ticker": "2059",
-      "Name": "川湖",
-      "market": "TWSE",
-      "industry_code": "28",
       "selection_rank": 29,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 7428744730.0
+      "reference_trade_value": 10428582955.0
     },
     {
       "Ticker": "6285",
@@ -405,7 +405,7 @@
       "industry_code": "27",
       "selection_rank": 30,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 7370580519.0
+      "reference_trade_value": 9140930989.0
     },
     {
       "Ticker": "3665",
@@ -414,16 +414,16 @@
       "industry_code": "31",
       "selection_rank": 31,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 6532992860.0
+      "reference_trade_value": 8064531965.0
     },
     {
-      "Ticker": "6213",
-      "Name": "聯茂",
+      "Ticker": "2059",
+      "Name": "川湖",
       "market": "TWSE",
       "industry_code": "28",
       "selection_rank": 32,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 6374180516.0
+      "reference_trade_value": 6889110635.0
     },
     {
       "Ticker": "3443",
@@ -432,142 +432,142 @@
       "industry_code": "24",
       "selection_rank": 33,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 6049090485.0
-    },
-    {
-      "Ticker": "2344",
-      "Name": "華邦電",
-      "market": "TWSE",
-      "industry_code": "24",
-      "selection_rank": 34,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 6000449481.0
+      "reference_trade_value": 6591465660.0
     },
     {
       "Ticker": "4958",
       "Name": "臻鼎-KY",
       "market": "TWSE",
       "industry_code": "28",
-      "selection_rank": 35,
+      "selection_rank": 34,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 5862610247.0
+      "reference_trade_value": 6440668757.0
     },
     {
-      "Ticker": "3026",
-      "Name": "禾伸堂",
-      "market": "TWSE",
-      "industry_code": "28",
-      "selection_rank": 36,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 5537332565.0
-    },
-    {
-      "Ticker": "2492",
-      "Name": "華新科",
-      "market": "TWSE",
-      "industry_code": "28",
-      "selection_rank": 37,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 4411858281.0
-    },
-    {
-      "Ticker": "3406",
-      "Name": "玉晶光",
-      "market": "TWSE",
-      "industry_code": "26",
-      "selection_rank": 38,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 4107508450.0
-    },
-    {
-      "Ticker": "7769",
-      "Name": "鴻勁",
+      "Ticker": "2379",
+      "Name": "瑞昱",
       "market": "TWSE",
       "industry_code": "24",
-      "selection_rank": 39,
+      "selection_rank": 35,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 3950947370.0
-    },
-    {
-      "Ticker": "2355",
-      "Name": "敬鵬",
-      "market": "TWSE",
-      "industry_code": "28",
-      "selection_rank": 40,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 3680277957.0
-    },
-    {
-      "Ticker": "6672",
-      "Name": "騰輝電子-KY",
-      "market": "TWSE",
-      "industry_code": "28",
-      "selection_rank": 41,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 3636842020.0
+      "reference_trade_value": 6372681243.0
     },
     {
       "Ticker": "2449",
       "Name": "京元電子",
       "market": "TWSE",
       "industry_code": "24",
-      "selection_rank": 42,
+      "selection_rank": 36,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 3587751417.0
+      "reference_trade_value": 6092053877.0
     },
     {
       "Ticker": "2301",
       "Name": "光寶科",
       "market": "TWSE",
       "industry_code": "25",
-      "selection_rank": 43,
+      "selection_rank": 37,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 3377324348.0
+      "reference_trade_value": 5971718309.0
     },
     {
-      "Ticker": "3715",
-      "Name": "定穎投控",
+      "Ticker": "3653",
+      "Name": "健策",
       "market": "TWSE",
       "industry_code": "28",
-      "selection_rank": 44,
+      "selection_rank": 38,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 3320236593.0
+      "reference_trade_value": 5969628625.0
     },
     {
       "Ticker": "3231",
       "Name": "緯創",
       "market": "TWSE",
       "industry_code": "25",
-      "selection_rank": 45,
+      "selection_rank": 39,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 3245848651.0
+      "reference_trade_value": 5725396990.0
     },
     {
-      "Ticker": "6515",
-      "Name": "穎崴",
+      "Ticker": "2313",
+      "Name": "華通",
+      "market": "TWSE",
+      "industry_code": "28",
+      "selection_rank": 40,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 5528284365.0
+    },
+    {
+      "Ticker": "7769",
+      "Name": "鴻勁",
       "market": "TWSE",
       "industry_code": "24",
-      "selection_rank": 46,
+      "selection_rank": 41,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 3134687555.0
-    },
-    {
-      "Ticker": "2409",
-      "Name": "友達",
-      "market": "TWSE",
-      "industry_code": "26",
-      "selection_rank": 47,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 2811443015.0
+      "reference_trade_value": 5174108835.0
     },
     {
       "Ticker": "2382",
       "Name": "廣達",
       "market": "TWSE",
       "industry_code": "25",
+      "selection_rank": 42,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 4783190313.0
+    },
+    {
+      "Ticker": "3026",
+      "Name": "禾伸堂",
+      "market": "TWSE",
+      "industry_code": "28",
+      "selection_rank": 43,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 4729621787.0
+    },
+    {
+      "Ticker": "2360",
+      "Name": "致茂",
+      "market": "TWSE",
+      "industry_code": "31",
+      "selection_rank": 44,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 4670035225.0
+    },
+    {
+      "Ticker": "3481",
+      "Name": "群創",
+      "market": "TWSE",
+      "industry_code": "26",
+      "selection_rank": 45,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 4251004353.0
+    },
+    {
+      "Ticker": "2357",
+      "Name": "華碩",
+      "market": "TWSE",
+      "industry_code": "25",
+      "selection_rank": 46,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 4134713863.0
+    },
+    {
+      "Ticker": "4916",
+      "Name": "事欣科",
+      "market": "TWSE",
+      "industry_code": "25",
+      "selection_rank": 47,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 4085433155.0
+    },
+    {
+      "Ticker": "2376",
+      "Name": "技嘉",
+      "market": "TWSE",
+      "industry_code": "25",
       "selection_rank": 48,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 2599458160.0
+      "reference_trade_value": 3989120224.0
     },
     {
       "Ticker": "6770",
@@ -576,52 +576,52 @@
       "industry_code": "24",
       "selection_rank": 49,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 2523837898.0
+      "reference_trade_value": 3970174636.0
     },
     {
-      "Ticker": "6805",
-      "Name": "富世達",
-      "market": "TWSE",
-      "industry_code": "28",
-      "selection_rank": 50,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 2460167115.0
-    },
-    {
-      "Ticker": "2357",
-      "Name": "華碩",
-      "market": "TWSE",
-      "industry_code": "25",
-      "selection_rank": 51,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 2399526142.0
-    },
-    {
-      "Ticker": "2360",
-      "Name": "致茂",
-      "market": "TWSE",
-      "industry_code": "31",
-      "selection_rank": 52,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 2399420620.0
-    },
-    {
-      "Ticker": "3481",
-      "Name": "群創",
-      "market": "TWSE",
-      "industry_code": "26",
-      "selection_rank": 53,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 2363126531.0
-    },
-    {
-      "Ticker": "2379",
-      "Name": "瑞昱",
+      "Ticker": "3006",
+      "Name": "晶豪科",
       "market": "TWSE",
       "industry_code": "24",
+      "selection_rank": 50,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 3491954852.0
+    },
+    {
+      "Ticker": "3715",
+      "Name": "定穎投控",
+      "market": "TWSE",
+      "industry_code": "28",
+      "selection_rank": 51,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 3389622034.0
+    },
+    {
+      "Ticker": "6672",
+      "Name": "騰輝電子-KY",
+      "market": "TWSE",
+      "industry_code": "28",
+      "selection_rank": 52,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 3257939073.0
+    },
+    {
+      "Ticker": "2355",
+      "Name": "敬鵬",
+      "market": "TWSE",
+      "industry_code": "28",
+      "selection_rank": 53,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 3209865251.0
+    },
+    {
+      "Ticker": "2492",
+      "Name": "華新科",
+      "market": "TWSE",
+      "industry_code": "28",
       "selection_rank": 54,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 2230814547.0
+      "reference_trade_value": 3001297675.0
     },
     {
       "Ticker": "2337",
@@ -630,413 +630,413 @@
       "industry_code": "24",
       "selection_rank": 55,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 2224644403.0
-    },
-    {
-      "Ticker": "2451",
-      "Name": "創見",
-      "market": "TWSE",
-      "industry_code": "24",
-      "selection_rank": 56,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 1769546446.0
-    },
-    {
-      "Ticker": "8039",
-      "Name": "台虹",
-      "market": "TWSE",
-      "industry_code": "28",
-      "selection_rank": 57,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 1687100785.0
-    },
-    {
-      "Ticker": "6442",
-      "Name": "光聖",
-      "market": "TWSE",
-      "industry_code": "27",
-      "selection_rank": 58,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 1665633369.0
-    },
-    {
-      "Ticker": "2376",
-      "Name": "技嘉",
-      "market": "TWSE",
-      "industry_code": "25",
-      "selection_rank": 59,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 1554281258.0
-    },
-    {
-      "Ticker": "2466",
-      "Name": "冠西電",
-      "market": "TWSE",
-      "industry_code": "26",
-      "selection_rank": 60,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 1534610846.0
-    },
-    {
-      "Ticker": "3034",
-      "Name": "聯詠",
-      "market": "TWSE",
-      "industry_code": "24",
-      "selection_rank": 61,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 1498327875.0
-    },
-    {
-      "Ticker": "2455",
-      "Name": "全新",
-      "market": "TWSE",
-      "industry_code": "27",
-      "selection_rank": 62,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 1489279978.0
-    },
-    {
-      "Ticker": "3006",
-      "Name": "晶豪科",
-      "market": "TWSE",
-      "industry_code": "24",
-      "selection_rank": 63,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 1390742050.0
-    },
-    {
-      "Ticker": "2468",
-      "Name": "華經",
-      "market": "TWSE",
-      "industry_code": "30",
-      "selection_rank": 64,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 1251206720.0
+      "reference_trade_value": 2949537846.0
     },
     {
       "Ticker": "3044",
       "Name": "健鼎",
       "market": "TWSE",
       "industry_code": "28",
-      "selection_rank": 65,
+      "selection_rank": 56,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 1226849434.0
-    },
-    {
-      "Ticker": "3450",
-      "Name": "聯鈞",
-      "market": "TWSE",
-      "industry_code": "24",
-      "selection_rank": 66,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 1222112956.0
-    },
-    {
-      "Ticker": "6271",
-      "Name": "同欣電",
-      "market": "TWSE",
-      "industry_code": "24",
-      "selection_rank": 67,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 1184441258.0
+      "reference_trade_value": 2893964492.0
     },
     {
       "Ticker": "3045",
       "Name": "台灣大",
       "market": "TWSE",
       "industry_code": "27",
-      "selection_rank": 68,
+      "selection_rank": 57,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 1172176229.0
+      "reference_trade_value": 2861281211.0
     },
     {
-      "Ticker": "2367",
-      "Name": "燿華",
+      "Ticker": "2409",
+      "Name": "友達",
       "market": "TWSE",
-      "industry_code": "28",
-      "selection_rank": 69,
+      "industry_code": "26",
+      "selection_rank": 58,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 1159625006.0
+      "reference_trade_value": 2855810926.0
     },
     {
-      "Ticker": "2413",
-      "Name": "環科",
-      "market": "TWSE",
-      "industry_code": "28",
-      "selection_rank": 70,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 1077689191.0
-    },
-    {
-      "Ticker": "3036",
-      "Name": "文曄",
-      "market": "TWSE",
-      "industry_code": "29",
-      "selection_rank": 71,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 1053025112.0
-    },
-    {
-      "Ticker": "6531",
-      "Name": "愛普*",
+      "Ticker": "3034",
+      "Name": "聯詠",
       "market": "TWSE",
       "industry_code": "24",
-      "selection_rank": 72,
+      "selection_rank": 59,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 1027432119.0
+      "reference_trade_value": 2844996591.0
     },
     {
-      "Ticker": "2356",
-      "Name": "英業達",
+      "Ticker": "3406",
+      "Name": "玉晶光",
       "market": "TWSE",
-      "industry_code": "25",
-      "selection_rank": 73,
+      "industry_code": "26",
+      "selection_rank": 60,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 1001480965.0
-    },
-    {
-      "Ticker": "3533",
-      "Name": "嘉澤",
-      "market": "TWSE",
-      "industry_code": "28",
-      "selection_rank": 74,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 993371295.0
-    },
-    {
-      "Ticker": "4916",
-      "Name": "事欣科",
-      "market": "TWSE",
-      "industry_code": "25",
-      "selection_rank": 75,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 974726742.0
+      "reference_trade_value": 2823579337.0
     },
     {
       "Ticker": "2395",
       "Name": "研華",
       "market": "TWSE",
       "industry_code": "25",
-      "selection_rank": 76,
+      "selection_rank": 61,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 974211803.0
+      "reference_trade_value": 2817193183.0
     },
     {
-      "Ticker": "3702",
-      "Name": "大聯大",
+      "Ticker": "2413",
+      "Name": "環科",
       "market": "TWSE",
-      "industry_code": "29",
-      "selection_rank": 77,
+      "industry_code": "28",
+      "selection_rank": 62,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 973274424.0
+      "reference_trade_value": 2786508704.0
+    },
+    {
+      "Ticker": "2468",
+      "Name": "華經",
+      "market": "TWSE",
+      "industry_code": "30",
+      "selection_rank": 63,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 2423093619.0
+    },
+    {
+      "Ticker": "6531",
+      "Name": "愛普*",
+      "market": "TWSE",
+      "industry_code": "24",
+      "selection_rank": 64,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 2279849573.0
+    },
+    {
+      "Ticker": "6442",
+      "Name": "光聖",
+      "market": "TWSE",
+      "industry_code": "27",
+      "selection_rank": 65,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 1990460128.0
+    },
+    {
+      "Ticker": "6805",
+      "Name": "富世達",
+      "market": "TWSE",
+      "industry_code": "28",
+      "selection_rank": 66,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 1976508360.0
     },
     {
       "Ticker": "3701",
       "Name": "大眾控",
       "market": "TWSE",
       "industry_code": "25",
-      "selection_rank": 78,
+      "selection_rank": 67,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 950471984.0
+      "reference_trade_value": 1967199398.0
     },
     {
       "Ticker": "2316",
       "Name": "楠梓電",
       "market": "TWSE",
       "industry_code": "28",
-      "selection_rank": 79,
+      "selection_rank": 68,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 933042424.0
+      "reference_trade_value": 1751250274.0
+    },
+    {
+      "Ticker": "2455",
+      "Name": "全新",
+      "market": "TWSE",
+      "industry_code": "27",
+      "selection_rank": 69,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 1537101381.0
+    },
+    {
+      "Ticker": "6515",
+      "Name": "穎崴",
+      "market": "TWSE",
+      "industry_code": "24",
+      "selection_rank": 70,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 1500115685.0
+    },
+    {
+      "Ticker": "3450",
+      "Name": "聯鈞",
+      "market": "TWSE",
+      "industry_code": "24",
+      "selection_rank": 71,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 1483542971.0
     },
     {
       "Ticker": "2404",
       "Name": "漢唐",
       "market": "TWSE",
       "industry_code": "31",
-      "selection_rank": 80,
+      "selection_rank": 72,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 925357366.0
-    },
-    {
-      "Ticker": "8150",
-      "Name": "南茂",
-      "market": "TWSE",
-      "industry_code": "24",
-      "selection_rank": 81,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 917790227.0
-    },
-    {
-      "Ticker": "7788",
-      "Name": "松川精密",
-      "market": "TWSE",
-      "industry_code": "28",
-      "selection_rank": 82,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 907071245.0
-    },
-    {
-      "Ticker": "2465",
-      "Name": "麗臺",
-      "market": "TWSE",
-      "industry_code": "25",
-      "selection_rank": 83,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 864062353.0
-    },
-    {
-      "Ticker": "4977",
-      "Name": "眾達-KY",
-      "market": "TWSE",
-      "industry_code": "27",
-      "selection_rank": 84,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 844795926.0
-    },
-    {
-      "Ticker": "6269",
-      "Name": "台郡",
-      "market": "TWSE",
-      "industry_code": "28",
-      "selection_rank": 85,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 820456424.0
-    },
-    {
-      "Ticker": "6426",
-      "Name": "統新",
-      "market": "TWSE",
-      "industry_code": "27",
-      "selection_rank": 86,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 760155499.0
-    },
-    {
-      "Ticker": "6239",
-      "Name": "力成",
-      "market": "TWSE",
-      "industry_code": "24",
-      "selection_rank": 87,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 725945520.0
-    },
-    {
-      "Ticker": "2385",
-      "Name": "群光",
-      "market": "TWSE",
-      "industry_code": "28",
-      "selection_rank": 88,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 715486727.0
-    },
-    {
-      "Ticker": "3035",
-      "Name": "智原",
-      "market": "TWSE",
-      "industry_code": "24",
-      "selection_rank": 89,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 711267837.0
-    },
-    {
-      "Ticker": "8028",
-      "Name": "昇陽半導體",
-      "market": "TWSE",
-      "industry_code": "24",
-      "selection_rank": 90,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 659897150.0
-    },
-    {
-      "Ticker": "2471",
-      "Name": "資通",
-      "market": "TWSE",
-      "industry_code": "30",
-      "selection_rank": 91,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 658471203.0
-    },
-    {
-      "Ticker": "3305",
-      "Name": "昇貿",
-      "market": "TWSE",
-      "industry_code": "31",
-      "selection_rank": 92,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 650182757.0
-    },
-    {
-      "Ticker": "6139",
-      "Name": "亞翔",
-      "market": "TWSE",
-      "industry_code": "31",
-      "selection_rank": 93,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 642627386.0
-    },
-    {
-      "Ticker": "2324",
-      "Name": "仁寶",
-      "market": "TWSE",
-      "industry_code": "25",
-      "selection_rank": 94,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 629673609.0
-    },
-    {
-      "Ticker": "6443",
-      "Name": "元晶",
-      "market": "TWSE",
-      "industry_code": "26",
-      "selection_rank": 95,
-      "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 581997066.0
+      "reference_trade_value": 1284367428.0
     },
     {
       "Ticker": "4904",
       "Name": "遠傳",
       "market": "TWSE",
       "industry_code": "27",
-      "selection_rank": 96,
+      "selection_rank": 73,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 506047934.0
+      "reference_trade_value": 1212540024.0
+    },
+    {
+      "Ticker": "3036",
+      "Name": "文曄",
+      "market": "TWSE",
+      "industry_code": "29",
+      "selection_rank": 74,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 1209276306.0
+    },
+    {
+      "Ticker": "2356",
+      "Name": "英業達",
+      "market": "TWSE",
+      "industry_code": "25",
+      "selection_rank": 75,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 1208966630.0
+    },
+    {
+      "Ticker": "2451",
+      "Name": "創見",
+      "market": "TWSE",
+      "industry_code": "24",
+      "selection_rank": 76,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 1181548394.0
+    },
+    {
+      "Ticker": "4938",
+      "Name": "和碩",
+      "market": "TWSE",
+      "industry_code": "25",
+      "selection_rank": 77,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 1179893982.0
+    },
+    {
+      "Ticker": "6271",
+      "Name": "同欣電",
+      "market": "TWSE",
+      "industry_code": "24",
+      "selection_rank": 78,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 1164523835.0
+    },
+    {
+      "Ticker": "6239",
+      "Name": "力成",
+      "market": "TWSE",
+      "industry_code": "24",
+      "selection_rank": 79,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 1110516465.0
+    },
+    {
+      "Ticker": "8150",
+      "Name": "南茂",
+      "market": "TWSE",
+      "industry_code": "24",
+      "selection_rank": 80,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 1086996778.0
+    },
+    {
+      "Ticker": "6139",
+      "Name": "亞翔",
+      "market": "TWSE",
+      "industry_code": "31",
+      "selection_rank": 81,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 1072352105.0
+    },
+    {
+      "Ticker": "8039",
+      "Name": "台虹",
+      "market": "TWSE",
+      "industry_code": "28",
+      "selection_rank": 82,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 1041783214.0
+    },
+    {
+      "Ticker": "7788",
+      "Name": "松川精密",
+      "market": "TWSE",
+      "industry_code": "28",
+      "selection_rank": 83,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 980098452.0
+    },
+    {
+      "Ticker": "2471",
+      "Name": "資通",
+      "market": "TWSE",
+      "industry_code": "30",
+      "selection_rank": 84,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 961224607.0
+    },
+    {
+      "Ticker": "3702",
+      "Name": "大聯大",
+      "market": "TWSE",
+      "industry_code": "29",
+      "selection_rank": 85,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 936546956.0
+    },
+    {
+      "Ticker": "2324",
+      "Name": "仁寶",
+      "market": "TWSE",
+      "industry_code": "25",
+      "selection_rank": 86,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 934901537.0
+    },
+    {
+      "Ticker": "2465",
+      "Name": "麗臺",
+      "market": "TWSE",
+      "industry_code": "25",
+      "selection_rank": 87,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 839795067.0
+    },
+    {
+      "Ticker": "6269",
+      "Name": "台郡",
+      "market": "TWSE",
+      "industry_code": "28",
+      "selection_rank": 88,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 826411919.0
+    },
+    {
+      "Ticker": "6443",
+      "Name": "元晶",
+      "market": "TWSE",
+      "industry_code": "26",
+      "selection_rank": 89,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 825942792.0
     },
     {
       "Ticker": "2347",
       "Name": "聯強",
       "market": "TWSE",
       "industry_code": "29",
-      "selection_rank": 97,
+      "selection_rank": 90,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 458587872.0
+      "reference_trade_value": 819801620.0
     },
     {
-      "Ticker": "6526",
-      "Name": "達發",
+      "Ticker": "4977",
+      "Name": "眾達-KY",
+      "market": "TWSE",
+      "industry_code": "27",
+      "selection_rank": 91,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 800207873.0
+    },
+    {
+      "Ticker": "3035",
+      "Name": "智原",
       "market": "TWSE",
       "industry_code": "24",
-      "selection_rank": 98,
+      "selection_rank": 92,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 458298666.0
+      "reference_trade_value": 764082387.0
     },
     {
-      "Ticker": "8210",
-      "Name": "勤誠",
+      "Ticker": "5434",
+      "Name": "崇越",
+      "market": "TWSE",
+      "industry_code": "29",
+      "selection_rank": 93,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 695069054.0
+    },
+    {
+      "Ticker": "3016",
+      "Name": "嘉晶",
+      "market": "TWSE",
+      "industry_code": "24",
+      "selection_rank": 94,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 660450141.0
+    },
+    {
+      "Ticker": "7711",
+      "Name": "永擎",
       "market": "TWSE",
       "industry_code": "25",
-      "selection_rank": 99,
+      "selection_rank": 95,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 455281241.0
+      "reference_trade_value": 603063686.0
+    },
+    {
+      "Ticker": "2367",
+      "Name": "燿華",
+      "market": "TWSE",
+      "industry_code": "28",
+      "selection_rank": 96,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 572977873.0
+    },
+    {
+      "Ticker": "2377",
+      "Name": "微星",
+      "market": "TWSE",
+      "industry_code": "25",
+      "selection_rank": 97,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 543470100.0
     },
     {
       "Ticker": "2464",
       "Name": "盟立",
       "market": "TWSE",
       "industry_code": "31",
+      "selection_rank": 98,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 533856102.0
+    },
+    {
+      "Ticker": "6426",
+      "Name": "統新",
+      "market": "TWSE",
+      "industry_code": "27",
+      "selection_rank": 99,
+      "selection_reason": "TWSE_TRADE_VALUE",
+      "reference_trade_value": 528817894.0
+    },
+    {
+      "Ticker": "3019",
+      "Name": "亞光",
+      "market": "TWSE",
+      "industry_code": "26",
       "selection_rank": 100,
       "selection_reason": "TWSE_TRADE_VALUE",
-      "reference_trade_value": 437358294.0
+      "reference_trade_value": 515284084.0
     }
   ],
-  "payload_sha256": "ce924f90e47305d5595b8bcb4d747ba3cf86d520a8216a6862b8e258918a58b2"
+  "payload_sha256": "b8937d7201b1a620739d8d0f99a8ba1630579a67e0e68da6c1040caae4d09b01"
 }
