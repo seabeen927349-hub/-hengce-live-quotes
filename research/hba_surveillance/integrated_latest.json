@@ -5306,52 +5306,10 @@
       "valid_metric_count": null
     },
     "overseas": {
-      "anytime_individual_sources": {
-        "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
-        "expected_us_session": "2026-11-30",
-        "observation_window": "ANYTIME_SOURCE_ONLY",
-        "observed_at_taipei": "2026-12-01T23:58:45.204705+08:00",
-        "preopen_forecast_authority": false,
-        "source_observation_sha256": "b80b56a99ab0cca72b296a90c37ac3ae2bc8ed43f8bf612e2966dac95d69d90c",
-        "sox": {
-          "change_pct": 2.7431,
-          "latest_close": 9438.70876866954,
-          "latest_us_session": "2026-11-30",
-          "publisher": "Nasdaq",
-          "source_status": "當期已更新"
-        },
-        "vix": {
-          "change_pct": -7.7698,
-          "latest_close": 21.96,
-          "latest_us_session": "2026-11-30",
-          "publisher": "Cboe",
-          "source_status": "當期已更新"
-        }
-      },
+      "anytime_individual_sources": null,
       "label": "資料不足",
-      "observation_role": "SOURCE_ONLY_NOT_GOVERNED_COMPOSITE_FORECAST",
-      "official_source_observation": {
-        "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
-        "expected_us_session": "2026-11-30",
-        "observation_window": "ANYTIME_SOURCE_ONLY",
-        "observed_at_taipei": "2026-12-01T23:58:45.204705+08:00",
-        "preopen_forecast_authority": false,
-        "source_observation_sha256": "b80b56a99ab0cca72b296a90c37ac3ae2bc8ed43f8bf612e2966dac95d69d90c",
-        "sox": {
-          "change_pct": 2.7431,
-          "latest_close": 9438.70876866954,
-          "latest_us_session": "2026-11-30",
-          "publisher": "Nasdaq",
-          "source_status": "當期已更新"
-        },
-        "vix": {
-          "change_pct": -7.7698,
-          "latest_close": 21.96,
-          "latest_us_session": "2026-11-30",
-          "publisher": "Cboe",
-          "source_status": "當期已更新"
-        }
-      },
+      "observation_role": "NOT_AVAILABLE",
+      "official_source_observation": null,
       "postopen_individual_sources": null,
       "preopen_individual_sources": null,
       "status": "資料不足"
@@ -5397,7 +5355,7 @@
   "observed_eod_date": "2026-11-30",
   "readiness": "RESEARCH_READY",
   "schema": "HENGCE_HBA_INTEGRATED_CONTEXT_RESEARCH_V1",
-  "target_tw_date": "2026-12-01",
+  "target_tw_date": "2026-12-02",
   "two_group_market_registry": [
     {
       "other_shares": 6552741663,
@@ -19534,7 +19492,7 @@
   "two_group_research": {
     "actual_small_shares_down_count": 672,
     "actual_small_shares_up_count": 414,
-    "age_days": 4,
+    "age_days": 5,
     "authority": {
       "capital": false,
       "rank": false,
@@ -19587,7 +19545,7 @@
     "source": "EXISTING_TDCC_1_5_RAW_AND_RECEIPTS",
     "status": "VERIFIED_TWO_GROUP_RESEARCH",
     "stock_count": 1092,
-    "target_tw_date": "2026-12-01",
+    "target_tw_date": "2026-12-02",
     "two_consecutive_observed_intervals": {
       "first": "20261113..20261120",
       "not_a_full_2026_13week_panel": true,
