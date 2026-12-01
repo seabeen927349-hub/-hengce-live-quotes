@@ -6452,6 +6452,51 @@
     "外部封包缺失不會填入中性，也不會以舊數據冒充當日"
   ],
   "external_environment": {
+    "individual_source_role": "OFFICIAL_EOD_OBSERVATION_ONLY_NOT_PREOPEN_FORECAST",
+    "individual_sources": {
+      "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
+      "expected_us_session": "2026-11-30",
+      "observation_window": "ANYTIME_SOURCE_ONLY",
+      "observed_at_taipei": "2026-12-02T00:36:09.262374+08:00",
+      "preopen_forecast_authority": false,
+      "source_observation_sha256": "f3cea640821f067891c2a2b0503362a04a5f243df0ac8ce79998795499e054e3",
+      "sox": {
+        "change_pct": 2.7431,
+        "latest_close": 9438.70876866954,
+        "latest_us_session": "2026-11-30",
+        "publisher": "Nasdaq",
+        "source_status": "當期已更新"
+      },
+      "vix": {
+        "change_pct": -7.7698,
+        "latest_close": 21.96,
+        "latest_us_session": "2026-11-30",
+        "publisher": "Cboe",
+        "source_status": "當期已更新"
+      }
+    },
+    "individual_sources_anytime": {
+      "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
+      "expected_us_session": "2026-11-30",
+      "observation_window": "ANYTIME_SOURCE_ONLY",
+      "observed_at_taipei": "2026-12-02T00:36:09.262374+08:00",
+      "preopen_forecast_authority": false,
+      "source_observation_sha256": "f3cea640821f067891c2a2b0503362a04a5f243df0ac8ce79998795499e054e3",
+      "sox": {
+        "change_pct": 2.7431,
+        "latest_close": 9438.70876866954,
+        "latest_us_session": "2026-11-30",
+        "publisher": "Nasdaq",
+        "source_status": "當期已更新"
+      },
+      "vix": {
+        "change_pct": -7.7698,
+        "latest_close": 21.96,
+        "latest_us_session": "2026-11-30",
+        "publisher": "Cboe",
+        "source_status": "當期已更新"
+      }
+    },
     "label": "資料不足",
     "packet_date": "2026-11-23",
     "reason": "SOX/VIX 封包驗證失敗或日期與監控日期不符",
