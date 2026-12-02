@@ -1,4 +1,5 @@
 name: HENGCE HBA Daily Surveillance Research Sidecar
+# 2026-12-02 refresh existing HBA after 2026-12-01 mother downstream release; logic unchanged.
 on:
   # Run the SAME existing HBA research workflow when its code is merged to main.
   # Generated reports do not match these paths and cannot trigger a write loop.
