@@ -1,0 +1,46 @@
+name: HENGCE 9A81 daily encrypted incremental export
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/hengce-9a81-encrypted-incremental.yml'
+      - 'scripts/hengce_9a81_secure_incremental.py'
+  schedule:
+    - cron: '30 14 * * 1-5'
+    - cron: '30 22 * * 1-6'
+permissions:
+  contents: write
+concurrency:
+  group: hengce-9a81-incremental-export
+  cancel-in-progress: false
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests cryptography
+      - run: python -m py_compile scripts/hengce_9a81_secure_incremental.py
+      - run: python scripts/hengce_9a81_secure_incremental.py
+      - name: Publish encrypted incremental days only
+        run: |
+          set -euo pipefail
+          git config user.name 'hengce-9a81-incremental-bot'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add research/9a81_secure_2026_incremental/
+          if ! git diff --cached --quiet; then
+            git commit -m 'research(9A81): encrypted incremental date coverage'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Assert complete date coverage
+        run: |
+          python -c "import json; x=json.load(open('research/9a81_secure_2026_incremental/manifest.json')); assert x['complete'], 'Pending source dates; verified prefix preserved'"
