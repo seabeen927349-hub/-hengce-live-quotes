@@ -1,4 +1,5 @@
 name: HENGCE original EOD ingest
+# 2026-12-02 manual original three-leg EOD ingest and canonical mother refresh; existing workflow logic unchanged.
 # 2026-12-01 manual original three-leg EOD ingest and canonical mother refresh; existing workflow logic unchanged.
 # 2026-11-30 manual original three-leg EOD ingest and canonical mother refresh; existing workflow logic unchanged.
 # 2026-11-27 manual original three-leg EOD ingest and canonical mother refresh; existing workflow logic unchanged.
