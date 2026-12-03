@@ -1,0 +1,31 @@
+{
+  "version": "HENGCE_PRICE_VOLUME_V1",
+  "authority": "independent_monitoring_no_order_execution",
+  "principle": "不猜主力想做什麼，而是看成交量發生之後，價格實際做了什麼。",
+  "source": {
+    "mother": "/HENGCE_CANONICAL/HENGCE_2026_HIST_MOTHER.csv",
+    "receipt": "eod/YYYYMMDD/receipts/mother.json",
+    "require": "PASS, downstream_ready, matching date and SHA256",
+    "ownership": "existing TDCC fourth leg, only observed published snapshots"
+  },
+  "rules": {
+    "quiet": "market activity low relative to own history, directionless price, no fixed duration or invented hard threshold",
+    "launch": "close at verified upper limit and volume >= 3 * mean volume of identified quiet interval",
+    "launch_upper_cap": null,
+    "preferred_volume_reference": [
+      3,
+      6
+    ],
+    "recovery": "allow below launch price and track recovery",
+    "trend": "MA20 direction, close versus MA20, up-day versus down-day volume",
+    "same_price": "compare volume at repeated price visits",
+    "same_volume": "compare price response at similar volume",
+    "high_risk": "high-position increased volume without price progress => PREPARE_EXIT immediately; do not wait for MA20 break or TDCC",
+    "ownership_risk": "turnover and small-holder increase reinforce high-position warning only",
+    "no_consecutive_rise": true,
+    "no_holder_entry_gate": true,
+    "no_unverified_weights": true
+  },
+  "output": "separate dated monitoring output, no alteration of mother or frozen rankings",
+  "status": "CONTRACT_REGISTERED_RUNTIME_NOT_YET_VERIFIED"
+}
