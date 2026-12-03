@@ -1,20 +1,20 @@
 {
-  "asof_taipei": "2026-12-03T12:41:40.984231+08:00",
+  "asof_taipei": "2026-12-04T01:09:50.399747+08:00",
   "escape_formal_state": "UNVERIFIED_NO_FRESH_CANONICAL_PACKET",
   "finmind": {
     "canonical_previous_twse_date": "2026-12-03",
-    "context_digest": "5f1b36ee4665d50654e02a6aed4fb5bda3f1ff338365c73c09d6e07a82d79da5",
+    "context_digest": "62641dccaa72668ce770db4fbf7969e21919083b238ad88e851b8f6b92a9ba20",
     "current_session_coverage": 0.99908088,
-    "data_role": "CURRENT_INTRADAY_OBSERVATION",
+    "data_role": "PREVIOUS_COMPLETED_TW_SESSION",
     "existing_transport": "taiwan_stock_tick_snapshot",
-    "generated_at_taipei": "2026-12-03T12:39:42.088691+08:00",
-    "latest_source_taipei": "2026-12-03T12:39:42+08:00",
+    "generated_at_taipei": "2026-12-03T12:50:12.051600+08:00",
+    "latest_source_taipei": "2026-12-03T12:50:12+08:00",
     "metric_contract_sha256": "1d93c171b0b06d49eef19e0bf63e3b086fc366052d6bbc45516928c672f47281",
-    "monitor_digest": "ce933a84fef58b82febd1a751f01899921b3bcfb0e0070149bfaf207876c3447",
+    "monitor_digest": "729d2f1d20373b52179932f05ea43e99507c4509d352162fb91d53e047293f11",
     "observed_count": 1087,
     "required_count": 1088,
     "source_market_date": "2026-12-03",
-    "status_digest": "94dbd70f674df1bf66cbe809e6d4e757911abab93ee49b3a42c2fcefc2d53537",
+    "status_digest": "d50a25b23db781ff4ca9ad83bf45f1a66709390a9d16ada48b69faf982036765",
     "unknown_count": 1
   },
   "governance": {
@@ -29,13 +29,13 @@
   },
   "macro_regime": "UNVERIFIED_NO_FRESH_CANONICAL_PACKET",
   "observed_breadth": {
-    "advancer_share_directional": 0.85935984,
-    "advancers": 886,
-    "decliners": 145,
-    "equal_weight_change_rate_vendor_units": 2.13604416,
+    "advancer_share_directional": 0.86588921,
+    "advancers": 891,
+    "decliners": 138,
+    "equal_weight_change_rate_vendor_units": 2.21802208,
     "interpretation": "Historical session observations, NOT future fund flows or formal Escape metrics.",
-    "unchanged": 56,
-    "vendor_turnover_units": 575248336730.0
+    "unchanged": 58,
+    "vendor_turnover_units": 592339599940.0
   },
   "premarket_forecast": {
     "expected_gap_log_pct": null,
@@ -44,7 +44,7 @@
   },
   "schema": "HENGCE_FINMIND_PREMARKET_BRIDGE_V1",
   "status": "PASS_READ_ONLY_CONTEXT",
-  "target_tw_date": "2026-12-03",
+  "target_tw_date": "2026-12-04",
   "two_time_scale_display": {
     "decision_policy": {
       "formal_escape_effect": "NONE",
@@ -71,7 +71,7 @@
       "title": "長期資金環境"
     },
     "schema": "HENGCE_TWO_TIME_SCALE_ENVIRONMENT_DISPLAY_V1",
-    "target_tw_date": "2026-12-03",
+    "target_tw_date": "2026-12-04",
     "today_market_environment": {
       "allowed_labels": [
         "強烈偏多",
