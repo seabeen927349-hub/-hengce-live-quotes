@@ -26,15 +26,25 @@
     "no_holder_entry_gate": true,
     "no_unverified_weights": true,
     "ownership_nowcast": {
-      "version": "HENGCE_RETAIL_NOWCAST_V01",
+      "version": "HENGCE_RETAIL_NOWCAST_V02",
       "target": "next observed weekly 10-lot-or-less holder count exceeds previous weekly count",
       "mode": "probability_only_not_observed_headcount",
       "daily_update": "every new verified EOD; intraday not yet validated",
       "role": "auxiliary risk context only; never delay PREPARE_EXIT; no new hard threshold",
       "weekly_reconciliation": "compare timestamped prior forecasts with actually released snapshot, preserve originals",
       "validation": "historical 2026 through 2026-10-06; no prospective result claimed",
-      "runtime_library": "/HENGCE_CANONICAL/RESEARCH/PRICE_VOLUME_V1/hengce_retail_nowcast_v01.py",
-      "training_panel_sha256": "71083d73a791b6bf25770139c65e8d29012a44e31c39f66479806bf5a562bc88"
+      "runtime_library": "/HENGCE_CANONICAL/RESEARCH/PRICE_VOLUME_V1/hengce_retail_nowcast_runtime_v02.py",
+      "training_panel_sha256": "71083d73a791b6bf25770139c65e8d29012a44e31c39f66479806bf5a562bc88",
+      "frozen_model_library": "/HENGCE_CANONICAL/RESEARCH/PRICE_VOLUME_V1/hengce_retail_nowcast_frozen_v02.json",
+      "frozen_model_sha256": "a1c7cc0eae78e03aaedf74c1715754c330b04289b285f2a8857c40d4ef43fc1e",
+      "validation_sessions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "status": "MANUAL_EOD_VERIFIED"
     }
   },
   "output": "separate dated monitoring output, no alteration of mother or frozen rankings",
