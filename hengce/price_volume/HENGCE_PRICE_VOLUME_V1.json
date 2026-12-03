@@ -6,7 +6,7 @@
     "mother": "/HENGCE_CANONICAL/HENGCE_2026_HIST_MOTHER.csv",
     "receipt": "eod/YYYYMMDD/receipts/mother.json",
     "require": "PASS, downstream_ready, matching date and SHA256",
-    "ownership": "existing TDCC fourth leg, only observed published snapshots"
+    "ownership": "existing TDCC fourth leg for confirmed snapshots; separate EOD weekly-direction nowcast between releases"
   },
   "rules": {
     "quiet": "market activity low relative to own history, directionless price, no fixed duration or invented hard threshold",
@@ -24,7 +24,18 @@
     "ownership_risk": "turnover and small-holder increase reinforce high-position warning only",
     "no_consecutive_rise": true,
     "no_holder_entry_gate": true,
-    "no_unverified_weights": true
+    "no_unverified_weights": true,
+    "ownership_nowcast": {
+      "version": "HENGCE_RETAIL_NOWCAST_V01",
+      "target": "next observed weekly 10-lot-or-less holder count exceeds previous weekly count",
+      "mode": "probability_only_not_observed_headcount",
+      "daily_update": "every new verified EOD; intraday not yet validated",
+      "role": "auxiliary risk context only; never delay PREPARE_EXIT; no new hard threshold",
+      "weekly_reconciliation": "compare timestamped prior forecasts with actually released snapshot, preserve originals",
+      "validation": "historical 2026 through 2026-10-06; no prospective result claimed",
+      "runtime_library": "/HENGCE_CANONICAL/RESEARCH/PRICE_VOLUME_V1/hengce_retail_nowcast_v01.py",
+      "training_panel_sha256": "71083d73a791b6bf25770139c65e8d29012a44e31c39f66479806bf5a562bc88"
+    }
   },
   "output": "separate dated monitoring output, no alteration of mother or frozen rankings",
   "status": "CONTRACT_REGISTERED_RUNTIME_NOT_YET_VERIFIED"
