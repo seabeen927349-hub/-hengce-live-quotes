@@ -73,7 +73,7 @@
   "mother_pending_legs": [],
   "mother_promotion_required": false,
   "mother_promotion_route": "EXISTING_EOD_TO_CANONICAL_HISTORICAL_MOTHER_BRIDGE",
-  "mother_status": "PASS",
+  "mother_status": "COMPLETE",
   "parallel_eod_tree": false,
   "parallel_universe": false,
   "pending_legs": [],
