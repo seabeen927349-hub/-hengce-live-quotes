@@ -1,0 +1,104 @@
+{
+  "system": "HENGCE",
+  "artifact": "R38_TRADED_PRICE_CONCENTRATION_RESEARCH_NOTE",
+  "record_date_taipei": "2026-12-04",
+  "status": "RETAIN_RESEARCH_CANDIDATE_NOT_PRODUCTION_VALIDATED",
+  "user_instruction": "保留R38成交價格集中度給衡策；不等同持有人籌碼集中。",
+  "source": {
+    "version": "R38_TRADED_PRICE_CONCENTRATION_V1",
+    "executed_at_taipei": "2026-12-04T21:35:16.545344+08:00",
+    "research_archive": "HENGCE_R38_RESEARCH.zip",
+    "archive_sha256": "db5f48fdb125231db5088458242179117e07539a7dd67cbc85a5f72cbd7fc870",
+    "input_sha256": "e89ec90e57b749f03d18430108e5cff5a0c30a6e52a8b41fb5ed5fc4d4ee572a",
+    "code_sha256": "470bb54c464a89d805489b310fbb7a8458cb3b162b79e235a05ae2733429afb5",
+    "r37_observations_sha256": "8d7290aea9ca4b3dbf65121b63cbcc23890961929854c9ed8a6fba2cfdf3b15e",
+    "output_sha256": {
+      "observations.csv.gz": "23edc3aaa81a469fe11a624c139aa58244ed4ee05d30f8c8524e9e0ce403b92a",
+      "quartiles.csv": "bf9018d6860f1f31199c937b1c255e9b1fa1bdf7a54637b64f7355ba098e73e8",
+      "metrics.csv": "f1a6aaddb947cac717eaa0aa0b96279833944eb787fce4824867e6bf782df55b"
+    },
+    "archive_code_and_output_hash_recheck": "PASS",
+    "independent_rerun": "NOT_DONE",
+    "observations": 7238,
+    "tickers": 651
+  },
+  "definition": {
+    "price_proxy": "daily成交金額 / 成交股數；將當日成交股數配置於該日均價",
+    "window": "R37個股反覆換手觀察區間；區間長度依原事件序列；前60交易日為比較基期",
+    "c5": "最大成交股數占比，價格上界/下界<=1.05",
+    "c10": "最大成交股數占比，價格上界/下界<=1.10",
+    "w70": "涵蓋至少70%成交股數之最窄價格區間，上界/下界-1",
+    "hhi": "2%對數價格分箱成交股數占比平方和，兩種箱位偏移取平均",
+    "band_center": "C5密集區上下界之幾何平均",
+    "band_position": "當日收盤價/密集區中心-1",
+    "band_shares": "C5區間累積成交股數",
+    "band_amount": "C5區間累積成交金額",
+    "other_features": [
+      "near5：收盤價正負2.5%區間之成交占比",
+      "c5_change及hhi_change：相對前60日變化"
+    ]
+  },
+  "results": {
+    "label": "沿用R37，未來20個交易日最後5日平均收盤價相對觀察日上漲至少15%之研究代理",
+    "quartiles": "按年度樣本四分位，非即時可用門檻",
+    "c5_lowest_vs_highest_hit_rate_pct": {
+      "2024": [
+        11.34,
+        6.3
+      ],
+      "2025": [
+        16.81,
+        13.03
+      ],
+      "2026": [
+        23.18,
+        3.86
+      ]
+    },
+    "band_position_lowest_vs_highest_hit_rate_pct": {
+      "2024": [
+        7.56,
+        10.08
+      ],
+      "2025": [
+        14.29,
+        18.91
+      ],
+      "2026": [
+        9.01,
+        21.89
+      ]
+    },
+    "auc_r37_vs_r38": {
+      "2024": [
+        0.6041571100917431,
+        0.5778813073394495
+      ],
+      "2025": [
+        0.5756431832340007,
+        0.5788044741564466
+      ],
+      "2026": [
+        0.6547911547911548,
+        0.7006621413401074
+      ]
+    },
+    "interpretation": "低成交價格集中度及現價相對密集區較高，三年分組結果方向一致；加入R38後模型增益不穩定，2024下降，2025略升，2026提高。保留研究價值，不宣稱可交易優勢。"
+  },
+  "limitations": [
+    "日均成交價點配置，不是逐筆成交價格分布",
+    "同股可反覆成交；不是剩餘持倉成本、持有人數、實際控制者或淨吸籌",
+    "沒有歷史自由流通股數",
+    "價格未完整復權；重疊樣本；年度曾被研究；固定區間寬度為探索設定",
+    "須獨立重跑、點時分位、復權與未使用樣本驗證，並對照一般動能"
+  ],
+  "scope": {
+    "research_only": true,
+    "formal_V1_modified": false,
+    "formal_V02_modified": false,
+    "mother_modified": false,
+    "data_sources_modified": false,
+    "automation_modified": false,
+    "ranking_or_signal_authorized": false
+  }
+}
