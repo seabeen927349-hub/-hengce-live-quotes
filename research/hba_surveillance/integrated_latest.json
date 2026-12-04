@@ -4828,15 +4828,15 @@
     "overseas": {
       "anytime_individual_sources": {
         "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
-        "expected_us_session": "2026-12-03",
+        "expected_us_session": "2026-12-04",
         "observation_window": "ANYTIME_SOURCE_ONLY",
-        "observed_at_taipei": "2026-12-05T01:06:16.730966+08:00",
+        "observed_at_taipei": "2026-12-05T06:26:24.594060+08:00",
         "preopen_forecast_authority": false,
-        "source_observation_sha256": "d36267b4843ca6d8010a9b5eaec6590a559ee4c9fcc4a1159b4316cc3833f145",
+        "source_observation_sha256": "61dad51bd71fc2809c2df4a28bec9f7bcc16a14c943937818a919c02a697cb1c",
         "sox": {
-          "change_pct": 3.9005,
-          "latest_close": 10002.29380088984,
-          "latest_us_session": "2026-12-03",
+          "change_pct": -6.3967,
+          "latest_close": 9362.48198143799,
+          "latest_us_session": "2026-12-04",
           "publisher": "Nasdaq",
           "source_status": "當期已更新"
         },
@@ -4845,22 +4845,22 @@
           "latest_close": 18.46,
           "latest_us_session": "2026-12-03",
           "publisher": "Cboe",
-          "source_status": "當期已更新"
+          "source_status": "官方資料待更新"
         }
       },
       "label": "資料不足",
       "observation_role": "SOURCE_ONLY_NOT_GOVERNED_COMPOSITE_FORECAST",
       "official_source_observation": {
         "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
-        "expected_us_session": "2026-12-03",
+        "expected_us_session": "2026-12-04",
         "observation_window": "ANYTIME_SOURCE_ONLY",
-        "observed_at_taipei": "2026-12-05T01:06:16.730966+08:00",
+        "observed_at_taipei": "2026-12-05T06:26:24.594060+08:00",
         "preopen_forecast_authority": false,
-        "source_observation_sha256": "d36267b4843ca6d8010a9b5eaec6590a559ee4c9fcc4a1159b4316cc3833f145",
+        "source_observation_sha256": "61dad51bd71fc2809c2df4a28bec9f7bcc16a14c943937818a919c02a697cb1c",
         "sox": {
-          "change_pct": 3.9005,
-          "latest_close": 10002.29380088984,
-          "latest_us_session": "2026-12-03",
+          "change_pct": -6.3967,
+          "latest_close": 9362.48198143799,
+          "latest_us_session": "2026-12-04",
           "publisher": "Nasdaq",
           "source_status": "當期已更新"
         },
@@ -4869,7 +4869,7 @@
           "latest_close": 18.46,
           "latest_us_session": "2026-12-03",
           "publisher": "Cboe",
-          "source_status": "當期已更新"
+          "source_status": "官方資料待更新"
         }
       },
       "postopen_individual_sources": null,
