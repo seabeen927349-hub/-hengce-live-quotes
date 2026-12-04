@@ -4826,10 +4826,52 @@
       "valid_metric_count": null
     },
     "overseas": {
-      "anytime_individual_sources": null,
+      "anytime_individual_sources": {
+        "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
+        "expected_us_session": "2026-12-03",
+        "observation_window": "ANYTIME_SOURCE_ONLY",
+        "observed_at_taipei": "2026-12-05T01:06:16.730966+08:00",
+        "preopen_forecast_authority": false,
+        "source_observation_sha256": "d36267b4843ca6d8010a9b5eaec6590a559ee4c9fcc4a1159b4316cc3833f145",
+        "sox": {
+          "change_pct": 3.9005,
+          "latest_close": 10002.29380088984,
+          "latest_us_session": "2026-12-03",
+          "publisher": "Nasdaq",
+          "source_status": "當期已更新"
+        },
+        "vix": {
+          "change_pct": 0.4353,
+          "latest_close": 18.46,
+          "latest_us_session": "2026-12-03",
+          "publisher": "Cboe",
+          "source_status": "當期已更新"
+        }
+      },
       "label": "資料不足",
-      "observation_role": "NOT_AVAILABLE",
-      "official_source_observation": null,
+      "observation_role": "SOURCE_ONLY_NOT_GOVERNED_COMPOSITE_FORECAST",
+      "official_source_observation": {
+        "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
+        "expected_us_session": "2026-12-03",
+        "observation_window": "ANYTIME_SOURCE_ONLY",
+        "observed_at_taipei": "2026-12-05T01:06:16.730966+08:00",
+        "preopen_forecast_authority": false,
+        "source_observation_sha256": "d36267b4843ca6d8010a9b5eaec6590a559ee4c9fcc4a1159b4316cc3833f145",
+        "sox": {
+          "change_pct": 3.9005,
+          "latest_close": 10002.29380088984,
+          "latest_us_session": "2026-12-03",
+          "publisher": "Nasdaq",
+          "source_status": "當期已更新"
+        },
+        "vix": {
+          "change_pct": 0.4353,
+          "latest_close": 18.46,
+          "latest_us_session": "2026-12-03",
+          "publisher": "Cboe",
+          "source_status": "當期已更新"
+        }
+      },
       "postopen_individual_sources": null,
       "preopen_individual_sources": null,
       "status": "資料不足"
