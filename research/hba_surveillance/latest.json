@@ -5997,51 +5997,6 @@
     "外部封包缺失不會填入中性，也不會以舊數據冒充當日"
   ],
   "external_environment": {
-    "individual_source_role": "OFFICIAL_EOD_OBSERVATION_ONLY_NOT_PREOPEN_FORECAST",
-    "individual_sources": {
-      "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
-      "expected_us_session": "2026-12-03",
-      "observation_window": "ANYTIME_SOURCE_ONLY",
-      "observed_at_taipei": "2026-12-04T19:31:21.761262+08:00",
-      "preopen_forecast_authority": false,
-      "source_observation_sha256": "f26f05915b43374144a3d8a424ac2e2f8eb488e9e33cecada70e89c609c4c61f",
-      "sox": {
-        "change_pct": 3.9005,
-        "latest_close": 10002.29380088984,
-        "latest_us_session": "2026-12-03",
-        "publisher": "Nasdaq",
-        "source_status": "當期已更新"
-      },
-      "vix": {
-        "change_pct": 0.4353,
-        "latest_close": 18.46,
-        "latest_us_session": "2026-12-03",
-        "publisher": "Cboe",
-        "source_status": "當期已更新"
-      }
-    },
-    "individual_sources_anytime": {
-      "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
-      "expected_us_session": "2026-12-03",
-      "observation_window": "ANYTIME_SOURCE_ONLY",
-      "observed_at_taipei": "2026-12-04T19:31:21.761262+08:00",
-      "preopen_forecast_authority": false,
-      "source_observation_sha256": "f26f05915b43374144a3d8a424ac2e2f8eb488e9e33cecada70e89c609c4c61f",
-      "sox": {
-        "change_pct": 3.9005,
-        "latest_close": 10002.29380088984,
-        "latest_us_session": "2026-12-03",
-        "publisher": "Nasdaq",
-        "source_status": "當期已更新"
-      },
-      "vix": {
-        "change_pct": 0.4353,
-        "latest_close": 18.46,
-        "latest_us_session": "2026-12-03",
-        "publisher": "Cboe",
-        "source_status": "當期已更新"
-      }
-    },
     "label": "資料不足",
     "packet_date": "2026-11-23",
     "reason": "SOX/VIX 封包驗證失敗或日期與監控日期不符",
@@ -6092,6 +6047,6 @@
     "疑似症狀": 77,
     "行情確認（待人工評估）": 8
   },
-  "target_tw_date": "2026-12-04",
+  "target_tw_date": "2026-12-05",
   "total_candidates_before_limit": 149
 }
