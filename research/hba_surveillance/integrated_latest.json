@@ -4830,15 +4830,15 @@
         "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
         "expected_us_session": "2026-12-03",
         "observation_window": "ANYTIME_SOURCE_ONLY",
-        "observed_at_taipei": "2026-12-04T06:05:57.213800+08:00",
+        "observed_at_taipei": "2026-12-04T09:02:40.317269+08:00",
         "preopen_forecast_authority": false,
-        "source_observation_sha256": "b186961886799a4659a947b5d851e9f2779d55e157d320c8bee649f639b4de69",
+        "source_observation_sha256": "780e927e7cd138877cdae331a50012ddd346a04a686fcf4820ba4670fd402379",
         "sox": {
-          "change_pct": -2.5942,
-          "latest_close": 9626.79749558149,
-          "latest_us_session": "2026-12-02",
+          "change_pct": 3.9005,
+          "latest_close": 10002.29380088984,
+          "latest_us_session": "2026-12-03",
           "publisher": "Nasdaq",
-          "source_status": "官方資料待更新"
+          "source_status": "當期已更新"
         },
         "vix": {
           "change_pct": -4.5691,
@@ -4854,15 +4854,15 @@
         "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
         "expected_us_session": "2026-12-03",
         "observation_window": "ANYTIME_SOURCE_ONLY",
-        "observed_at_taipei": "2026-12-04T06:05:57.213800+08:00",
+        "observed_at_taipei": "2026-12-04T09:02:40.317269+08:00",
         "preopen_forecast_authority": false,
-        "source_observation_sha256": "b186961886799a4659a947b5d851e9f2779d55e157d320c8bee649f639b4de69",
+        "source_observation_sha256": "780e927e7cd138877cdae331a50012ddd346a04a686fcf4820ba4670fd402379",
         "sox": {
-          "change_pct": -2.5942,
-          "latest_close": 9626.79749558149,
-          "latest_us_session": "2026-12-02",
+          "change_pct": 3.9005,
+          "latest_close": 10002.29380088984,
+          "latest_us_session": "2026-12-03",
           "publisher": "Nasdaq",
-          "source_status": "官方資料待更新"
+          "source_status": "當期已更新"
         },
         "vix": {
           "change_pct": -4.5691,
