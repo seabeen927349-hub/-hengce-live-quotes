@@ -133,6 +133,33 @@
       "mother_sha256": "b821d2253c95d208d7a8d91f22ded7fe0273cd0823e691ab97a0f49394bb10cb",
       "forward_validation": "PENDING_NEW_TRADING_WEEK",
       "whole_scan_completion_claim": false
+    },
+    "chip_price_chart": {
+      "version": "HENGCE_TDCC_PRICE_CHART_V1",
+      "user_approved": true,
+      "required_on_every_scan": true,
+      "report_section": 2,
+      "top_n": 5,
+      "default_lookback_weeks": 26,
+      "history_policy": "PRESERVE_EXISTING_HISTORY_USE_LONGER_HISTORY_ON_REQUEST_NO_NEW_COLLECTOR",
+      "series": [
+        "daily_close",
+        "daily_ma20",
+        "weekly_actual_total_holders",
+        "weekly_actual_le10_lot_share_pct_including_odd_lots",
+        "weekly_actual_big400_share_pct",
+        "daily_volume",
+        "daily_volume_ma20"
+      ],
+      "time_axis": "COMMON_CALENDAR_AXIS_ACTUAL_WEEKLY_OBSERVATIONS_NO_DAILY_HOLDER_ESTIMATES",
+      "scope": "CURRENT_CONFIRMED_TOP5_AND_SEPARATELY_LABELED_RETROSPECTIVE_TOP5_IF_AVAILABLE_NO_FILL",
+      "source_policy": "EXISTING_VERIFIED_CANONICAL_CACHE_EOD_AND_TDCC_ORIGINAL_VESSELS_ONLY",
+      "missing_policy": "DISPLAY_ACTUAL_COVERAGE_OR_GAP_NEVER_INVENT",
+      "rank_effect": "NONE",
+      "report_renderer": "hengce/tdcc_early_confirm/primary_readout.py",
+      "renderer_commit": "98f15a553070f524c3b259e79dbc994bc16a3d8c",
+      "acceptance_status": "IMPLEMENTED_PENDING_EXACT_WORKFLOW_VERIFICATION",
+      "no_trade_authority": true
     }
   }
 }
