@@ -6470,9 +6470,9 @@
         "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
         "expected_us_session": "2026-12-04",
         "observation_window": "ANYTIME_SOURCE_ONLY",
-        "observed_at_taipei": "2026-12-05T09:03:49.628577+08:00",
+        "observed_at_taipei": "2026-12-05T18:52:46.437481+08:00",
         "preopen_forecast_authority": false,
-        "source_observation_sha256": "0edb28ebe8f7695b14a76900916a1105bfc9788e0655e9529570e7bd40be7c52",
+        "source_observation_sha256": "83ed05d7aaca2ec7609d91706a6d679f9e6b077056f632ea21087be7fa529467",
         "sox": {
           "change_pct": -6.3967,
           "latest_close": 9362.48198143799,
@@ -6481,11 +6481,11 @@
           "source_status": "當期已更新"
         },
         "vix": {
-          "change_pct": 0.4353,
-          "latest_close": 18.46,
-          "latest_us_session": "2026-12-03",
+          "change_pct": 17.3889,
+          "latest_close": 21.67,
+          "latest_us_session": "2026-12-04",
           "publisher": "Cboe",
-          "source_status": "官方資料待更新"
+          "source_status": "當期已更新"
         }
       },
       "label": "資料不足",
@@ -6494,9 +6494,9 @@
         "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
         "expected_us_session": "2026-12-04",
         "observation_window": "ANYTIME_SOURCE_ONLY",
-        "observed_at_taipei": "2026-12-05T09:03:49.628577+08:00",
+        "observed_at_taipei": "2026-12-05T18:52:46.437481+08:00",
         "preopen_forecast_authority": false,
-        "source_observation_sha256": "0edb28ebe8f7695b14a76900916a1105bfc9788e0655e9529570e7bd40be7c52",
+        "source_observation_sha256": "83ed05d7aaca2ec7609d91706a6d679f9e6b077056f632ea21087be7fa529467",
         "sox": {
           "change_pct": -6.3967,
           "latest_close": 9362.48198143799,
@@ -6505,11 +6505,11 @@
           "source_status": "當期已更新"
         },
         "vix": {
-          "change_pct": 0.4353,
-          "latest_close": 18.46,
-          "latest_us_session": "2026-12-03",
+          "change_pct": 17.3889,
+          "latest_close": 21.67,
+          "latest_us_session": "2026-12-04",
           "publisher": "Cboe",
-          "source_status": "官方資料待更新"
+          "source_status": "當期已更新"
         }
       },
       "postopen_individual_sources": null,

@@ -7463,48 +7463,7 @@
     "stage_scope": "SHORT_WINDOW_SURVEILLANCE_ONLY",
     "status": "HISTORICAL_CYCLE_UNVERIFIED"
   },
-  "cleared": [
-    "1301",
-    "1319",
-    "1528",
-    "1711",
-    "1736",
-    "2072",
-    "2105",
-    "2301",
-    "2317",
-    "2404",
-    "2406",
-    "2454",
-    "2466",
-    "2489",
-    "2504",
-    "2597",
-    "2615",
-    "3189",
-    "3380",
-    "3550",
-    "3665",
-    "4551",
-    "4927",
-    "5288",
-    "6226",
-    "6277",
-    "6412",
-    "6426",
-    "6443",
-    "6456",
-    "6505",
-    "6670",
-    "6719",
-    "6753",
-    "6873",
-    "6937",
-    "7799",
-    "8039",
-    "8081",
-    "9941"
-  ],
+  "cleared": [],
   "data_gate": "EOD_VALID_MACRO_UNKNOWN",
   "exclusions": [],
   "exit_alerts": [
@@ -7854,9 +7813,9 @@
       "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
       "expected_us_session": "2026-12-04",
       "observation_window": "ANYTIME_SOURCE_ONLY",
-      "observed_at_taipei": "2026-12-05T09:03:49.628577+08:00",
+      "observed_at_taipei": "2026-12-05T18:52:46.437481+08:00",
       "preopen_forecast_authority": false,
-      "source_observation_sha256": "0edb28ebe8f7695b14a76900916a1105bfc9788e0655e9529570e7bd40be7c52",
+      "source_observation_sha256": "83ed05d7aaca2ec7609d91706a6d679f9e6b077056f632ea21087be7fa529467",
       "sox": {
         "change_pct": -6.3967,
         "latest_close": 9362.48198143799,
@@ -7865,20 +7824,20 @@
         "source_status": "當期已更新"
       },
       "vix": {
-        "change_pct": 0.4353,
-        "latest_close": 18.46,
-        "latest_us_session": "2026-12-03",
+        "change_pct": 17.3889,
+        "latest_close": 21.67,
+        "latest_us_session": "2026-12-04",
         "publisher": "Cboe",
-        "source_status": "官方資料待更新"
+        "source_status": "當期已更新"
       }
     },
     "individual_sources_anytime": {
       "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
       "expected_us_session": "2026-12-04",
       "observation_window": "ANYTIME_SOURCE_ONLY",
-      "observed_at_taipei": "2026-12-05T09:03:49.628577+08:00",
+      "observed_at_taipei": "2026-12-05T18:52:46.437481+08:00",
       "preopen_forecast_authority": false,
-      "source_observation_sha256": "0edb28ebe8f7695b14a76900916a1105bfc9788e0655e9529570e7bd40be7c52",
+      "source_observation_sha256": "83ed05d7aaca2ec7609d91706a6d679f9e6b077056f632ea21087be7fa529467",
       "sox": {
         "change_pct": -6.3967,
         "latest_close": 9362.48198143799,
@@ -7887,11 +7846,11 @@
         "source_status": "當期已更新"
       },
       "vix": {
-        "change_pct": 0.4353,
-        "latest_close": 18.46,
-        "latest_us_session": "2026-12-03",
+        "change_pct": 17.3889,
+        "latest_close": 21.67,
+        "latest_us_session": "2026-12-04",
         "publisher": "Cboe",
-        "source_status": "官方資料待更新"
+        "source_status": "當期已更新"
       }
     },
     "label": "資料不足",
@@ -7928,344 +7887,7 @@
     "date": "2026-12-04",
     "observed_stocks": 1043
   },
-  "new_or_escalated": [
-    {
-      "name": "富采",
-      "now": "行情確認（待人工評估）",
-      "prior": "準備監控",
-      "ticker": "3714"
-    },
-    {
-      "name": "達發",
-      "now": "行情確認（待人工評估）",
-      "prior": "準備監控",
-      "ticker": "6526"
-    },
-    {
-      "name": "瑞祺電通",
-      "now": "行情確認（待人工評估）",
-      "prior": "疑似症狀",
-      "ticker": "6416"
-    },
-    {
-      "name": "全科",
-      "now": "行情確認（待人工評估）",
-      "prior": null,
-      "ticker": "3209"
-    },
-    {
-      "name": "新唐",
-      "now": "行情確認（待人工評估）",
-      "prior": "準備監控",
-      "ticker": "4919"
-    },
-    {
-      "name": "詮欣",
-      "now": "行情確認（待人工評估）",
-      "prior": null,
-      "ticker": "6205"
-    },
-    {
-      "name": "創意",
-      "now": "準備監控",
-      "prior": null,
-      "ticker": "3443"
-    },
-    {
-      "name": "澤米",
-      "now": "準備監控",
-      "prior": null,
-      "ticker": "6742"
-    },
-    {
-      "name": "慧洋-KY",
-      "now": "準備監控",
-      "prior": null,
-      "ticker": "2637"
-    },
-    {
-      "name": "華擎",
-      "now": "準備監控",
-      "prior": null,
-      "ticker": "3515"
-    },
-    {
-      "name": "致茂",
-      "now": "準備監控",
-      "prior": null,
-      "ticker": "2360"
-    },
-    {
-      "name": "華經",
-      "now": "準備監控",
-      "prior": null,
-      "ticker": "2468"
-    },
-    {
-      "name": "華晶科",
-      "now": "準備監控",
-      "prior": null,
-      "ticker": "3059"
-    },
-    {
-      "name": "王品",
-      "now": "準備監控",
-      "prior": null,
-      "ticker": "2727"
-    },
-    {
-      "name": "中華資安",
-      "now": "準備監控",
-      "prior": null,
-      "ticker": "7765"
-    },
-    {
-      "name": "晶技",
-      "now": "準備監控",
-      "prior": null,
-      "ticker": "3042"
-    },
-    {
-      "name": "樺漢",
-      "now": "準備監控",
-      "prior": null,
-      "ticker": "6414"
-    },
-    {
-      "name": "燿華",
-      "now": "準備監控",
-      "prior": "疑似症狀",
-      "ticker": "2367"
-    },
-    {
-      "name": "環科",
-      "now": "準備監控",
-      "prior": null,
-      "ticker": "2413"
-    },
-    {
-      "name": "信邦",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "3023"
-    },
-    {
-      "name": "華固",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "2548"
-    },
-    {
-      "name": "中華電",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "2412"
-    },
-    {
-      "name": "鈞興-KY",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "4571"
-    },
-    {
-      "name": "四維航",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "5608"
-    },
-    {
-      "name": "陽明",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "2609"
-    },
-    {
-      "name": "盛群",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "6202"
-    },
-    {
-      "name": "佳世達",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "2352"
-    },
-    {
-      "name": "上銀",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "2049"
-    },
-    {
-      "name": "奇偶",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "3356"
-    },
-    {
-      "name": "國建",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "2501"
-    },
-    {
-      "name": "晶碩",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "6491"
-    },
-    {
-      "name": "康普",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "4739"
-    },
-    {
-      "name": "碩天",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "3617"
-    },
-    {
-      "name": "訊連",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "5203"
-    },
-    {
-      "name": "精誠",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "6214"
-    },
-    {
-      "name": "高力",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "8996"
-    },
-    {
-      "name": "意騰-KY",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "7749"
-    },
-    {
-      "name": "康霈*",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "6919"
-    },
-    {
-      "name": "威鋒電子",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "6756"
-    },
-    {
-      "name": "晶心科",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "6533"
-    },
-    {
-      "name": "邁達特",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "6112"
-    },
-    {
-      "name": "長榮航太",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "2645"
-    },
-    {
-      "name": "雄獅",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "2731"
-    },
-    {
-      "name": "資通",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "2471"
-    },
-    {
-      "name": "順德",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "2351"
-    },
-    {
-      "name": "台光電",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "2383"
-    },
-    {
-      "name": "上品",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "4770"
-    },
-    {
-      "name": "聯茂",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "6213"
-    },
-    {
-      "name": "億豐",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "8464"
-    },
-    {
-      "name": "天瀚",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "6225"
-    },
-    {
-      "name": "耀登",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "3138"
-    },
-    {
-      "name": "和椿",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "6215"
-    },
-    {
-      "name": "穎崴",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "6515"
-    },
-    {
-      "name": "華新科",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "2492"
-    },
-    {
-      "name": "偉詮電",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "2436"
-    },
-    {
-      "name": "訊芯-KY",
-      "now": "疑似症狀",
-      "prior": null,
-      "ticker": "6451"
-    }
-  ],
+  "new_or_escalated": [],
   "no_formula_profit_claim": true,
   "not_an_order": true,
   "rules_fixed_ex_ante_for_forward_surveillance": true,
