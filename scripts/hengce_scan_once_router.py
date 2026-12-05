@@ -468,6 +468,42 @@ def report(now=None, root=None, *, holdings=None, journal=None, previous=None, v
         from hengce_v22d_max5_operations import worklist as max5_worklist
     account_review=max5_worklist(now,root,holdings=holdings,
                                  journal=journal,previous=previous,selection=v22d,vessel=vessel)
+    # Explicit user-authorized primary research binding; never fall back to an
+    # old ranking when the new engine is waiting or its receipt is unavailable.
+    primary_preference=selected_model_preference(root)
+    tdcc_binding=None
+    try:
+        contract=json.loads((main_root/"hengce/HENGCE_SCAN_ONCE_CONTRACT_LATEST.json").read_text(encoding="utf-8"))
+        tdcc_binding=contract.get("primary_tdcc_early_confirm")
+    except (OSError,ValueError,TypeError):
+        pass
+    if tdcc_binding is not None:
+        valid=(isinstance(tdcc_binding,dict)
+               and tdcc_binding.get("schema")=="HENGCE_PRIMARY_TDCC_EARLY_CONFIRM_BINDING_V1"
+               and tdcc_binding.get("user_approved") is True
+               and tdcc_binding.get("primary_research_engine")=="TDCC_EARLY_CONFIRM_LOCK_V2"
+               and tdcc_binding.get("private_repository")=="seabeen927349-hub/twse--backfill-test"
+               and tdcc_binding.get("report_pointer")=="hengce/tdcc_early_confirm/reports/latest.json"
+               and tdcc_binding.get("broker_execution") is False
+               and tdcc_binding.get("capital_authority_twd")==0
+               and tdcc_binding.get("formal_selection_authority") is False)
+        if valid:
+            primary_preference={"status":tdcc_binding["deployment_status"],
+                "model_id":"TDCC_EARLY_CONFIRM_LOCK_V2","model_name":"TDCC Early Confirm V2",
+                "research_only":True,"formal_selection_authority":False,
+                "signal_authority":False,"capital_authority_twd":0,"broker_execution":False,
+                "legacy_v22d_role":"BENCHMARK_ONLY_NOT_PRIMARY"}
+            unified_main={"status":"TDCC_V2_PRIVATE_POINTER_REQUIRES_FRESH_EXECUTION_RECEIPT",
+                "repository":tdcc_binding["private_repository"],
+                "report_path":tdcc_binding["report_pointer"],
+                "report_url":tdcc_binding["report_url"],"ranked":[],"top5":[],
+                "source_research_authority":"TDCC_EARLY_CONFIRM_LOCK_V2",
+                "broker_execution":False,
+                "reason":"Read verified private TDCC V2 receipt after exact request execution; no public duplicate or stale fallback"}
+        else:
+            primary_preference={"status":"TDCC_V2_BINDING_INVALID_FAIL_CLOSED","model_id":None,
+                "research_only":True,"broker_execution":False,"capital_authority_twd":0}
+            unified_main={"status":"TDCC_V2_BINDING_INVALID_FAIL_CLOSED","ranked":[],"top5":[],"broker_execution":False}
     return {
         "schema_version":3,"system":"HENGCE","module":"HENGCE_SCAN_ONCE_ROUTER",
         "generated_at_taipei":now.isoformat(),"trade_date":now.date().isoformat(),
@@ -483,10 +519,12 @@ def report(now=None, root=None, *, holdings=None, journal=None, previous=None, v
           "single_main_research_report":unified_main,
           "single_main_research_ranking":unified_main.get("ranked",[]) if unified_main.get("status")=="RESEARCH_SCAN_READY" else [],
           "legacy_v22d_hba_fields":"INTERNAL_REFERENCE_ONLY_NOT_A_SECOND_REPORT",
+          "primary_tdcc_early_confirm":tdcc_binding,
           "active_strategy":None,"top10":[],"action_card":{"status":"NO_BUY","ticker":None},
           "research_advisory":current_advisory,
           "environment_monitoring":current_environment,
-          "selected_model_preference":selected_model_preference(root),
+          "selected_model_preference":primary_preference,
+          "legacy_model_preference":selected_model_preference(root),
           "v22d_primary_research_top5":v22d,
           "v22d_private_original_model_replay":private_replay,
           "v22d_a2_shadow_observation":a2_shadow,
