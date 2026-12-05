@@ -95,7 +95,7 @@
     "trigger": "衡策掃一次",
     "primary_research_engine": "TDCC_EARLY_CONFIRM_LOCK_V2",
     "role": "PRIMARY_CHIP_CONCENTRATION_RESEARCH_ENGINE",
-    "deployment_status": "DEPLOYED_RUNTIME_ACCEPTANCE_PENDING",
+    "deployment_status": "RUNTIME_AND_SEVEN_SECTION_ACCEPTED_MOTHER_MIRROR_VERIFIED",
     "private_repository": "seabeen927349-hub/twse--backfill-test",
     "runner": "hengce/tdcc_early_confirm/scan.py",
     "bundle": "hengce/tdcc_early_confirm/assets/TDCC_EARLY_CONFIRM_LOCK_V2.zip.b64",
@@ -104,7 +104,7 @@
     "request_file": "hengce/tdcc_early_confirm/scan_request.json",
     "report_pointer": "hengce/tdcc_early_confirm/reports/latest.json",
     "report_url": "https://github.com/seabeen927349-hub/twse--backfill-test/blob/main/hengce/tdcc_early_confirm/reports/latest.json",
-    "deployment_test_run_id": 47486789758,
+    "deployment_test_run_id": 47488787649,
     "legacy_models": "PRESERVE_SEPARATE_COMPARISON_NOT_PRIMARY_NOT_DELETED",
     "seven_sections": "PRESERVE_EXISTING_SEVEN_SECTIONS_PRIMARY_RANKING_TDCC_V2_ONLY_OTHER_MODULES_SEPARATE",
     "source_policy": "EXISTING_VERIFIED_TDCC_PRICE_AND_CANONICAL_MOTHER_CACHE_ONLY_NO_NEW_COLLECTOR",
@@ -119,6 +119,20 @@
     "broker_execution": false,
     "capital_authority_twd": 0,
     "authorized_lots": 0,
-    "formal_selection_authority": false
+    "formal_selection_authority": false,
+    "accepted_at_taipei": "2026-12-05T14:25:53+08:00",
+    "acceptance_evidence": {
+      "prior_successful_replay_run_id": 47488144831,
+      "final_run_id": 47488787649,
+      "retrospective_ranked_rows": 115,
+      "repeat_ranked_csv_identical": true,
+      "report_sections": 7,
+      "report_markdown_sha256": "16d5930b653c3ea1aa30565715b5e9aebeb4c0088e6385da7472b9ecae047f7c",
+      "mother_date": "2026-12-04",
+      "mother_rows": 1051727,
+      "mother_sha256": "b821d2253c95d208d7a8d91f22ded7fe0273cd0823e691ab97a0f49394bb10cb",
+      "forward_validation": "PENDING_NEW_TRADING_WEEK",
+      "whole_scan_completion_claim": false
+    }
   }
 }
