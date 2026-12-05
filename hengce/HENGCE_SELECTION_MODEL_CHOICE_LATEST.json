@@ -159,7 +159,17 @@
       "report_renderer": "hengce/tdcc_early_confirm/primary_readout.py",
       "renderer_commit": "98f15a553070f524c3b259e79dbc994bc16a3d8c",
       "acceptance_status": "IMPLEMENTED_PENDING_EXACT_WORKFLOW_VERIFICATION",
-      "no_trade_authority": true
+      "no_trade_authority": true,
+      "chat_delivery": {
+        "required": true,
+        "placement": "SECTION_2_INLINE_FOR_EACH_CONFIRMED_TOP5",
+        "format": "RENDER_ACTUAL_CHARTS_IN_CHATGPT_FROM_VERIFIED_REPORT_JSON_DAILY_AND_WEEKLY_SERIES",
+        "link_only": false,
+        "download_required": false,
+        "private_github_login_required": false,
+        "missing_policy": "DISPLAY_GAP_EXPLICITLY_NO_FAKE_SERIES",
+        "retrospective_label_required": true
+      }
     }
   }
 }
