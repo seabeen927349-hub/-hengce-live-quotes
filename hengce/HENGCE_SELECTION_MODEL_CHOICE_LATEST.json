@@ -163,12 +163,24 @@
       "chat_delivery": {
         "required": true,
         "placement": "SECTION_2_INLINE_FOR_EACH_CONFIRMED_TOP5",
-        "format": "RENDER_ACTUAL_CHARTS_IN_CHATGPT_FROM_VERIFIED_REPORT_JSON_DAILY_AND_WEEKLY_SERIES",
+        "format": "EXPANDED_VISIBLE_INLINE_LINE_AND_VOLUME_CHARTS_FROM_VERIFIED_REPORT_JSON",
         "link_only": false,
         "download_required": false,
         "private_github_login_required": false,
-        "missing_policy": "DISPLAY_GAP_EXPLICITLY_NO_FAKE_SERIES",
-        "retrospective_label_required": true
+        "missing_policy": "DISPLAY_ACTUAL_AVAILABLE_CURVES_AND_EXPLICIT_GAPS_NEVER_FABRICATE",
+        "retrospective_label_required": true,
+        "default_expanded": true,
+        "all_top5_expanded": true,
+        "allow_view_chart_button": false,
+        "allow_collapsed_chart": false,
+        "allow_link_only": false,
+        "acceptance": "EVERY_TOP5_TICKER_HAS_VISIBLE_PLOTTED_CURVES_IN_CHAT_BODY_WITHOUT_ANY_TAP; BUTTONS_OR_LINKS_ALONE_FAIL",
+        "series_panels": [
+          "daily_close_and_ma20",
+          "weekly_total_holders",
+          "weekly_retail_and_big400_share_pct",
+          "daily_volume_and_ma20"
+        ]
       }
     }
   }
