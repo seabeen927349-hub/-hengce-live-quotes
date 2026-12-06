@@ -1,0 +1,49 @@
+name: HENGCE TDCC V8 exact key repair transport
+on:
+  push:
+    branches: ['research/tdcc-v7-readonly-transport-20261206']
+    paths: ['.github/workflows/hengce-tdcc-v8-exact-keys.yml']
+permissions:
+  contents: read
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            research/tdcc_v8_exact_keys_20261206.py
+            ownership/tdcc/backfill_candidate/wirelessr
+          persist-credentials: false
+      - name: Query existing licensed research vessel
+        run: python research/tdcc_v8_exact_keys_20261206.py
+      - name: Encrypt transport for local authorized recipient only
+        run: |
+          set -euo pipefail
+          mkdir -p transport
+          cat > public.pem <<'EOF'
+          -----BEGIN PUBLIC KEY-----
+          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArC5X3RQI+DpQ/7qruotB
+          PI53+3LVP0x0FJLVWEx9tUwN6ZXlCaY/IDjgSrmdagcfOfDfr0+1sNirg7FB7tmp
+          5yED286ukugYCAv0qoB1gBZ+ZuCq70LRDa27EAOJ4x8xpa0ACmKXUMBoC38Rx47o
+          New91I1u4BwZN1ac0eDmZ9bZSSPBkBczlUsRi/qYkR/XGBB4hjFIx+8UBlOyKD3b
+          gAE1VwN0uvBLSPvGuH+U7/yKUVkL4BR8Yvt9F0mlv1ybExemDQODXY31Ji8A9Ceh
+          cR7D7YrS7dXoSwZA1GDI30HN16Vvx2McNbgR3SizRWyUKosN6sbffKgvZuZn6YbD
+          ywIDAQAB
+          -----END PUBLIC KEY-----
+          EOF
+          tar -czf source.tar.gz private_source
+          openssl rand -hex 32 > key.txt
+          openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt -in source.tar.gz -out transport/source.tar.gz.enc -pass file:key.txt
+          openssl pkeyutl -encrypt -pubin -inkey public.pem -pkeyopt rsa_padding_mode:oaep -in key.txt -out transport/key.enc
+          rm -f key.txt source.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hengce-tdcc-v8-encrypted-source-20261206
+          path: transport/
+          if-no-files-found: error
+          retention-days: 3
