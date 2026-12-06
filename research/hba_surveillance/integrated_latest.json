@@ -6470,9 +6470,9 @@
         "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
         "expected_us_session": "2026-12-04",
         "observation_window": "ANYTIME_SOURCE_ONLY",
-        "observed_at_taipei": "2026-12-06T21:39:34.128784+08:00",
+        "observed_at_taipei": "2026-12-07T05:57:04.515512+08:00",
         "preopen_forecast_authority": false,
-        "source_observation_sha256": "1173954364300c1723a3dfdebd1f38f367343dfa9766546ff7076a031e69a304",
+        "source_observation_sha256": "b5b0f55742e14340decad2d9144bf23aea0bed93f193802ee99418d3c4399687",
         "sox": {
           "change_pct": -6.3967,
           "latest_close": 9362.48198143799,
@@ -6494,9 +6494,9 @@
         "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
         "expected_us_session": "2026-12-04",
         "observation_window": "ANYTIME_SOURCE_ONLY",
-        "observed_at_taipei": "2026-12-06T21:39:34.128784+08:00",
+        "observed_at_taipei": "2026-12-07T05:57:04.515512+08:00",
         "preopen_forecast_authority": false,
-        "source_observation_sha256": "1173954364300c1723a3dfdebd1f38f367343dfa9766546ff7076a031e69a304",
+        "source_observation_sha256": "b5b0f55742e14340decad2d9144bf23aea0bed93f193802ee99418d3c4399687",
         "sox": {
           "change_pct": -6.3967,
           "latest_close": 9362.48198143799,
@@ -6561,7 +6561,7 @@
   "observed_eod_date": "2026-12-04",
   "readiness": "RESEARCH_READY",
   "schema": "HENGCE_HBA_INTEGRATED_CONTEXT_RESEARCH_V1",
-  "target_tw_date": "2026-12-06",
+  "target_tw_date": "2026-12-07",
   "two_group_market_registry": [
     {
       "other_shares": 6552916871,
@@ -20646,7 +20646,7 @@
   "two_group_research": {
     "actual_small_shares_down_count": 712,
     "actual_small_shares_up_count": 371,
-    "age_days": 2,
+    "age_days": 3,
     "authority": {
       "capital": false,
       "rank": false,
@@ -20699,7 +20699,7 @@
     "source": "EXISTING_TDCC_1_5_RAW_AND_RECEIPTS",
     "status": "VERIFIED_TWO_GROUP_RESEARCH",
     "stock_count": 1091,
-    "target_tw_date": "2026-12-06",
+    "target_tw_date": "2026-12-07",
     "two_consecutive_observed_intervals": {
       "first": "20261120..20261127",
       "not_a_full_2026_13week_panel": true,
