@@ -1,0 +1,36 @@
+name: HENGCE TDCC V7 read-only source transport
+on:
+  push:
+    branches: ['research/tdcc-v7-readonly-transport-20261206']
+    paths: ['.github/workflows/hengce-tdcc-v7-readonly-transport.yml']
+permissions:
+  contents: read
+jobs:
+  transport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            ownership/tdcc/research_repair_v5_20261206
+            ownership/tdcc/20261127
+            ownership/tdcc/20261204
+          persist-credentials: false
+      - name: Stage existing source bytes
+        run: |
+          set -euo pipefail
+          mkdir -p transport/ownership/tdcc
+          cp -r ownership/tdcc/research_repair_v5_20261206 transport/ownership/tdcc/
+          for d in 20261127 20261204; do
+            mkdir -p transport/ownership/tdcc/$d
+            cp ownership/tdcc/$d/tdcc_ownership_4d.csv ownership/tdcc/$d/receipt.json transport/ownership/tdcc/$d/
+          done
+          find transport -type f -print
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hengce-tdcc-v7-source-transport-20261206
+          path: transport/
+          if-no-files-found: error
+          retention-days: 7
