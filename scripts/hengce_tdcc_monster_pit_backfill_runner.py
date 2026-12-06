@@ -58,13 +58,20 @@ def fixed_summarize_table(t):
             "raw_level": raw_ord,
         }
         range_text = str(row.get(range_col, "")) if range_col else ""
-        if lvl is not None:
-            grades[lvl] = rec
-        elif (
+        is_total = (
             "合計" in raw_ord or "總計" in raw_ord
             or "合計" in range_text or "總計" in range_text
-        ):
+        )
+        if is_total or lvl == 17:
+            if total_row is not None:
+                raise RuntimeError("TDCC_HIST_DUPLICATE_TOTAL")
+            if lvl is not None and lvl != 17:
+                raise RuntimeError("TDCC_HIST_TOTAL_ORDINAL_CONFLICT")
             total_row = rec
+        elif lvl is not None:
+            if lvl in grades:
+                raise RuntimeError(f"TDCC_HIST_DUPLICATE_GRADE:{lvl}")
+            grades[lvl] = rec
 
     need = {12, 13, 14, 15}
     if not need.issubset(grades):
@@ -76,6 +83,17 @@ def fixed_summarize_table(t):
             or grades[g]["pct"] is None
         ):
             raise RuntimeError(f"TDCC_HIST_GRADE_MISSING_VALUE:{g}:{grades[g]}")
+
+    if total_row is None:
+        raise RuntimeError("TDCC_HIST_TOTAL_ROW_MISSING")
+    if total_row["holders"] is None or total_row["shares"] is None:
+        raise RuntimeError("TDCC_HIST_TOTAL_VALUE_MISSING")
+    if total_row["holders"] <= 0 or total_row["shares"] <= 0:
+        raise RuntimeError("TDCC_HIST_TOTAL_NONPOSITIVE")
+    if sum(grades[g]["holders"] for g in need) > total_row["holders"]:
+        raise RuntimeError("TDCC_HIST_TOTAL_HOLDERS_INCONSISTENT")
+    if sum(grades[g]["shares"] for g in need) > total_row["shares"]:
+        raise RuntimeError("TDCC_HIST_TOTAL_SHARES_INCONSISTENT")
 
     big400 = [grades[g] for g in (12, 13, 14, 15)]
     g15 = grades[15]
