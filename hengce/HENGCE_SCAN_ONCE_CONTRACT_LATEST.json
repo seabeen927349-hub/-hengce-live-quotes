@@ -442,5 +442,25 @@
       "forward_validation": "PENDING_NEW_TRADING_WEEK",
       "whole_scan_completion_claim": false
     }
+  },
+  "historical_tdcc_mother_priority": {
+    "schema": "HENGCE_HISTORICAL_TDCC_MOTHER_PRIORITY_V1",
+    "effective_date": "2026-12-06",
+    "historical_mother_version": "2026-12-06.V10_WEEKLY_PHYSICAL_MOTHER",
+    "mandatory_first_read": "/HENGCE_CANONICAL/TDCC_FOURTH_LEG/HENGCE_TDCC_MOTHER_INDEX.json",
+    "priority_contract": "/HENGCE_CANONICAL/TDCC_FOURTH_LEG/HENGCE_TDCC_V10_READ_PRIORITY.json",
+    "physical_mother": "/HENGCE_CANONICAL/TDCC_FOURTH_LEG/HENGCE_TDCC_FOURTH_LEG_WEEKLY_2018_2026_V10_REPAIRED.csv.gz",
+    "sha256_gzip": "0d21975f1535f1be3ab91903e342e6a8aa85c1b4584e8df44e39675903f3d99f",
+    "rows": 1025898,
+    "snapshots": 461,
+    "last_snapshot": "20261204",
+    "missing_records": 365,
+    "missing_core_fields": 1216,
+    "policy": "HISTORICAL_TDCC_RESEARCH_READ_V10_FIRST_VERIFY_SHA_AND_PIT_NO_SILENT_V1_V9_FALLBACK_DATA_BLOCKED_IF_UNAVAILABLE_APPEND_ONLY_VERIFIED_NEW_OFFICIAL_WEEKS",
+    "live_raw_grade_source_unchanged": true,
+    "engine_unchanged": true,
+    "weights_unchanged": true,
+    "daily_mother_unchanged": true,
+    "authority_created": false
   }
 }
