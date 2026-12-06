@@ -1,0 +1,44 @@
+name: HENGCE TDCC V9 original weekly vessel retry
+on:
+  push:
+    branches: ['research/tdcc-v7-readonly-transport-20261206']
+    paths: ['.github/workflows/hengce-tdcc-v9-bulk-retry.yml']
+permissions:
+  contents: read
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            research/tdcc_v9_bulk_retry_20261206.py
+          persist-credentials: false
+      - run: python research/tdcc_v9_bulk_retry_20261206.py
+      - run: |
+          set -euo pipefail
+          mkdir -p transport
+          cat > public.pem <<'EOF'
+          -----BEGIN PUBLIC KEY-----
+          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArC5X3RQI+DpQ/7qruotB
+          PI53+3LVP0x0FJLVWEx9tUwN6ZXlCaY/IDjgSrmdagcfOfDfr0+1sNirg7FB7tmp
+          5yED286ukugYCAv0qoB1gBZ+ZuCq70LRDa27EAOJ4x8xpa0ACmKXUMBoC38Rx47o
+          New91I1u4BwZN1ac0eDmZ9bZSSPBkBczlUsRi/qYkR/XGBB4hjFIx+8UBlOyKD3b
+          gAE1VwN0uvBLSPvGuH+U7/yKUVkL4BR8Yvt9F0mlv1ybExemDQODXY31Ji8A9Ceh
+          cR7D7YrS7dXoSwZA1GDI30HN16Vvx2McNbgR3SizRWyUKosN6sbffKgvZuZn6YbD
+          ywIDAQAB
+          -----END PUBLIC KEY-----
+          EOF
+          tar -czf source.tar.gz v9_raw
+          openssl rand -hex 32 > key.txt
+          openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt -in source.tar.gz -out transport/source.tar.gz.enc -pass file:key.txt
+          openssl pkeyutl -encrypt -pubin -inkey public.pem -pkeyopt rsa_padding_mode:oaep -in key.txt -out transport/key.enc
+          rm -f key.txt source.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hengce-tdcc-v9-bulk-retry-encrypted
+          path: transport/
+          retention-days: 3
