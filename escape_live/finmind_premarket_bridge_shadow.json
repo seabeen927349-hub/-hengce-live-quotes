@@ -1,5 +1,5 @@
 {
-  "asof_taipei": "2026-12-04T06:10:25.045242+08:00",
+  "asof_taipei": "2026-12-07T05:57:33.910002+08:00",
   "escape_formal_state": "UNVERIFIED_NO_FRESH_CANONICAL_PACKET",
   "finmind": {
     "canonical_previous_twse_date": "2026-12-03",
@@ -44,7 +44,7 @@
   },
   "schema": "HENGCE_FINMIND_PREMARKET_BRIDGE_V1",
   "status": "PASS_READ_ONLY_CONTEXT",
-  "target_tw_date": "2026-12-04",
+  "target_tw_date": "2026-12-07",
   "two_time_scale_display": {
     "decision_policy": {
       "formal_escape_effect": "NONE",
@@ -71,7 +71,7 @@
       "title": "長期資金環境"
     },
     "schema": "HENGCE_TWO_TIME_SCALE_ENVIRONMENT_DISPLAY_V1",
-    "target_tw_date": "2026-12-04",
+    "target_tw_date": "2026-12-07",
     "today_market_environment": {
       "allowed_labels": [
         "強烈偏多",
