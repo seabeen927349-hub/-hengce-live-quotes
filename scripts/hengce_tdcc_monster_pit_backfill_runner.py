@@ -58,14 +58,13 @@ def fixed_summarize_table(t):
             "raw_level": raw_ord,
         }
         range_text = str(row.get(range_col, "")) if range_col else ""
-        is_total = (
-            "合計" in raw_ord or "總計" in raw_ord
-            or "合計" in range_text or "總計" in range_text
-        )
+        # Archived official HTML uses "合　計" and may number it 16.
+        normalized_labels = re.sub(r"\s+", "", raw_ord + range_text)
+        is_total = "合計" in normalized_labels or "總計" in normalized_labels
         if is_total or lvl == 17:
             if total_row is not None:
                 raise RuntimeError("TDCC_HIST_DUPLICATE_TOTAL")
-            if lvl is not None and lvl != 17:
+            if lvl is not None and lvl not in (16, 17):
                 raise RuntimeError("TDCC_HIST_TOTAL_ORDINAL_CONFLICT")
             total_row = rec
         elif lvl is not None:
