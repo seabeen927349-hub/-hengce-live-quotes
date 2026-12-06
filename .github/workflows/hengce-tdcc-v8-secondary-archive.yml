@@ -1,0 +1,37 @@
+name: HENGCE TDCC V8 secondary archive transport
+on:
+  push:
+    branches: ['research/tdcc-v7-readonly-transport-20261206']
+    paths: ['.github/workflows/hengce-tdcc-v8-secondary-archive.yml']
+permissions:
+  contents: read
+jobs:
+  transport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            ownership/tdcc/backfill_candidate/lisa_access_db
+            ownership/tdcc/backfill_candidate/full_market_2026_jan_apr/20260320
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          mkdir -p transport
+          cp ownership/tdcc/backfill_candidate/lisa_access_db/{B_distribution_export.csv.gz,lisa_access_db_big400_history.csv,receipt.json} transport/
+          python - <<'PY'
+          import zipfile,pathlib
+          p=pathlib.Path('ownership/tdcc/backfill_candidate/full_market_2026_jan_apr/20260320')
+          with zipfile.ZipFile(p/'raw_html.zip') as z:
+            for n in z.namelist():
+              if '7885' in n:
+                pathlib.Path('transport','7885_'+pathlib.Path(n).name).write_bytes(z.read(n))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hengce-tdcc-v8-secondary-archive-20261206
+          path: transport/
+          if-no-files-found: error
+          retention-days: 3
