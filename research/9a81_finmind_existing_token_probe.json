@@ -1,6 +1,6 @@
 {
   "schema": "HENGCE_9A81_FINMIND_ENTITLEMENT_PROBE_V1",
-  "observed_at_utc": "2026-11-24T12:14:37.990707+00:00",
+  "observed_at_utc": "2026-12-07T02:03:31.739759+00:00",
   "repository": "seabeen927349-hub/-hengce-live-quotes",
   "finmind_token_available_in_original_repo": true,
   "probe_dates": [
@@ -11,24 +11,18 @@
   "checks": [
     {
       "date": "2026-01-02",
-      "response_status": "200",
-      "returned_rows": 392,
-      "branch_and_date_identity_valid": true,
-      "result": "DATA"
+      "result": "HTTP_ERROR",
+      "http_code": 400
     },
     {
       "date": "2026-11-20",
-      "response_status": "200",
-      "returned_rows": 1431,
-      "branch_and_date_identity_valid": true,
-      "result": "DATA"
+      "result": "HTTP_ERROR",
+      "http_code": 400
     },
     {
       "date": "2026-11-24",
-      "response_status": "200",
-      "returned_rows": 383,
-      "branch_and_date_identity_valid": true,
-      "result": "DATA"
+      "result": "HTTP_ERROR",
+      "http_code": 400
     }
   ],
   "raw_data_persisted": false,
