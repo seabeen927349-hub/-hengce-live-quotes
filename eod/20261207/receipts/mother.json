@@ -3,50 +3,61 @@
   "artifact": "EOD_TO_CANONICAL_HISTORICAL_MOTHER_BRIDGE_RECEIPT",
   "target_date": "2026-12-07",
   "status": "PASS",
-  "status_scope": "AVAILABLE_LEGS_ONLY",
+  "status_scope": "ALL_THREE_LEGS_PHYSICAL_PROMOTION_INDEPENDENT_RECHECK",
   "second_mother": false,
   "model_authority_created": false,
   "trade_authority_created": false,
   "mother_latest_date": "2026-12-07",
-  "mother_sha256": "c9d669a60f777e430921dc362cd3559dc2cd31959eb9f909f6cc9d1935444418",
+  "mother_sha256": "8b1752ec8cce5400fc8e9d04ba7b25fe2c93cbedb49d637f3fbdc53f068d62df",
   "mother_rows": 1052818,
   "promoted_legs": [
     "price",
-    "institutional"
+    "institutional",
+    "margin"
   ],
   "promoted_leg_sha256": {
     "price": "fa7170966b22bbe9be620fe19d26fea030ccd5c8e29acb45987fcc377aff7cfa",
-    "institutional": "eb9a4382a88b683081f83aeb525a4d52dc414fe0ca1a9e368c492dbef33bdcb4"
+    "institutional": "eb9a4382a88b683081f83aeb525a4d52dc414fe0ca1a9e368c492dbef33bdcb4",
+    "margin": "bb8f61066ea6a2357163c5c899ccf85fbe8455f989111a3db4d05c18f72d7450"
   },
   "canonical_mother_path": "/HENGCE_CANONICAL/HENGCE_2026_HIST_MOTHER.csv",
   "canonical_receipt": "/HENGCE_CANONICAL/HENGCE_HIST_MOTHER_INCREMENTAL_RECEIPT_20261207.json",
-  "canonical_integrity": "PARTIAL_EXPECTED_PENDING_MARGIN",
+  "canonical_integrity": "ALL_THREE_LEGS_PROMOTED_INDEPENDENT_RECHECK_PASS_ORIGINAL_GATE_PENDING",
   "available_leg_integrity_status": "PASS",
-  "full_gate_status": "FAIL_CLOSED",
-  "full_gate_errors": [
-    "THREE_LEG_DATE_SET_MISMATCH"
-  ],
-  "source_run_id": 47813958972,
-  "source_artifact_id": 16057335925,
+  "full_gate_status": "PENDING_ORIGINAL_EXECUTABLE",
+  "full_gate_errors": [],
+  "source_run_id": 47837973780,
+  "source_artifact_id": 16067162778,
   "verified_library_readback": true,
   "target_mother_rows": 1091,
-  "target_margin_matched_rows": 0,
-  "missing_margin_rows": 1091,
+  "target_margin_matched_rows": 1063,
+  "missing_margin_rows": 28,
   "missing_institutional_rows": 24,
-  "verified_at_taipei": "2026-12-07T19:56:27.358637+08:00",
-  "pending_legs": [
-    "margin"
-  ],
+  "verified_at_taipei": "2026-12-07T23:26:01.451810+08:00",
+  "pending_legs": [],
   "canonical_leg_sha256": {
     "price": "cd8105c634817831719e816d782be28ed8b68f885d607a8f166fbd85c169f6c7",
     "institutional": "a4d7a70760f6a94241ba91bc81127d7adc4d97fc57177b704d370348907b8ef3",
-    "margin": "8507332df6bd1b529a713dd1418ae35c7c8828ea2d7202681d42de95892e6785"
+    "margin": "153191be06677f9ff2a01f50bbd37fcaa4d7334b67c4f25e4b1c1bf46d03828c"
   },
   "rule": "PRICE_ROW_UNIVERSE_LEFT_JOIN_MARGIN_AND_INSTITUTIONAL_MISSING_EVIDENCE_NULL",
   "missing_evidence_is_null": true,
   "formal_daily_close_ready": false,
-  "three_leg_complete": false,
+  "three_leg_complete": true,
   "integrity_result": "/HENGCE_CANONICAL/HENGCE_CANONICAL_INTEGRITY_RESULT_20261207.json",
   "model_or_schema_mutated": false,
-  "prior_rows_preserved_byte_for_byte": true
+  "prior_rows_preserved_byte_for_byte": true,
+  "original_gate_status": "NOT_RUN",
+  "independent_recheck_status": "PASS",
+  "formal_release_pending_reason": "ORIGINAL_GATE_EXECUTABLE_NOT_LOCATED",
+  "unmatched_margin_rows": 1,
+  "unmatched_margin_tickers": [
+    "2431"
+  ],
+  "historical_incomplete_arithmetic_rows": {
+    "date": "2026-10-14",
+    "rows": 1059,
+    "unchanged_prior_bytes": true,
+    "new_rows_missing_arithmetic_inputs": 0
+  }
 }
