@@ -2,7 +2,7 @@
   "active_covered_count": 1088,
   "active_required_count": 1088,
   "active_universe_transport_full_coverage": true,
-  "context_payload_sha256": "a82899addf307bdc3be52e0e35df5331d0e934ee3fc10bea83189d152420fadc",
+  "context_payload_sha256": "22a73f395168db1eea71e25c71e50b107aa4c127bd05876d702352f52721f56b",
   "current_market_date_count": 1087,
   "current_market_date_observed": true,
   "current_market_date_ratio": 0.99908088,
@@ -18,14 +18,14 @@
   "formal_eod_authority": false,
   "formal_escape_authority": false,
   "formal_metric_authority": false,
-  "generated_at_taipei": "2026-12-07T11:36:35.559806+08:00",
+  "generated_at_taipei": "2026-12-07T12:16:08.692077+08:00",
   "healthy_transport": true,
   "inmemory_cross_source_audit": {
     "active_scope_count": 1088,
-    "comparison_completed_at_taipei": "2026-12-07T11:36:40.529767+08:00",
+    "comparison_completed_at_taipei": "2026-12-07T12:16:13.539866+08:00",
     "cross_source_candidate_count": 0,
     "finmind_current_day_count": 1087,
-    "finmind_response_received_at_taipei": "2026-12-07T11:36:36.919080+08:00",
+    "finmind_response_received_at_taipei": "2026-12-07T12:16:09.531025+08:00",
     "formal_eod_authority": false,
     "fully_independently_verified_count": 0,
     "mis_existing_scope_count": 0,
@@ -35,8 +35,8 @@
     "raw_vendor_rows_persisted": false,
     "reason_counts": {
       "FINMIND_NOT_TODAY": 1,
-      "FINMIND_STALE_TRADE_TIME": 704,
-      "SECOND_SOURCE_NOT_COLLECTED": 383
+      "FINMIND_STALE_TRADE_TIME": 649,
+      "SECOND_SOURCE_NOT_COLLECTED": 438
     },
     "role": "RESEARCH_INTRADAY_DIAGNOSTIC_ONLY",
     "schema": "HENGCE_FINMIND_IN_MEMORY_SAME_TICK_AUDIT_V1",
@@ -46,7 +46,7 @@
     "trading_authority": false
   },
   "intraday_metric_role": "PROVISIONAL_PRICE_LIQUIDITY_CONTEXT_ONLY",
-  "latest_source_timestamp": "2026-12-07 11:36:30.000000",
+  "latest_source_timestamp": "2026-12-07 12:16:00.000000",
   "metric_contract_sha256": "1d93c171b0b06d49eef19e0bf63e3b086fc366052d6bbc45516928c672f47281",
   "metric_unknown_count": 1,
   "metric_unknown_sample": [
@@ -75,9 +75,22 @@
   "trading_authority": false,
   "twse_common_master_count": 1088,
   "twse_master_report_date": "1151206",
-  "twse_mis_meta": {},
+  "twse_mis_meta": {
+    "current_date_target_count": 0,
+    "query_time": {
+      "sessionFromTime": "-1",
+      "sessionLatestTime": "-1",
+      "sessionStr": "UserSession",
+      "showChart": "False",
+      "stockInfo": "104282",
+      "stockInfoItem": "2412",
+      "sysDate": "20261207",
+      "sysTime": "12:16:13"
+    },
+    "target_match_count": 0
+  },
   "twse_mis_metric_values_used": false,
-  "twse_mis_secondary_session_status": "ERROR:URLError:<urlopen error [Errno 104] Connection reset by peer>",
+  "twse_mis_secondary_session_status": "PARTIAL_CURRENT_SESSION_CONTEXT",
   "twse_mis_session_unresolved_count": 1,
   "twse_mis_session_unresolved_sample": [
     "2431"
