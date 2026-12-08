@@ -1,0 +1,67 @@
+{
+  "system": "HENGCE",
+  "artifact": "EOD_TO_CANONICAL_HISTORICAL_MOTHER_BRIDGE_RECEIPT",
+  "target_date": "2026-12-08",
+  "status": "PASS",
+  "status_scope": "ALL_THREE_LEGS_PHYSICAL_PROMOTION_INDEPENDENT_RECHECK",
+  "second_mother": false,
+  "model_authority_created": false,
+  "trade_authority_created": false,
+  "mother_latest_date": "2026-12-08",
+  "mother_sha256": "5c8408ede4a0d68dd8a4c97d67943f1dbfb7d0980086264165a68179e84970af",
+  "mother_rows": 1053909,
+  "promoted_legs": [
+    "price",
+    "institutional",
+    "margin"
+  ],
+  "promoted_leg_sha256": {
+    "price": "73e7449be58a399a0bc5efcfcf6a0c9f2529aa8b965bf1a091437c8ff278119e",
+    "institutional": "044e21cdef3128f5d6747c53197ff34c7f79e53db9bb1b6fc6c113a3389887e1",
+    "margin": "7a2fa47be988f7f2b888ceb6cedefbd7daa7a731a8b3fd452dafa990ec5fc6e8"
+  },
+  "canonical_mother_path": "/HENGCE_CANONICAL/HENGCE_2026_HIST_MOTHER.csv",
+  "canonical_receipt": "/HENGCE_CANONICAL/HENGCE_HIST_MOTHER_INCREMENTAL_RECEIPT_20261208.json",
+  "canonical_integrity": "ALL_THREE_LEGS_PROMOTED_INDEPENDENT_RECHECK_PASS_ORIGINAL_GATE_PENDING",
+  "available_leg_integrity_status": "PASS",
+  "full_gate_status": "PENDING_ORIGINAL_EXECUTABLE",
+  "source_run_id": 48064477294,
+  "source_artifact_id": 16168488918,
+  "verified_library_readback": true,
+  "target_mother_rows": 1091,
+  "target_margin_matched_rows": 1063,
+  "missing_margin_rows": 28,
+  "missing_institutional_rows": 23,
+  "missing_price_ohlc_rows": 8,
+  "missing_price_ohlc_tickers": [
+    "1418",
+    "1538",
+    "1725",
+    "2424",
+    "6431",
+    "6655",
+    "6965",
+    "8367"
+  ],
+  "verified_at_taipei": "2026-12-08T21:03:05.166213+08:00",
+  "pending_legs": [],
+  "canonical_leg_sha256": {
+    "price": "12a9a45366602f360bc530056eca2f401be1105250967f7a618c1f745442d529",
+    "institutional": "710f9b26bac195f61657973e9b97941f565399e5e21913c6fa59a1fa3ef63ef0",
+    "margin": "9e40fba63f8d692152fed425528dc7998fe5a76d07dc572d9155613f0559e554"
+  },
+  "rule": "PRICE_ROW_UNIVERSE_LEFT_JOIN_MARGIN_AND_INSTITUTIONAL_MISSING_EVIDENCE_NULL",
+  "missing_evidence_is_null": true,
+  "formal_daily_close_ready": false,
+  "three_leg_complete": true,
+  "integrity_result": "/HENGCE_CANONICAL/HENGCE_CANONICAL_INTEGRITY_RESULT_20261208.json",
+  "model_or_schema_mutated": false,
+  "prior_rows_preserved_byte_for_byte": true,
+  "original_gate_status": "NOT_RUN",
+  "independent_recheck_status": "PASS",
+  "formal_release_pending_reason": "ORIGINAL_GATE_EXECUTABLE_NOT_LOCATED",
+  "unmatched_margin_rows": 1,
+  "unmatched_margin_tickers": [
+    "2431"
+  ]
+}
