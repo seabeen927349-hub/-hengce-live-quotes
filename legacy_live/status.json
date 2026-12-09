@@ -1,11 +1,11 @@
 {
   "schema_version": 3,
   "service": "HENGCE TWSE ELECTRONICS 100 LIVE QUOTES",
-  "snapshot_id": "20261209T201735+0800",
-  "generated_at_taipei": "2026-12-09T20:20:17.936451+08:00",
-  "cache_expires_at_taipei": "2026-12-09T20:27:35.536870+08:00",
+  "snapshot_id": "20261210T023355+0800",
+  "generated_at_taipei": "2026-12-10T02:36:25.229657+08:00",
+  "cache_expires_at_taipei": "2026-12-10T02:43:55.934451+08:00",
   "cache_ttl_seconds": 600,
-  "market_phase": "closed",
+  "market_phase": "preopen",
   "universe_policy": "TWSE_LISTED_ELECTRONICS_100_HARD_BIND",
   "universe_scope": "TWSE_LISTED_ELECTRONICS_ONLY",
   "universe_version": "HENGCE_TWSE_ELECTRONICS100_20261209",
@@ -15,11 +15,11 @@
   "requested_count": 100,
   "success_count": 100,
   "failure_count": 0,
-  "stale_count": 0,
+  "stale_count": 100,
   "trial_count": 0,
   "halted_count": 0,
   "failures": [],
   "request_gap_seconds": 1.2,
   "authority": "INTRADAY_QUOTE_TRANSPORT_ONLY_NO_MODEL_RANKING_AUTHORITY",
-  "healthy": true
+  "healthy": false
 }
