@@ -2,7 +2,7 @@
   "active_covered_count": 1088,
   "active_required_count": 1088,
   "active_universe_transport_full_coverage": true,
-  "context_payload_sha256": "be06452db15a7dfcaa5f4f1c9ccd239205dddab0d921690fe8cebc75fd7bec3a",
+  "context_payload_sha256": "a02029f6d1372672501e058cea3b0b5a1287b7e49f4cfe469f1039905b687fdd",
   "current_market_date_count": 1087,
   "current_market_date_observed": true,
   "current_market_date_ratio": 0.99908088,
@@ -18,14 +18,14 @@
   "formal_eod_authority": false,
   "formal_escape_authority": false,
   "formal_metric_authority": false,
-  "generated_at_taipei": "2026-12-08T13:10:03.979086+08:00",
+  "generated_at_taipei": "2026-12-09T12:54:08.705042+08:00",
   "healthy_transport": true,
   "inmemory_cross_source_audit": {
     "active_scope_count": 1088,
-    "comparison_completed_at_taipei": "2026-12-08T13:10:27.312296+08:00",
+    "comparison_completed_at_taipei": "2026-12-09T12:54:12.683738+08:00",
     "cross_source_candidate_count": 0,
     "finmind_current_day_count": 1087,
-    "finmind_response_received_at_taipei": "2026-12-08T13:10:09.465444+08:00",
+    "finmind_response_received_at_taipei": "2026-12-09T12:54:09.944327+08:00",
     "formal_eod_authority": false,
     "fully_independently_verified_count": 0,
     "mis_existing_scope_count": 0,
@@ -35,18 +35,18 @@
     "raw_vendor_rows_persisted": false,
     "reason_counts": {
       "FINMIND_NOT_TODAY": 1,
-      "FINMIND_STALE_TRADE_TIME": 607,
-      "SECOND_SOURCE_NOT_COLLECTED": 480
+      "FINMIND_STALE_TRADE_TIME": 676,
+      "SECOND_SOURCE_NOT_COLLECTED": 411
     },
     "role": "RESEARCH_INTRADAY_DIAGNOSTIC_ONLY",
     "schema": "HENGCE_FINMIND_IN_MEMORY_SAME_TICK_AUDIT_V1",
     "selection_authority": false,
-    "session_date": "2026-12-08",
+    "session_date": "2026-12-09",
     "status": "BLOCKED_NO_SAME_TIME_SECOND_SOURCE",
     "trading_authority": false
   },
   "intraday_metric_role": "PROVISIONAL_PRICE_LIQUIDITY_CONTEXT_ONLY",
-  "latest_source_timestamp": "2026-12-08 13:10:00.000000",
+  "latest_source_timestamp": "2026-12-09 12:54:00.000000",
   "metric_contract_sha256": "1d93c171b0b06d49eef19e0bf63e3b086fc366052d6bbc45516928c672f47281",
   "metric_unknown_count": 1,
   "metric_unknown_sample": [
@@ -74,10 +74,10 @@
   "state": "SHADOW_CONTEXT_READY_NO_FORMAL_AUTHORITY",
   "trading_authority": false,
   "twse_common_master_count": 1088,
-  "twse_master_report_date": "1151207",
+  "twse_master_report_date": "1151208",
   "twse_mis_meta": {},
   "twse_mis_metric_values_used": false,
-  "twse_mis_secondary_session_status": "ERROR:URLError:<urlopen error [Errno 104] Connection reset by peer>",
+  "twse_mis_secondary_session_status": "ERROR:HTTPError:HTTP Error 502: Bad Gateway",
   "twse_mis_session_unresolved_count": 1,
   "twse_mis_session_unresolved_sample": [
     "2431"
