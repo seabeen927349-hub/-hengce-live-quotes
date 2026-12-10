@@ -349,3 +349,5 @@ jobs:
           retention-days: 7
 
 # 2026-12-10 authorized original EOD incremental refresh; existing logic unchanged.
+
+# 2026-12-10 authorized late margin retry via original vessel; existing logic unchanged.
