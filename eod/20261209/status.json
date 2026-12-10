@@ -14,7 +14,7 @@
   "broker_hhi_trading_authority_created": false,
   "broker_order_execution": false,
   "data_vessel_governance": "ALL_NEW_DATA_ATTACH_TO_EXISTING_GOVERNED_HENGCE_VESSEL_NO_PARALLEL_COLLECTOR",
-  "downstream_ready": false,
+  "downstream_ready": true,
   "error_legs": [],
   "formal_complete_day": true,
   "institutional_date": "2026-12-09",
@@ -58,15 +58,11 @@
   "market_state_finmind_shadow_status": "SKIP_NO_HISTORICAL_REALTIME_SNAPSHOT",
   "market_state_finmind_shadow_trading_authority_created": false,
   "model_authority_created": false,
-  "mother_pending_legs": [
-    "price",
-    "institutional",
-    "margin"
-  ],
-  "mother_pending_reason": "AVAILABLE_LEGS_REQUIRE_CANONICAL_MOTHER_PROMOTION",
+  "mother_pending_legs": [],
+  "mother_pending_reason": null,
   "mother_promotion_required": true,
   "mother_promotion_route": "EXISTING_EOD_TO_CANONICAL_HISTORICAL_MOTHER_BRIDGE",
-  "mother_status": "PENDING",
+  "mother_status": "COMPLETE",
   "parallel_eod_tree": false,
   "parallel_universe": false,
   "pending_legs": [],
@@ -81,5 +77,18 @@
   "system": "HENGCE",
   "target_date": "2026-12-09",
   "three_leg_complete": true,
-  "updated_at_taipei": "2026-12-10T07:53:06.900501+08:00"
+  "updated_at_taipei": "2026-12-10T12:08:09.697902+08:00",
+  "mother_receipt": "receipts/mother.json",
+  "mother_latest_date": "2026-12-09",
+  "mother_sha256": "30794206ecd0ab322d3e825cea5a411f138e1e8b2938586968a188be7135bccb",
+  "mother_promoted_legs": [
+    "price",
+    "institutional",
+    "margin"
+  ],
+  "mother_release_scope": "CANONICAL_EOD_SNAPSHOT_ONLY",
+  "mother_release_gate": "CANONICAL_INTEGRITY_GATE_v2_20261210",
+  "mother_released_at_taipei": "2026-12-10T12:08:09.697902+08:00",
+  "full_historical_pit_verified": false,
+  "cycle_workflow_deployed": false
 }
