@@ -2,7 +2,8 @@
   "artifact": "EOD_ORIGINAL_VESSEL_INCREMENTAL_INGEST",
   "available_legs": [
     "price",
-    "institutional"
+    "institutional",
+    "margin"
   ],
   "broker_hhi_blocks_core_three_leg_or_mother": false,
   "broker_hhi_capital_authority_created": false,
@@ -15,7 +16,7 @@
   "data_vessel_governance": "ALL_NEW_DATA_ATTACH_TO_EXISTING_GOVERNED_HENGCE_VESSEL_NO_PARALLEL_COLLECTOR",
   "downstream_ready": false,
   "error_legs": [],
-  "formal_complete_day": false,
+  "formal_complete_day": true,
   "institutional_date": "2026-12-10",
   "institutional_rows": 1062,
   "institutional_sha256": "7ed6c6fdd11b9ebc5c477640b5298d979782952f7c34e1af06c906d2cc30f4cf",
@@ -24,34 +25,38 @@
   "last_run_results": [
     {
       "leg": "price",
-      "result": "PROMOTED",
+      "result": "ALREADY_COMPLETE",
       "rows": 1089,
       "sha256": "c818db2b31b63a99b6e67500a549cc7eff62427cafbe561eb7c31abb740eacd8"
     },
     {
       "leg": "institutional",
-      "result": "PROMOTED",
+      "result": "ALREADY_COMPLETE",
       "rows": 1062,
       "sha256": "7ed6c6fdd11b9ebc5c477640b5298d979782952f7c34e1af06c906d2cc30f4cf"
     },
     {
       "leg": "margin",
-      "reason": "MARGIN_NOT_READY:很抱歉，沒有符合條件的資料",
-      "result": "PENDING"
+      "result": "PROMOTED",
+      "rows": 1064,
+      "sha256": "bae2d0e5326e0e44e6bf7c1300460a8d154bb48866274d5dbeea13875b0b30bd"
     }
   ],
-  "margin_pending_reason": "MARGIN_NOT_READY:很抱歉，沒有符合條件的資料",
-  "margin_status": "PENDING",
+  "margin_date": "2026-12-10",
+  "margin_rows": 1064,
+  "margin_sha256": "bae2d0e5326e0e44e6bf7c1300460a8d154bb48866274d5dbeea13875b0b30bd",
+  "margin_source": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN",
+  "margin_status": "COMPLETE",
   "market_state_finmind_context_path": "market_state_finmind_context.json",
-  "market_state_finmind_context_sha256": "5975079a7338a0b86cf03c71df96543d4dcd28f4161592b70944a007e76e5ed8",
+  "market_state_finmind_context_sha256": "1c2afdf716435211a8064a804575aba1e45ed45f4c674b606d53e1fba3202e64",
   "market_state_finmind_context_status": "ATTACHED_RESEARCH_SHADOW",
-  "market_state_finmind_finmind_latest_lag_seconds": 12654.979,
+  "market_state_finmind_finmind_latest_lag_seconds": 28763.887,
   "market_state_finmind_market_scope_definition": "TWSE_CURRENT_LISTED_ORDINARY_EQUITIES_ONLY_EXCLUDES_TPEX_AND_EMERGING",
   "market_state_finmind_primary_scope": "twse_all_listed_equities",
   "market_state_finmind_shadow_blocks_core_three_leg_or_mother": false,
   "market_state_finmind_shadow_formal_classifier_mutated": false,
   "market_state_finmind_shadow_model_authority_created": false,
-  "market_state_finmind_shadow_observed_at_taipei": "2026-12-10T18:31:44.979043+08:00",
+  "market_state_finmind_shadow_observed_at_taipei": "2026-12-10T23:00:13.886499+08:00",
   "market_state_finmind_shadow_receipt": "receipts/market_state_finmind_shadow.json",
   "market_state_finmind_shadow_status": "OBSERVED_CONTEXT_ATTACHED",
   "market_state_finmind_shadow_trading_authority_created": false,
@@ -63,7 +68,8 @@
   "model_authority_created": false,
   "mother_pending_legs": [
     "price",
-    "institutional"
+    "institutional",
+    "margin"
   ],
   "mother_pending_reason": "AVAILABLE_LEGS_REQUIRE_CANONICAL_MOTHER_PROMOTION",
   "mother_promotion_required": true,
@@ -71,9 +77,7 @@
   "mother_status": "PENDING",
   "parallel_eod_tree": false,
   "parallel_universe": false,
-  "pending_legs": [
-    "margin"
-  ],
+  "pending_legs": [],
   "policy": "ORIGINAL_VESSEL_INDEPENDENT_LEG_PROMOTION_NO_WAIT_FOR_MARGIN",
   "price_date": "2026-12-10",
   "price_rows": 1089,
@@ -81,9 +85,9 @@
   "price_source": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX",
   "price_status": "COMPLETE",
   "second_mother": false,
-  "status": "PARTIAL",
+  "status": "COMPLETE",
   "system": "HENGCE",
   "target_date": "2026-12-10",
-  "three_leg_complete": false,
-  "updated_at_taipei": "2026-12-10T18:31:44.688300+08:00"
+  "three_leg_complete": true,
+  "updated_at_taipei": "2026-12-10T23:00:13.629591+08:00"
 }

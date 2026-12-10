@@ -1,0 +1,24 @@
+{
+  "system": "HENGCE",
+  "artifact": "EOD_ORIGINAL_VESSEL_LEG_RECEIPT",
+  "target_date": "2026-12-10",
+  "leg": "margin",
+  "status": "COMPLETE",
+  "rows": 1064,
+  "sha256": "bae2d0e5326e0e44e6bf7c1300460a8d154bb48866274d5dbeea13875b0b30bd",
+  "source": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN",
+  "files": [
+    "margin_1.csv",
+    "margin_2.csv",
+    "margin_3.csv",
+    "margin_4.csv",
+    "margin_5.csv",
+    "margin_6.csv",
+    "margin_7.csv",
+    "margin_8.csv",
+    "margin_9.csv"
+  ],
+  "promoted_at_taipei": "2026-12-10T23:00:12.820011+08:00",
+  "policy": "ORIGINAL_VESSEL_INDEPENDENT_LEG_PROMOTION_NO_WAIT_FOR_MARGIN",
+  "model_authority_created": false
+}
