@@ -8,6 +8,8 @@ name: HENGCE Escape TWSE Common FinMind Shadow
     paths:
       - 'scripts/hengce_escape_finmind_twse_common_shadow.py'
       - 'scripts/hengce_finmind_inmemory_same_tick_audit.py'
+      - 'scripts/hengce_fugle_finmind_cached_audit.py'
+      - 'tests/engineering/test_hengce_fugle_finmind_cached_audit.py'
       - 'scripts/hengce_escape_intraday_monitor_adapter.py'
       - 'scripts/hengce_finmind_twse_common_snapshot_probe.py'
       - 'scripts/hengce_twse_session_status_probe.py'
@@ -23,6 +25,8 @@ name: HENGCE Escape TWSE Common FinMind Shadow
     paths:
       - 'scripts/hengce_escape_finmind_twse_common_shadow.py'
       - 'scripts/hengce_finmind_inmemory_same_tick_audit.py'
+      - 'scripts/hengce_fugle_finmind_cached_audit.py'
+      - 'tests/engineering/test_hengce_fugle_finmind_cached_audit.py'
       - 'scripts/hengce_escape_intraday_monitor_adapter.py'
       - 'scripts/hengce_finmind_twse_common_snapshot_probe.py'
       - 'scripts/hengce_twse_session_status_probe.py'
@@ -108,6 +112,7 @@ jobs:
         run: |
           python -m unittest discover -s tests/engineering -p 'test_hengce_finmind_intraday_freshness_gate.py' -v
           python -m unittest discover -s tests/engineering -p 'test_hengce_finmind_inmemory_same_tick_audit.py' -v
+          python -m unittest discover -s tests/engineering -p 'test_hengce_fugle_finmind_cached_audit.py' -v
           python -m unittest discover -s tests/engineering -p 'test_hengce_finmind_schedule_recovery.py' -v
       - name: Build non-raw aggregate shadow context
         if: github.event_name != 'pull_request'

@@ -26,6 +26,7 @@ from typing import Any
 
 from finmind_mcp.client import FinMindClient
 from hengce_finmind_inmemory_same_tick_audit import audit_snapshot
+from hengce_fugle_finmind_cached_audit import audit as audit_cached_fugle
 
 from hengce_finmind_twse_common_snapshot_probe import (
     DEFAULT_EXCEPTION_PATH,
@@ -239,6 +240,21 @@ async def collect(exception_path: Path) -> tuple[dict[str, Any], dict[str, Any]]
         finmind_received_at, datetime.now(TAIPEI),
     )
 
+    # Read only the existing frozen Fugle cache. No extra vendor requests.
+    # Optional diagnostics cannot block the original FinMind collector.
+    try:
+        cached_fugle_audit = audit_cached_fugle(
+            active_required, snapshot_map, market_date, finmind_received_at,
+            datetime.now(TAIPEI), Path(__file__).resolve().parents[1],
+        )
+    except Exception:
+        cached_fugle_audit = {
+            "schema": "HENGCE_FUGLE_FINMIND_CACHED_AUDIT_V1",
+            "status": "DIAGNOSTIC_ERROR", "fully_independently_verified_count": 0,
+            "cross_source_candidate_count": 0, "new_vendor_requests": 0,
+            "raw_vendor_rows_persisted": False, "trading_authority": False,
+        }
+
     by_industry: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in derived_rows:
         by_industry[row["industry"]].append(row)
@@ -301,6 +317,7 @@ async def collect(exception_path: Path) -> tuple[dict[str, Any], dict[str, Any]]
         "market": market_summary,
         "industry": {key: _summarize(by_industry[key]) for key in sorted(by_industry)},
         "inmemory_cross_source_audit": same_tick_audit,
+        "cached_fugle_cross_source_audit": cached_fugle_audit,
         "per_security_rows_persisted": False,
         "raw_finmind_rows_persisted": False,
         "raw_twse_mis_rows_persisted": False,
@@ -333,6 +350,7 @@ async def collect(exception_path: Path) -> tuple[dict[str, Any], dict[str, Any]]
         "finmind_endpoint": FINMIND_ENDPOINT,
         "twse_master_report_date": master_report_date,
         "inmemory_cross_source_audit": same_tick_audit,
+        "cached_fugle_cross_source_audit": cached_fugle_audit,
         "twse_common_master_count": len(common_codes),
         "active_required_count": len(active_required),
         "active_covered_count": len(active_required),
