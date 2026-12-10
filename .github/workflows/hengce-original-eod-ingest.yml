@@ -347,3 +347,5 @@ jobs:
           path: eod/${{ steps.target.outputs.compact }}/
           if-no-files-found: error
           retention-days: 7
+
+# 2026-12-10 authorized original EOD incremental refresh; existing logic unchanged.
