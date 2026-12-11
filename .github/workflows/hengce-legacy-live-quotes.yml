@@ -31,6 +31,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
 
       - name: Fetch TWSE electronics100 Fugle quotes
@@ -42,6 +43,10 @@ jobs:
           from datetime import datetime, timedelta
           from pathlib import Path
           from zoneinfo import ZoneInfo
+          import sys
+          sys.path.insert(0,'scripts')
+          from hengce_fugle_publication import frozen_codes, previous_electronic
+          reserved=frozen_codes(Path('.'))
 
           API_KEY=os.environ.get('FUGLE_API_KEY')
           if not API_KEY:
@@ -110,10 +115,8 @@ jobs:
           def age(now,dt): return None if dt is None else max(0,int((now-dt).total_seconds()))
           def level(v): return v[0] if isinstance(v,list) and v and isinstance(v[0],dict) else {}
           def load_previous(symbol):
-              p=QUOTE_DIR/f'{symbol}.json'
-              if not p.exists(): return None
-              try: return json.loads(p.read_text(encoding='utf-8'))
-              except Exception: return None
+              # Keep the electronics fallback in its own aggregate, including reserved codes.
+              return previous_electronic(Path('.'),symbol)
 
           def fetch(symbol):
               req=urllib.request.Request(
@@ -190,7 +193,8 @@ jobs:
                       'universe_scope':SCOPE,'universe_version':universe_version,'universe_source_run_id':source_run_id
                   }
                   records.append(rec); successful+=1
-                  (QUOTE_DIR/f'{symbol}.json').write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding='utf-8')
+                  if symbol not in reserved:
+                      (QUOTE_DIR/f'{symbol}.json').write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding='utf-8')
               except Exception as e:
                   err=str(e); failures.append({'symbol':symbol,'error':err})
                   old=load_previous(symbol)
@@ -256,11 +260,4 @@ jobs:
           set -euo pipefail
           git config user.name 'hengce-electronics100-live-bot'
           git config user.email 'hengce-electronics100-live-bot@users.noreply.github.com'
-          git add legacy_latest.json legacy_live/
-          if git diff --cached --quiet; then echo 'No changes.'; exit 0; fi
-          TS="$(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M:%S')"
-          git commit -m "HENGCE TWSE electronics100 live ${TS}"
-          if ! git push origin HEAD:main; then
-            git pull --rebase origin main
-            git push origin HEAD:main
-          fi
+          python scripts/hengce_fugle_publication.py --lane electronics
