@@ -1,0 +1,42 @@
+name: HENGCE Fugle ownership publication regression
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/hengce-fugle-publication-regression.yml'
+      - 'scripts/hengce_fugle_publication.py'
+      - 'tests/engineering/test_hengce_fugle_publication.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Test actual publication code using local git remotes
+        run: python -m unittest discover -s tests/engineering -p test_hengce_fugle_publication.py -v
+      - name: Verify actual producer integration and original scopes
+        run: |
+          python - <<'PY'
+          import sys, pathlib
+          sys.path.insert(0,'scripts')
+          import hengce_fugle_publication as p
+          root=pathlib.Path('.')
+          e=p.ownership(root,'electronics')
+          f=p.ownership(root,'frozen')
+          assert not e&f
+          assert len(e)==101 and len(f)==4
+          for lane,path in p.WORKFLOWS.items():
+              s=(root/path).read_text()
+              assert 'ref: main' in s
+              assert 'python scripts/hengce_fugle_publication.py --lane '+lane in s
+              assert 'git pull --rebase' not in s
+          s=(root/p.WORKFLOWS['electronics']).read_text()
+          assert 'if symbol not in reserved:' in s and 'previous_electronic(Path' in s
+          assert "REQUEST_GAP_SECONDS=1.20" in s
+          print('ACTUAL_PRODUCER_INTEGRATION_PASS',len(e),len(f),len(e&f))
+          PY
