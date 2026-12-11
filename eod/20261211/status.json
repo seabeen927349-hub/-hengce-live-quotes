@@ -23,9 +23,24 @@
   "institutional_source": "https://www.twse.com.tw/rwd/zh/fund/T86",
   "institutional_status": "COMPLETE",
   "last_run_results": [
-    {},
-    {},
-    {}
+    {
+      "leg": "price",
+      "result": "ALREADY_COMPLETE",
+      "rows": 1089,
+      "sha256": "d735c51a96a5e79b784896657aee11041df880deb32ad29f5d62411e584bdfe3"
+    },
+    {
+      "leg": "institutional",
+      "result": "ALREADY_COMPLETE",
+      "rows": 1080,
+      "sha256": "7499d323bf55939339d2dd4095063905b62c7768c165c5ee52b5bc4875ae3876"
+    },
+    {
+      "leg": "margin",
+      "result": "PROMOTED",
+      "rows": 1064,
+      "sha256": "6df9159699de4e4584ed40741c4997039587adc034cb549e216548b3be07721e"
+    }
   ],
   "margin_date": "2026-12-11",
   "margin_rows": 1064,
