@@ -87,6 +87,9 @@ jobs:
           MANUAL='${{ inputs.date }}'
           if [ -n "$MANUAL" ]; then
             D="$MANUAL"
+          elif [ '${{ github.event_name }}' = 'push' ] && [ '${{ github.event.head_commit.message == 'HENGCE explicit EOD retry 2026-12-11 after midnight' }}' = 'true' ]; then
+            # One exact authorized retry; no change to other dates or events.
+            D="2026-12-11"
           elif [ '${{ github.event_name }}' = 'schedule' ]; then
             # GitHub may delay the original 23:00 Taipei schedule past midnight.
             D="$(python scripts/hengce_eod_incremental_ingest.py --mode schedule-date)"
