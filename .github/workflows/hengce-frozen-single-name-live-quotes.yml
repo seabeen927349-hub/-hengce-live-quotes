@@ -34,6 +34,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
 
       - name: Fetch frozen single-name Fugle quotes
@@ -199,11 +200,4 @@ jobs:
           set -euo pipefail
           git config user.name 'hengce-frozen-single-name-live-bot'
           git config user.email 'hengce-frozen-single-name-live-bot@users.noreply.github.com'
-          git add legacy_live/quotes/ legacy_live/frozen_single_name_status.json
-          if git diff --cached --quiet; then echo 'No changes.'; exit 0; fi
-          TS="$(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M:%S')"
-          git commit -m "HENGCE frozen single-name live ${TS}"
-          if ! git push origin HEAD:main; then
-            git pull --rebase origin main
-            git push origin HEAD:main
-          fi
+          python scripts/hengce_fugle_publication.py --lane frozen
