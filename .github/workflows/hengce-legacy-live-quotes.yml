@@ -1,4 +1,5 @@
 name: HENGCE TWSE Electronics 100 Live Quotes
+# 2026-12-11 10:13 requested governed transport refresh; no universe, schedule or logic change.
 
 "on":
   workflow_dispatch:
