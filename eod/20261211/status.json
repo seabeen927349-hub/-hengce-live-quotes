@@ -14,7 +14,7 @@
   "broker_hhi_trading_authority_created": false,
   "broker_order_execution": false,
   "data_vessel_governance": "ALL_NEW_DATA_ATTACH_TO_EXISTING_GOVERNED_HENGCE_VESSEL_NO_PARALLEL_COLLECTOR",
-  "downstream_ready": false,
+  "downstream_ready": true,
   "error_legs": [],
   "formal_complete_day": true,
   "institutional_date": "2026-12-11",
@@ -23,24 +23,9 @@
   "institutional_source": "https://www.twse.com.tw/rwd/zh/fund/T86",
   "institutional_status": "COMPLETE",
   "last_run_results": [
-    {
-      "leg": "price",
-      "result": "ALREADY_COMPLETE",
-      "rows": 1089,
-      "sha256": "d735c51a96a5e79b784896657aee11041df880deb32ad29f5d62411e584bdfe3"
-    },
-    {
-      "leg": "institutional",
-      "result": "ALREADY_COMPLETE",
-      "rows": 1080,
-      "sha256": "7499d323bf55939339d2dd4095063905b62c7768c165c5ee52b5bc4875ae3876"
-    },
-    {
-      "leg": "margin",
-      "result": "PROMOTED",
-      "rows": 1064,
-      "sha256": "6df9159699de4e4584ed40741c4997039587adc034cb549e216548b3be07721e"
-    }
+    {},
+    {},
+    {}
   ],
   "margin_date": "2026-12-11",
   "margin_rows": 1064,
@@ -61,18 +46,21 @@
   "market_state_finmind_twse_current_date_count": 1085,
   "market_state_finmind_twse_current_date_coverage_ratio": 0.9972426470588235,
   "market_state_finmind_twse_equity_membership_count": 1088,
-  "market_state_finmind_twse_snapshot_presence_ratio": 1.0,
+  "market_state_finmind_twse_snapshot_presence_ratio": 1,
   "market_state_finmind_twse_snapshot_present_count": 1088,
   "model_authority_created": false,
-  "mother_pending_legs": [
+  "mother_latest_date": "2026-12-11",
+  "mother_pending_legs": [],
+  "mother_promoted_legs": [
     "price",
     "institutional",
     "margin"
   ],
-  "mother_pending_reason": "AVAILABLE_LEGS_REQUIRE_CANONICAL_MOTHER_PROMOTION",
   "mother_promotion_required": true,
   "mother_promotion_route": "EXISTING_EOD_TO_CANONICAL_HISTORICAL_MOTHER_BRIDGE",
-  "mother_status": "PENDING",
+  "mother_receipt": "receipts/mother.json",
+  "mother_sha256": "3e2791fb268ce1e92e7d29542662490f484c9dd53f5f4de880918f52182ab5c4",
+  "mother_status": "COMPLETE",
   "parallel_eod_tree": false,
   "parallel_universe": false,
   "pending_legs": [],
