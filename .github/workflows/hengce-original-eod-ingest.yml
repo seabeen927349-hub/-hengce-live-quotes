@@ -1,4 +1,5 @@
 name: HENGCE original EOD ingest
+# 2026-12-11 authorized existing-vessel publication refresh; workflow logic unchanged.
 # 2026-12-08 authorized original three-leg EOD ingest; existing workflow logic unchanged.
 # 2026-12-07 late margin publication retry; existing workflow logic unchanged.
 # 2026-12-07 authorized original three-leg EOD ingest; workflow logic unchanged.
