@@ -1,6 +1,1 @@
-{
-  "schema": "HENGCE_SCAN_REQUEST_V1",
-  "request_id": "HENGCE_FINMIND_20261214T100555_TAIPEI",
-  "requested_at_taipei": "2026-12-14T10:05:55+08:00",
-  "mode": "RESEARCH_ONLY_NO_ORDERS"
-}
+{"mode":"RESEARCH_ONLY_NO_ORDERS","request_id":"HENGCE_FINMIND_20261214T101510_TAIPEI","requested_at_taipei":"2026-12-14T10:15:10+08:00","schema":"HENGCE_SCAN_REQUEST_V1","sealed_top5":{"id":"HENGCE_FINMIND_20261214T101510_TAIPEI","recipient":"O3i8FwZrtwsy8XaqAcZb13pY0Jmx7YGIQPn0D0qGpB8=","schema":"HENGCE_SEALED_DISPLAY_V1"}}

@@ -3,7 +3,8 @@
 
 The paid FinMind full snapshot is held only in runner memory. The persistent
 output is aggregate/derived market context plus coverage/freshness receipts; no
-per-security licensed quote rows are written.
+plaintext per-security licensed quote rows are written. On a signed-in owner
+request only, an encrypted display summary uses the same snapshot in memory.
 
 Authority: provisional intraday price/liquidity shadow context only. No formal
 metric, detector-input, EOD, Escape-state, selection, model, source-promotion,
@@ -161,6 +162,13 @@ def _scoped_snapshot_map(
 async def collect(exception_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     if not os.environ.get("FINMIND_TOKEN"):
         raise RuntimeError("FINMIND_TOKEN is missing")
+
+    exchange = None
+    try:
+        from hengce_sealed_quote import handshake
+        exchange = handshake()
+    except Exception:
+        print("SEALED_DISPLAY_HANDSHAKE_UNAVAILABLE")
 
     generated = datetime.now(TAIPEI)
     market_date = generated.date().isoformat()
@@ -372,6 +380,12 @@ async def collect(exception_path: Path) -> tuple[dict[str, Any], dict[str, Any]]
         "formal_eod_authority": False,
         "trading_authority": False,
     }
+    if exchange is not None:
+        try:
+            from hengce_sealed_quote import complete
+            complete(exchange, snapshot_map, active_required, finmind_received_at, status)
+        except Exception:
+            print("SEALED_DISPLAY_UNAVAILABLE")
     return context, status
 
 
