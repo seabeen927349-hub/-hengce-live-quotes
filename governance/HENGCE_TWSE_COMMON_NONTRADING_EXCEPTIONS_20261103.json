@@ -22,6 +22,32 @@
         "https://www.twse.com.tw/zh/listed/violations/stop.html",
         "https://investoredu.twse.com.tw/Pages/TWSE_HotNews.aspx?Page=6"
       ]
+    },
+    {
+      "ticker": "6108",
+      "name": "競國",
+      "reason": "Cash capital reduction and share replacement. Trading in old shares is suspended from 2026-12-10 through 2026-12-17. New shares begin trading on 2026-12-18.",
+      "effective_start": "2026-12-10",
+      "effective_end": "2026-12-17",
+      "expected_resumption_date": "2026-12-18",
+      "expected_absent_from_realtime_snapshot": true,
+      "sources": [
+        "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=05adecf4-15d3-47cf-a0cf-a6d7bbb9092a&c=MB06",
+        "https://tw.finance.yahoo.com/quote/6108.TW/calendar"
+      ]
+    },
+    {
+      "ticker": "6141",
+      "name": "柏承",
+      "reason": "Capital reduction to cover losses and share replacement. Trading in old shares is suspended from 2026-12-10 through 2026-12-18. New shares begin trading on 2026-12-21.",
+      "effective_start": "2026-12-10",
+      "effective_end": "2026-12-18",
+      "expected_resumption_date": "2026-12-21",
+      "expected_absent_from_realtime_snapshot": true,
+      "sources": [
+        "https://newjust.masterlink.com.tw/z/zf/zfz/zfz_66B44E5B-6B89-453D-88FC-53EBF69F95D9.djhtm",
+        "https://www.twse.com.tw/exchangeReport/TWTAUU?response=html"
+      ]
     }
   ]
 }
