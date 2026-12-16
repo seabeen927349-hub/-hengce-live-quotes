@@ -25,7 +25,7 @@
     "status": "NO_COMPARABLE_CANDIDATES",
     "trading_authority": false
   },
-  "context_payload_sha256": "f043634173c7d63e675b7fb82e05f1ad2df7668382cbae0c993dd803c7bd851a",
+  "context_payload_sha256": "27def03ad336d2bc5600624d1ee6c01f8ffe2466d9c987b3a425c4df69304d13",
   "current_market_date_count": 1086,
   "current_market_date_observed": true,
   "current_market_date_ratio": 1.0,
@@ -57,14 +57,14 @@
   "formal_eod_authority": false,
   "formal_escape_authority": false,
   "formal_metric_authority": false,
-  "generated_at_taipei": "2026-12-16T10:07:10.509448+08:00",
+  "generated_at_taipei": "2026-12-16T10:46:42.702385+08:00",
   "healthy_transport": true,
   "inmemory_cross_source_audit": {
     "active_scope_count": 1086,
-    "comparison_completed_at_taipei": "2026-12-16T10:07:13.814026+08:00",
+    "comparison_completed_at_taipei": "2026-12-16T10:46:44.383962+08:00",
     "cross_source_candidate_count": 0,
     "finmind_current_day_count": 1086,
-    "finmind_response_received_at_taipei": "2026-12-16T10:07:11.659401+08:00",
+    "finmind_response_received_at_taipei": "2026-12-16T10:46:43.654679+08:00",
     "formal_eod_authority": false,
     "fully_independently_verified_count": 0,
     "mis_existing_scope_count": 0,
@@ -73,8 +73,8 @@
     "per_security_rows_persisted": false,
     "raw_vendor_rows_persisted": false,
     "reason_counts": {
-      "FINMIND_STALE_TRADE_TIME": 460,
-      "SECOND_SOURCE_NOT_COLLECTED": 626
+      "FINMIND_STALE_TRADE_TIME": 487,
+      "SECOND_SOURCE_NOT_COLLECTED": 599
     },
     "role": "RESEARCH_INTRADAY_DIAGNOSTIC_ONLY",
     "schema": "HENGCE_FINMIND_IN_MEMORY_SAME_TICK_AUDIT_V1",
@@ -84,7 +84,7 @@
     "trading_authority": false
   },
   "intraday_metric_role": "PROVISIONAL_PRICE_LIQUIDITY_CONTEXT_ONLY",
-  "latest_source_timestamp": "2026-12-16 10:07:10.000000",
+  "latest_source_timestamp": "2026-12-16 10:46:40.000000",
   "metric_contract_sha256": "1d93c171b0b06d49eef19e0bf63e3b086fc366052d6bbc45516928c672f47281",
   "metric_unknown_count": 0,
   "metric_unknown_sample": [],
