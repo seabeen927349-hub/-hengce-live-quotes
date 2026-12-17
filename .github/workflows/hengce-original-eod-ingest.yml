@@ -49,7 +49,7 @@ name: HENGCE original EOD ingest
       - 'hengce/market_state/HENGCE_MARKET_STATE_FINMIND_ENHANCEMENT_CONTRACT_v0_5_20261103.json'
   schedule:
     - cron: '0 15 * * 1-5'
-    - cron: '21 * * * *'  # quota-aware broker continuation only
+    - cron: '21,51 * * * *'  # quota-aware broker continuation only
 
 permissions:
   contents: write
@@ -60,7 +60,7 @@ concurrency:
 
 jobs:
   ingest:
-    if: github.event.schedule != '21 * * * *' && !startsWith(github.event.head_commit.message, 'HENGCE Sponsor resume')
+    if: (github.event_name != 'schedule' || github.event.schedule == '0 15 * * 1-5') && !startsWith(github.event.head_commit.message, 'HENGCE Sponsor resume')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -396,7 +396,7 @@ jobs:
         if: ${{ !cancelled() && steps.offline.outcome == 'success' }}
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
-          MODE: ${{ (github.event.schedule == '21 * * * *' || startsWith(github.event.head_commit.message, 'HENGCE Sponsor resume')) && 'resume' || 'daily' }}
+          MODE: ${{ ((github.event_name == 'schedule' && github.event.schedule != '0 15 * * 1-5') || startsWith(github.event.head_commit.message, 'HENGCE Sponsor resume')) && 'resume' || 'daily' }}
         run: python -u scripts/hengce_broker_sponsor.py --mode "$MODE"
       - name: Publish only encrypted detail, receipts and same-day HHI
         if: always() && !cancelled()

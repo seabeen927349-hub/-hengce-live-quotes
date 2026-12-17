@@ -20,6 +20,24 @@ def sample(s='1101'):
 
 
 class Test(unittest.TestCase):
+    def test_shared_quota(self):
+        for clock, hold in [('09:05',650),('18:31',1600),('19:29',650),('19:30',200),
+                            ('20:29',200),('20:30',650),('21:00',1600),('23:00',1600)]:
+            self.assertEqual(m.reserve_calls(m.datetime.fromisoformat('2026-12-17T'+clock),False),hold)
+        self.assertEqual(m.reserve_calls(m.datetime.fromisoformat('2026-12-17T23:00'),True),440)
+
+    def test_zero_budget_receipt(self):
+        with TemporaryDirectory() as tmp,patch.object(m,'ROOT',Path(tmp)):
+            f=Path(tmp)/'progress.json'
+            f.write_text('{"observed_at":"previous"}')
+            c=SimpleNamespace(reason=None,cap=0,calls=0)
+            m.report_attempt('resume',{D:({'1101','2330'},set())},{},c,0)
+            result=json.loads(f.read_bytes())
+            self.assertEqual(result['observed_at'],'previous')
+            self.assertEqual(result['last_attempt']['result'],'WAIT_QUOTA')
+            self.assertEqual(result['last_attempt']['next_pending_stocks'],2)
+            self.assertFalse((Path(tmp)/'index.json').exists())
+
     def test_priority(self):
         days=m.roster()
         state={'2026-12-16':{'complete':False,'missing':['2330']},

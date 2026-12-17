@@ -158,6 +158,16 @@ def seal(day, batch):
     return pub + nonce + ChaCha20Poly1305(key).encrypt(nonce, packed, PROTOCOL+day.encode())
 
 
+def reserve_calls(at, urgent):
+    # The evening gap between the settlement feeds and the late EOD window.
+    # Keep the higher shared-account allowance near other scheduled consumers.
+    if (19,30) <= (at.hour,at.minute) < (20,30):
+        return 200
+    if urgent:
+        return 440
+    return 1600 if at.hour in (17,18,21,22,23) else 650
+
+
 class Client:
     def __init__(self, urgent, cap, seconds):
         self.end = time.monotonic() + seconds
@@ -178,7 +188,7 @@ class Client:
             obj = resp.json()
             limit, used = int(obj['api_request_limit']), int(obj['user_count'])
             check(limit > 0 and used >= 0, 'bad_budget')
-            reserve = 440 if self.urgent else (1600 if now().hour in (17,18,21,22,23) else 650)
+            reserve = reserve_calls(now(),self.urgent)
             self.cap = min(self.cap, self.calls+max(0, limit-used-reserve))
             print('FinMind limit, used, run budget:', limit, used, self.cap, flush=True)
         except Exception:
@@ -388,6 +398,28 @@ def publish(days, state, client):
     print('SEALED',json.dumps(totals),flush=True)
 
 
+def report_attempt(mode, days, state, client, first):
+    # A zero-budget run is a real scheduling observation, not a data refresh.
+    # Do not change the signed-off partition dates or the original EOD status.
+    path=ROOT/'progress.json'
+    if not path.is_file():
+        return
+    progress=read(path)
+    queue=pending(days,state,'resume')
+    result=(client.reason or ('WAIT_QUOTA' if client.cap==0 else
+            'NO_ELIGIBLE_DATE' if not client.calls else
+            'DOWNLOADED' if progress.get('totals',{}).get('validated_traded_stock_days',0)>first
+            else 'NO_NEW_ROWS'))
+    d=queue[0] if queue else None
+    missing=len(state[d]['missing']) if d in state else (len(days[d][0]-days[d][1]) if d else 0)
+    progress['last_attempt']=dict(checked_at=now().isoformat(),mode=mode,result=result,
+                                  requests=client.calls,next_trade_date=d,
+                                  next_pending_stocks=missing,
+                                  event=os.environ.get('GITHUB_EVENT_NAME','manual'))
+    write(path,json.dumps(progress,indent=2,sort_keys=True).encode()+b'\n')
+    print('ATTEMPT',result,client.calls,'requests, next',d,'pending',missing,flush=True)
+
+
 def run(mode):
     days=roster()
     state={}
@@ -400,6 +432,7 @@ def run(mode):
     if not order:
         print('No outstanding eligible work for this tick')
         return
+    first=sum(r['traded']-len(r['missing']) for r in state.values())
     latest=max(days)
     urgent=order[0]==latest
     print('NEXT',order[0],'mode',mode,'pending dates',len(order),flush=True)
@@ -422,6 +455,7 @@ def run(mode):
         publish(days,state,client)
         if mode=='daily' and d==latest:
             break
+    report_attempt(mode,days,state,client,first)
     if not client.calls:
         print('No available quota or eligible date, retry on next tick')
     if client.reason in {'api_401','api_402','api_403','no_valid_responses'}:
