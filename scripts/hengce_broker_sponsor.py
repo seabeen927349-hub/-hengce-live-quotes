@@ -9,7 +9,7 @@ import base64
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import csv
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from decimal import Decimal
 from hashlib import sha256
 import json
@@ -178,7 +178,7 @@ class Client:
             obj = resp.json()
             limit, used = int(obj['api_request_limit']), int(obj['user_count'])
             check(limit > 0 and used >= 0, 'bad_budget')
-            reserve = 440 if self.urgent else (1600 if 17 <= now().hour <= 23 else 650)
+            reserve = 440 if self.urgent else (1600 if now().hour in (17,18,21,22,23) else 650)
             self.cap = min(self.cap, self.calls+max(0, limit-used-reserve))
             print('FinMind limit, used, run budget:', limit, used, self.cap, flush=True)
         except Exception:
@@ -292,8 +292,10 @@ def process(day, scope, state, client):
             if offset == 0 or offset % 400 == 0:
                 print(day,'validated',len(batch),'missing so far',dict(errors),flush=True)
             if offset == 0 and len(batch)==0 and len(todo)>=100:
-                client.stop.set()
-                client.reason = 'no_valid_responses'
+                if errors.get('no_published_rows',0) < 100:
+                    client.stop.set()
+                    client.reason = 'no_valid_responses'
+                break
     if batch:
         data = seal(day, batch)
         h = digest(data)
@@ -301,6 +303,9 @@ def process(day, scope, state, client):
         n = sum(map(len,batch.values()))
         rec['packets'].append(dict(sha256=h,stocks=len(batch),rows=n,asof=now().isoformat()))
         rec['rows'] += n
+    if not batch and not errors.keys()-{'deferred','api_401','api_402','api_403','api_429'}:
+        return False
+    rec['consecutive_no_progress']=0 if batch else rec.get('consecutive_no_progress',0)+1
     rec.update(missing=sorted(outstanding), errors=dict(errors),
                complete=not outstanding, observed_at=now().isoformat(),
                vintage='DAILY' if now().date().isoformat()==day else 'HISTORICAL_BACKFILL')
@@ -311,6 +316,37 @@ def process(day, scope, state, client):
     if len(hh)==len(eligible) and not outstanding:
         save_hhi(day, hh, rec)
     return bool(batch)
+
+
+def yearly(days,state):
+    out={}
+    for y in sorted({d[:4] for d in days},reverse=True):
+        group=[d for d in days if d.startswith(y)]
+        left=[d for d in group if not state.get(d,{}).get('complete')]
+        out[y]=dict(expected=len(group),complete=len(group)-len(left),
+                    unstarted=sum(d not in state for d in left),
+                    stock_days=sum(len(days[d][0]) for d in group),
+                    branch_rows=sum(state.get(d,{}).get('rows',0) for d in group),
+                    remaining_traded_stock_days=sum(len(state[d]['missing']) if d in state
+                       else len(days[d][0]-days[d][1]) for d in left))
+    return out
+
+
+def pending(days,state,mode):
+    # A new EOD always wins. Descend from 2026 before all earlier vintages.
+    # Give residual gaps a nightly retry after three consecutive misses.
+    queue=[]
+    deferred=[]
+    for d in sorted(days,reverse=True):
+        r=state.get(d)
+        if r and r['complete']:
+            continue
+        if r and r.get('consecutive_no_progress',0)>=3:
+            if mode=='daily':
+                deferred.append(d)
+            continue
+        queue.append(d)
+    return queue+deferred
 
 
 def publish(days, state, client):
@@ -327,7 +363,8 @@ def publish(days, state, client):
                 price_seed_sha256=digest(PLAN.read_bytes()),scope='TWSE price leg, four digit nonzero leading',
                 key=['Date','Ticker','BrokerID'], model_authority=False, second_mother=False,
                 observed_at=now().isoformat(), requests_this_run=client.calls,
-                stop_reason=client.reason, totals=totals, days=state)
+                priority='current EOD, then 2026 descending, then prior years descending',
+                by_year=yearly(days,state), stop_reason=client.reason, totals=totals, days=state)
     write(INDEX,encode(body)+b'\n')
     write(ROOT/'progress.json',json.dumps({k:v for k,v in body.items() if k!='days'},
                                         indent=2,sort_keys=True).encode()+b'\n')
@@ -342,31 +379,19 @@ def run(mode):
         check(saved['schema']=='HENGCE_TWSE_BROKER_SEALED_V1' and
               saved['price_seed_sha256']==digest(PLAN.read_bytes()),'scope version changed')
         state=saved['days']
-    todo=[d for d in sorted(days) if not state.get(d,{}).get('complete')]
-    if not todo:
-        print('No uncollected daily partitions')
+    order=pending(days,state,mode)
+    if not order:
+        print('No outstanding eligible work for this tick')
         return
-    # Prioritize each new EOD, then both historical boundaries. Revisit unresolved
-    # instruments separately; a structural gap must never stall the whole calendar.
     latest=max(days)
-    recent=[d for d in reversed(todo) if d>'2026-12-16' and d not in state]
-    urgent = latest in todo and latest not in state
-    partial = [d for d in todo if d in state]
-    partial.sort(key=lambda d: (state[d]['attempts'],len(state[d]['missing'])<=10,d))
-    new=[d for d in todo if d not in state]
-    if not new and all(state[d]['attempts']>=3 for d in todo) and mode!='daily':
-        print('Unresolved gaps scheduled for nightly retry',len(todo))
-        return
-    order=list(dict.fromkeys(recent + [START, '2026-12-16'] +
-                            [d for d in partial if state[d]['attempts']<3][:2]+new+partial))
-    client=Client(urgent, 1250 if mode=='daily' and state else (2400 if not state else 5050),
-                  890 if mode=='daily' else 1740)
+    urgent=order[0]==latest
+    client=Client(urgent, 1250 if mode=='daily' else 5050, 890 if mode=='daily' else 1740)
     for d in order:
         if d not in days or state.get(d,{}).get('complete'):
             continue
         if client.stop.is_set() or time.monotonic() >= client.end or client.calls>=client.cap:
             break
-        if d==now().date().isoformat() and now().hour<18:
+        if d==now().date().isoformat() and (now().hour,now().minute)<(18,30):
             continue
         if client.calls and client.cap-client.calls<100:
             break
@@ -377,7 +402,7 @@ def run(mode):
         print('START',d,'available budget',client.cap-client.calls,flush=True)
         process(d,days[d],state,client)
         publish(days,state,client)
-        if mode=='daily' and d==latest and len(state)>1:
+        if mode=='daily' and d==latest:
             break
     if not client.calls:
         print('No available quota or eligible date, retry on next tick')

@@ -20,6 +20,18 @@ def sample(s='1101'):
 
 
 class Test(unittest.TestCase):
+    def test_priority(self):
+        days=m.roster()
+        state={'2026-12-16':{'complete':False,'missing':['2330']},
+               '2026-12-15':{'complete':True},'2021-06-30':{'complete':False,'missing':['1101']}}
+        days={d:v for d,v in days.items() if d<='2026-12-16'}
+        q=m.pending(days,state,'resume')
+        self.assertEqual(q[:2],['2026-12-16','2026-12-14'])
+        self.assertTrue(all(x.startswith('2026') for x in q[:230]))
+        self.assertEqual(q[230],'2025-12-31')
+        self.assertEqual(q[-1],'2021-06-30')
+        self.assertEqual(m.yearly(days,state)['2026']['complete'],1)
+
     def test_volumes(self):
         a,v=m.aggregate(D,'1101',sample())
         self.assertEqual(a,[['9A9V','分點',0,1200,0,2760000],

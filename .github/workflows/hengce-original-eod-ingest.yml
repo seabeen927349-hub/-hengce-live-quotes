@@ -60,7 +60,7 @@ concurrency:
 
 jobs:
   ingest:
-    if: github.event.schedule != '21 * * * *'
+    if: github.event.schedule != '21 * * * *' && !startsWith(github.event.head_commit.message, 'HENGCE Sponsor resume')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -389,7 +389,7 @@ jobs:
       - name: Process newest EOD and resume historical partitions
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
-          MODE: ${{ github.event.schedule == '21 * * * *' && 'resume' || 'daily' }}
+          MODE: ${{ (github.event.schedule == '21 * * * *' || startsWith(github.event.head_commit.message, 'HENGCE Sponsor resume')) && 'resume' || 'daily' }}
         run: python -u scripts/hengce_broker_sponsor.py --mode "$MODE"
       - name: Publish only encrypted detail, receipts and same-day HHI
         if: always() && !cancelled()
