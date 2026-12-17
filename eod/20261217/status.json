@@ -1,0 +1,91 @@
+{
+  "artifact": "EOD_ORIGINAL_VESSEL_INCREMENTAL_INGEST",
+  "available_legs": [
+    "price",
+    "institutional"
+  ],
+  "broker_detail_catalog": "HENGCE_CANONICAL/BROKER_FIFTH_LEG/index.json",
+  "broker_detail_date": "2026-12-17",
+  "broker_hhi_blocks_core_three_leg_or_mother": false,
+  "broker_hhi_capital_authority_created": false,
+  "broker_hhi_last_result": "PENDING_RESEARCH_AUXILIARY",
+  "broker_hhi_model_authority_created": false,
+  "broker_hhi_pending_reason": "SPONSOR_TWSE_DETAIL_QUEUED",
+  "broker_hhi_status": "PENDING",
+  "broker_hhi_trading_authority_created": false,
+  "broker_order_execution": false,
+  "data_vessel_governance": "ALL_NEW_DATA_ATTACH_TO_EXISTING_GOVERNED_HENGCE_VESSEL_NO_PARALLEL_COLLECTOR",
+  "downstream_ready": false,
+  "error_legs": [],
+  "formal_complete_day": false,
+  "institutional_date": "2026-12-17",
+  "institutional_rows": 1066,
+  "institutional_sha256": "5024e0d88fa5c5999caf6e65be357a41ae62f7bb4366a8bb97b3cb16a49638ff",
+  "institutional_source": "https://www.twse.com.tw/rwd/zh/fund/T86",
+  "institutional_status": "COMPLETE",
+  "last_run_results": [
+    {
+      "leg": "price",
+      "result": "PROMOTED",
+      "rows": 1091,
+      "sha256": "4261b684e6c4c7d35d541ce8886ba9c4513c950916a5134ef30737952a4aeb79"
+    },
+    {
+      "leg": "institutional",
+      "result": "PROMOTED",
+      "rows": 1066,
+      "sha256": "5024e0d88fa5c5999caf6e65be357a41ae62f7bb4366a8bb97b3cb16a49638ff"
+    },
+    {
+      "leg": "margin",
+      "reason": "MARGIN_NOT_READY:很抱歉，沒有符合條件的資料",
+      "result": "PENDING"
+    }
+  ],
+  "margin_pending_reason": "MARGIN_NOT_READY:很抱歉，沒有符合條件的資料",
+  "margin_status": "PENDING",
+  "market_state_finmind_context_path": "market_state_finmind_context.json",
+  "market_state_finmind_context_sha256": "bdbd1e55d5520b17316247d096ecff22c6247e4f81b4f6498759b3e497569c55",
+  "market_state_finmind_context_status": "ATTACHED_RESEARCH_SHADOW",
+  "market_state_finmind_finmind_latest_lag_seconds": 347.812,
+  "market_state_finmind_market_scope_definition": "TWSE_CURRENT_LISTED_ORDINARY_EQUITIES_ONLY_EXCLUDES_TPEX_AND_EMERGING",
+  "market_state_finmind_primary_scope": "twse_all_listed_equities",
+  "market_state_finmind_shadow_blocks_core_three_leg_or_mother": false,
+  "market_state_finmind_shadow_formal_classifier_mutated": false,
+  "market_state_finmind_shadow_model_authority_created": false,
+  "market_state_finmind_shadow_observed_at_taipei": "2026-12-17T19:06:24.812044+08:00",
+  "market_state_finmind_shadow_receipt": "receipts/market_state_finmind_shadow.json",
+  "market_state_finmind_shadow_status": "OBSERVED_CONTEXT_ATTACHED",
+  "market_state_finmind_shadow_trading_authority_created": false,
+  "market_state_finmind_twse_current_date_count": 1086,
+  "market_state_finmind_twse_current_date_coverage_ratio": 0.9981617647058824,
+  "market_state_finmind_twse_equity_membership_count": 1088,
+  "market_state_finmind_twse_snapshot_presence_ratio": 0.9981617647058824,
+  "market_state_finmind_twse_snapshot_present_count": 1086,
+  "model_authority_created": false,
+  "mother_pending_legs": [
+    "price",
+    "institutional"
+  ],
+  "mother_pending_reason": "AVAILABLE_LEGS_REQUIRE_CANONICAL_MOTHER_PROMOTION",
+  "mother_promotion_required": true,
+  "mother_promotion_route": "EXISTING_EOD_TO_CANONICAL_HISTORICAL_MOTHER_BRIDGE",
+  "mother_status": "PENDING",
+  "parallel_eod_tree": false,
+  "parallel_universe": false,
+  "pending_legs": [
+    "margin"
+  ],
+  "policy": "ORIGINAL_VESSEL_INDEPENDENT_LEG_PROMOTION_NO_WAIT_FOR_MARGIN",
+  "price_date": "2026-12-17",
+  "price_rows": 1091,
+  "price_sha256": "4261b684e6c4c7d35d541ce8886ba9c4513c950916a5134ef30737952a4aeb79",
+  "price_source": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX",
+  "price_status": "COMPLETE",
+  "second_mother": false,
+  "status": "PARTIAL",
+  "system": "HENGCE",
+  "target_date": "2026-12-17",
+  "three_leg_complete": false,
+  "updated_at_taipei": "2026-12-17T19:06:24.516023+08:00"
+}
