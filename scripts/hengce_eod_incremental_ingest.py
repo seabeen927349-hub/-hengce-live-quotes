@@ -159,7 +159,50 @@ def _margin(ds,iso):
  return out
 FETCH={'price':_price,'institutional':_inst,'margin':_margin}
 
-def ingest(target=None):
+def checkpoint(now=None):
+ """Keep daytime and pre-open sweeps on the same validated EOD shards as 23:00."""
+ now=(now or core.now_tw()).astimezone(ZoneInfo('Asia/Taipei'))
+ morning=(now.hour,now.minute)<(13,35)
+ offsets=range(1,8) if morning else (0,)
+ for n in offsets:
+  target=now.date()-timedelta(days=n)
+  if target.weekday()>=5:continue
+  iso=target.isoformat();ds=target.strftime('%Y%m%d')
+  root=core.ROOT/'eod'/ds
+  status=root/'status.json'
+  prior=status.read_bytes() if status.exists() else None
+  st=json.loads(prior) if prior else {}
+  if st and st.get('target_date')!=iso:raise RuntimeError('WRONG_CHECKPOINT_DATE')
+  have=set()
+  for leg in LEGS:
+   existing=_read(root,leg,iso)
+   receipt=root/'receipts'/f'{leg}.json'
+   if not existing:
+    if receipt.exists() or st.get(leg+'_status')=='COMPLETE':
+     raise RuntimeError('MISSING_VALIDATED_SHARDS_'+leg)
+    continue
+   rec=json.loads(receipt.read_bytes())
+   if not (rec['status']=='COMPLETE' and rec['target_date']==iso and rec['leg']==leg and
+           rec['sha256']==existing['sha256']==st.get(leg+'_sha256') and rec['rows']==existing['rows']
+           and sorted(rec['files'])==sorted(existing['files']) and st.get(leg+'_status')=='COMPLETE'):
+    raise RuntimeError('CHECKPOINT_RECEIPT_MISMATCH_'+leg)
+   have.add(leg)
+  if have==set(LEGS):return {'target_date':iso,'status':'ALREADY_COMPLETE'}
+  price=None
+  if morning and not have:
+   try:price=FETCH['price'](ds,iso)
+   except NotReady:continue
+  result=ingest(target,prefetched_price=price)
+  if set(result['available_legs'])==have:
+   # No new leg. Leave the original observation time and existing bytes alone.
+   if prior is None:status.unlink(missing_ok=True)
+   else:status.write_bytes(prior)
+   return {'target_date':iso,'status':'NO_NEW_LEG'}
+  return {'target_date':iso,'status':result['status'],'new':sorted(set(result['available_legs'])-have)}
+ return {'status':'NO_CONFIRMED_SESSION'}
+
+
+def ingest(target=None,*,prefetched_price=None):
  target=target or core.now_tw().date()
  if target.weekday()>=5:return {'status':'SKIP_WEEKEND','target_date':target.isoformat()}
  ds=target.strftime('%Y%m%d');iso=target.isoformat();out=core.ROOT/'eod'/ds;out.mkdir(parents=True,exist_ok=True);sp=out/'status.json'
@@ -173,7 +216,8 @@ def ingest(target=None):
    old=_read(out,leg,iso)
    if old:info=old;result='ALREADY_COMPLETE'
    else:
-    info=_write(out,leg,iso,FETCH[leg](ds,iso));result='PROMOTED';promoted.append(leg)
+    rows=prefetched_price if leg=='price' and prefetched_price is not None else FETCH[leg](ds,iso)
+    info=_write(out,leg,iso,rows);result='PROMOTED';promoted.append(leg)
    st.update({f'{leg}_status':'COMPLETE',f'{leg}_date':iso,f'{leg}_rows':info['rows'],f'{leg}_sha256':info['sha256'],f'{leg}_source':SRC[leg]});st.pop(f'{leg}_pending_reason',None);st.pop(f'{leg}_error',None);results.append({'leg':leg,'result':result,'rows':info['rows'],'sha256':info['sha256']})
   except NotReady as e:st[f'{leg}_status']='PENDING';st[f'{leg}_pending_reason']=str(e);results.append({'leg':leg,'result':'PENDING','reason':str(e)})
   except Exception as e:st[f'{leg}_status']='ERROR';st[f'{leg}_error']=f'{type(e).__name__}:{e}';fatal.append({'leg':leg,'error':st[f'{leg}_error']});results.append({'leg':leg,'result':'ERROR','error':st[f'{leg}_error']})
@@ -194,8 +238,9 @@ def ingest(target=None):
 def self_test():
  print(json.dumps({'self_test':'PASS','original_eod_tree_only':True,'second_mother':False,'no_wait_for_margin':True,'mother_gate':True,'q017_model_change':False,'e2_model_change':False},ensure_ascii=False))
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--mode',choices=('ingest','self-test','schedule-date'),required=True);ap.add_argument('--date');a=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--mode',choices=('ingest','self-test','schedule-date','checkpoint'),required=True);ap.add_argument('--date');a=ap.parse_args()
  if a.mode=='self-test':self_test();return 0
+ if a.mode=='checkpoint':print(json.dumps(checkpoint()));return 0
  if a.mode=='schedule-date':print(resolve_scheduled_eod_target().isoformat());return 0
  x=ingest(date.fromisoformat(a.date) if a.date else None);print(json.dumps(x,ensure_ascii=False,indent=2));return 0
 if __name__=='__main__':raise SystemExit(main())

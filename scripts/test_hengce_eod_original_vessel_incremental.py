@@ -53,7 +53,37 @@ def test_schedule_slot_midnight_boundaries():
         except RuntimeError: pass
         else: raise AssertionError('ambiguous or weekend target must fail closed')
 
+def test_shared_checkpoints():
+    t=ZoneInfo('Asia/Taipei')
+    evening=datetime(2026,10,20,16,0,tzinfo=t)
+    early=datetime(2026,10,21,8,15,tzinfo=t)
+    with tempfile.TemporaryDirectory() as tmp, patch.object(core,'ROOT',Path(tmp)):
+        root=Path(tmp)
+        run_case(root,price(),inst(),PENDING)
+        status=root/'eod'/DS/'status.json'
+        raw=status.read_bytes()
+        with patch.object(core,'get_json',return_value=PENDING) as api:
+            assert inc.checkpoint(evening)['status']=='NO_NEW_LEG'
+            assert status.read_bytes()==raw and api.call_count==1 and api.call_args.args[0]==core.TWSE_MARGIN
+        with patch.object(core,'get_json',return_value=margin()) as api:
+            assert inc.checkpoint(early)['new']==['margin']
+            assert api.call_count==1 and api.call_args.args[0]==core.TWSE_MARGIN
+        with patch.object(core,'get_json',side_effect=AssertionError('duplicate call')):
+            assert inc.checkpoint(evening)['status']=='ALREADY_COMPLETE'
+            assert inc.checkpoint(early)['status']=='ALREADY_COMPLETE'
+            assert inc.ingest(DAY)['three_leg_complete']
+        (status.parent/'receipts'/'price.json').write_text('{}')
+        try:inc.checkpoint(early)
+        except (RuntimeError,KeyError):pass
+        else:raise AssertionError('corrupt receipt accepted')
+    with tempfile.TemporaryDirectory() as tmp, patch.object(core,'ROOT',Path(tmp)):
+        with patch.object(core,'get_json',side_effect=[price(),inst(),margin()]) as api:
+            assert inc.checkpoint(early)['status']=='COMPLETE'
+            assert api.call_count==3
+
+
 def main():
+    test_shared_checkpoints()
     test_schedule_slot_midnight_boundaries()
     contract=Path(__file__).resolve().parents[1]/'hengce/HENGCE_THREE_LEG_ORIGINAL_VESSEL_INCREMENTAL_POLICY_LOCK_v1_0_20261020.json'
     c=json.loads(contract.read_text(encoding='utf-8')); assert c['policy']['create_parallel_pipeline'] is False and c['policy']['do_not_wait_for_margin_before_promoting_price_or_institutional'] is True
