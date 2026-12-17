@@ -56,13 +56,13 @@
     "BrokerID"
   ],
   "last_attempt": {
-    "checked_at": "2026-12-17T20:36:31.763137+08:00",
+    "checked_at": "2026-12-17T21:10:08.500325+08:00",
     "event": "push",
     "mode": "resume",
     "next_pending_stocks": 64,
     "next_trade_date": "2026-12-07",
-    "requests": 4950,
-    "result": "DOWNLOADED"
+    "requests": 0,
+    "result": "WAIT_QUOTA"
   },
   "model_authority": false,
   "observed_at": "2026-12-17T20:36:31.750870+08:00",
