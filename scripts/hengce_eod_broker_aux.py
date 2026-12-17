@@ -206,12 +206,22 @@ def write_derived(path: Path, rows: list[dict]) -> str:
     return sha256_file(path)
 
 
+def same_vessel_path(eod_dir: Path, target: date) -> str:
+    """Bind each broker observation to the original dated EOD directory."""
+    rel = "eod/" + target.strftime("%Y%m%d")
+    if Path(eod_dir).resolve() != (core.ROOT / rel).resolve():
+        raise RuntimeError("BROKER_EOD_PATH_MISMATCH")
+    return rel
+
+
 def capture(eod_dir: Path, target: date) -> dict:
+    path = same_vessel_path(eod_dir, target)
     iso = target.isoformat()
     st = load_status(eod_dir, iso)
 
     st["broker_detail_catalog"] = "HENGCE_CANONICAL/BROKER_FIFTH_LEG/index.json"
     st["broker_detail_date"] = iso
+    st["broker_detail_same_vessel_path"] = path
     old = existing_complete(eod_dir, iso)
     if old:
         st.update({

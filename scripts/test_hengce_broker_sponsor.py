@@ -20,6 +20,14 @@ def sample(s='1101'):
 
 
 class Test(unittest.TestCase):
+    def test_original_vessel_binding(self):
+        with TemporaryDirectory() as tmp,patch.object(m.old.core,'ROOT',Path(tmp)):
+            root=Path(tmp)/'eod'/'20210630'
+            self.assertEqual(m.old.same_vessel_path(root,m.date.fromisoformat(D)),'eod/20210630')
+            for other in (root.parent/'20210701',Path(tmp)/'alternate'/'20210630'):
+                with self.assertRaisesRegex(RuntimeError,'BROKER_EOD_PATH_MISMATCH'):
+                    m.old.capture(other,m.date.fromisoformat(D))
+
     def test_shared_quota(self):
         for clock, hold in [('09:05',650),('18:31',1600),('19:29',650),('19:30',200),
                             ('20:29',200),('20:30',650),('21:00',1600),('23:00',1600)]:

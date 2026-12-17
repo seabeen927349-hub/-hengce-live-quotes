@@ -250,6 +250,7 @@ def save_hhi(d, hh, rec):
     status = old.load_status(directory,d)
     if not rec['complete'] or len(hh) != rec['traded']:
         return
+    same_path = old.same_vessel_path(directory, date.fromisoformat(d))
     rows = [{'Date':d, 'Ticker':t, 'BROKER_GROSS_HHI_1D':format(hh[t],'.17g')} for t in sorted(hh)]
     sha = old.write_derived(directory/old.DERIVED_FILE, rows)
     receipt = dict(schema_version=2, artifact='EOD_ORIGINAL_VESSEL_BROKER_HHI_AUXILIARY_RECEIPT',
@@ -260,6 +261,9 @@ def save_hhi(d, hh, rec):
                    feature_formula='sum_b ((buy_volume_b+sell_volume_b)/sum_b(buy_volume_b+sell_volume_b))^2',
                    row_count=rec['rows'], derived_hhi_file=old.DERIVED_FILE,
                    derived_hhi_sha256=sha, derived_hhi_row_count=len(rows),
+                   same_vessel_path=same_path, data_vessel_governance=old.VESSEL_GOVERNANCE,
+                   parallel_eod_tree=False, second_mother=False, parallel_universe=False,
+                   immutable_first_observed=True, capital_authority_created=False,
                    model_authority_created=False, trading_authority_created=False,
                    raw_broker_rows_persisted=False, blocks_core_three_leg_or_mother=False,
                    authority='RESEARCH_ONLY', earliest_feature_use='after actual publication')
