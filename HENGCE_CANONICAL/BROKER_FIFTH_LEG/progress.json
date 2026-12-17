@@ -41,12 +41,12 @@
       "unstarted": 243
     },
     "2026": {
-      "branch_rows": 4361983,
-      "complete": 16,
+      "branch_rows": 4576770,
+      "complete": 17,
       "expected": 232,
-      "remaining_traded_stock_days": 232069,
+      "remaining_traded_stock_days": 231119,
       "stock_days": 250748,
-      "unstarted": 215
+      "unstarted": 214
     }
   },
   "dataset": "TaiwanStockTradingDailyReport",
@@ -57,36 +57,36 @@
   ],
   "last_attempt": {
     "attempt": "1",
-    "checked_at": "2026-12-17T23:27:00.768196+08:00",
+    "checked_at": "2026-12-18T00:10:52.771538+08:00",
     "cron": "",
     "event": "push",
     "mode": "resume",
-    "next_pending_stocks": 14,
-    "next_trade_date": "2026-11-25",
-    "requests": 4400,
+    "next_pending_stocks": 156,
+    "next_trade_date": "2026-11-24",
+    "requests": 950,
     "result": "DOWNLOADED",
-    "run_id": "50086250300",
+    "run_id": "50096883546",
     "watchdog": true
   },
   "model_authority": false,
-  "observed_at": "2026-12-17T23:27:00.753682+08:00",
+  "observed_at": "2026-12-18T00:10:52.755167+08:00",
   "price_seed_sha256": "5a2d014ce117427bbafdc690fce53dc004541c892dc9f2608bf8f69864199021",
   "priority": "current EOD, then 2026 descending, then prior years descending",
-  "requests_this_run": 4400,
+  "requests_this_run": 950,
   "schema": "HENGCE_TWSE_BROKER_SEALED_V1",
   "scope": "TWSE price leg, four digit nonzero leading",
   "second_mother": false,
   "stop_reason": null,
   "totals": {
     "complete": false,
-    "downloaded_sessions": 16,
+    "downloaded_sessions": 17,
     "expected_sessions": 1331,
     "expected_stock_days": 1347743,
     "expected_traded_stock_days": 1346666,
     "first": "2021-06-30",
-    "stock_branch_rows": 4688713,
+    "stock_branch_rows": 4903500,
     "through": "2026-12-17",
-    "validated_traded_stock_days": 19456,
+    "validated_traded_stock_days": 20406,
     "verified_no_trade_stock_days": 19
   }
 }
