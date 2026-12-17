@@ -44,7 +44,7 @@
     },
     {
       "leg": "margin",
-      "result": "PROMOTED",
+      "result": "ALREADY_COMPLETE",
       "rows": 1065,
       "sha256": "e9d3cc827d801ea052b5824aa5c601336ae26d4930e3a82a855e4a1d89d947f2"
     }
@@ -54,18 +54,16 @@
   "margin_sha256": "e9d3cc827d801ea052b5824aa5c601336ae26d4930e3a82a855e4a1d89d947f2",
   "margin_source": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN",
   "margin_status": "COMPLETE",
-  "market_state_finmind_context_path": "market_state_finmind_context.json",
-  "market_state_finmind_context_sha256": "e1ad2a779ac13652b655e1201b1b92ef8f762433072eef53bf46d87123b37c3f",
-  "market_state_finmind_context_status": "ATTACHED_RESEARCH_SHADOW",
+  "market_state_finmind_context_status": "NOT_ATTACHED_CURRENT_RUN",
   "market_state_finmind_finmind_latest_lag_seconds": 2513.523,
   "market_state_finmind_market_scope_definition": "TWSE_CURRENT_LISTED_ORDINARY_EQUITIES_ONLY_EXCLUDES_TPEX_AND_EMERGING",
   "market_state_finmind_primary_scope": "twse_all_listed_equities",
   "market_state_finmind_shadow_blocks_core_three_leg_or_mother": false,
   "market_state_finmind_shadow_formal_classifier_mutated": false,
   "market_state_finmind_shadow_model_authority_created": false,
-  "market_state_finmind_shadow_observed_at_taipei": "2026-12-17T21:26:02.522875+08:00",
+  "market_state_finmind_shadow_observed_at_taipei": "2026-12-18T03:37:51.736897+08:00",
   "market_state_finmind_shadow_receipt": "receipts/market_state_finmind_shadow.json",
-  "market_state_finmind_shadow_status": "OBSERVED_CONTEXT_ATTACHED",
+  "market_state_finmind_shadow_status": "SKIP_NO_HISTORICAL_REALTIME_SNAPSHOT",
   "market_state_finmind_shadow_trading_authority_created": false,
   "market_state_finmind_twse_current_date_count": 1086,
   "market_state_finmind_twse_current_date_coverage_ratio": 0.9981617647058824,
@@ -96,5 +94,5 @@
   "system": "HENGCE",
   "target_date": "2026-12-17",
   "three_leg_complete": true,
-  "updated_at_taipei": "2026-12-17T21:26:02.299081+08:00"
+  "updated_at_taipei": "2026-12-18T03:37:51.506876+08:00"
 }
