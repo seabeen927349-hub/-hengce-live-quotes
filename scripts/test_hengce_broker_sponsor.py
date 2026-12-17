@@ -1,0 +1,67 @@
+"""No network; use a temporary recipient key, never the real private key."""
+import json
+import unittest
+from unittest.mock import patch
+import os
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import hengce_broker_sponsor as m
+
+D='2021-06-30'
+
+
+def sample(s='1101'):
+    return [dict(date=D,stock_id=s,securities_trader_id=b,securities_trader='分點',
+                 price=p,buy=i,sell=o) for b,p,i,o in [
+                     ('9A9v','21.25',1000,0),('9A9v','22.50',500,4),
+                     ('9A9V',23,0,1200)]]
+
+
+class Test(unittest.TestCase):
+    def test_volumes(self):
+        a,v=m.aggregate(D,'1101',sample())
+        self.assertEqual(a,[['9A9V','分點',0,1200,0,2760000],
+                            ['9A9v','分點',1500,4,3250000,9000]])
+        self.assertAlmostEqual(v,(1200**2+1504**2)/2704**2)
+        for rows in [[],sample()*2,[dict(sample()[0],date='2026-01-02')],
+                     [dict(sample()[0],buy=-1)],[dict(sample()[0],stock_id='2330')]]:
+            with self.assertRaises(ValueError):
+                m.aggregate(D,'1101',rows)
+
+    def test_scope(self):
+        days=m.roster()
+        self.assertEqual(len(days[D][0]),955)
+        self.assertEqual(len(days['2026-12-16'][0]),1090)
+        self.assertNotIn('0050',days[D][0])
+
+    def test_envelope_and_resume(self):
+        key=m.x25519.X25519PrivateKey.generate()
+        target=m.base64.urlsafe_b64encode(key.public_key().public_bytes(
+           m.serialization.Encoding.Raw,m.serialization.PublicFormat.Raw)).decode().strip('=')
+        def fetch(pair):
+            d,s=pair
+            called.append(s)
+            return s,('no_published_rows' if s=='2330' and first else m.aggregate(d,s,sample(s)))
+        called=[]
+        client=SimpleNamespace(fetch=fetch,stop=m.threading.Event(),end=float('inf'),calls=0,cap=15)
+        state={}
+        with TemporaryDirectory() as tmp,patch.object(m,'ROOT',Path(tmp)),patch.object(m,'PUBLIC_TRANSPORT_KEY_B64',target):
+            for first in (True,False):
+                m.process(D,({'1101','2330','2409'},{'2409'}),state,client)
+                self.assertEqual(state[D]['complete'],not first)
+            self.assertEqual(called,['1101','2330','2330'])
+            self.assertEqual(state[D]['rows'],4)
+            for p in (Path(tmp)/D).glob('*.bin'):
+                data=p.read_bytes()
+                peer=m.x25519.X25519PublicKey.from_public_bytes(data[:32])
+                k=m.HKDF(algorithm=m.hashes.SHA256(),length=32,salt=None,
+                    info=m.PROTOCOL).derive(key.exchange(peer))
+                z=m.ChaCha20Poly1305(k).decrypt(data[32:44],data[44:],m.PROTOCOL+D.encode())
+                self.assertEqual(json.loads(m.zstd.ZstdDecompressor().decompress(z))['date'],D)
+                self.assertEqual(m.digest(data),p.stem)
+
+
+if __name__=='__main__':
+    unittest.main()

@@ -1,0 +1,391 @@
+"""FinMind Sponsor extension of the original TWSE EOD vessel.
+One stock per trade date. Publish only recipient-sealed, lossless branch aggregates.
+No trading, rank or three-leg release authority.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+import csv
+from datetime import date, datetime, timedelta
+from decimal import Decimal
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import threading
+import time
+from zoneinfo import ZoneInfo
+
+import requests
+import zstandard as zstd
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import x25519
+from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+from hengce_9a81_secure_2026_export import PUBLIC_TRANSPORT_KEY_B64
+import hengce_eod_incremental_ingest as eod
+import hengce_eod_broker_aux as old
+
+ROOT = Path('HENGCE_CANONICAL/BROKER_FIFTH_LEG')
+INDEX = ROOT / 'index.json'
+PLAN = Path(__file__).with_name('hengce_broker_scope.json')
+TZ = ZoneInfo('Asia/Taipei')
+PROTOCOL = b'HENGCE/TWSE/broker/v1'
+ENDPOINT = 'https://api.finmindtrade.com/api/v4/taiwan_stock_trading_daily_report'
+INFO = 'https://api.web.finmindtrade.com/v2/user_info'
+DATASET = 'TaiwanStockTradingDailyReport'
+START = '2021-06-30'
+THREAD = threading.local()
+
+
+def digest(b):
+    return sha256(b).hexdigest()
+
+
+def encode(obj):
+    return json.dumps(obj, separators=(',', ':'), sort_keys=True, ensure_ascii=False,
+                      allow_nan=False).encode()
+
+
+def write(p, body):
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_name(p.name + '.tmp')
+    tmp.write_bytes(body)
+    tmp.replace(p)
+
+
+def read(p):
+    return json.loads(p.read_bytes())
+
+
+def now():
+    return datetime.now(TZ)
+
+
+def check(test, code):
+    if not test:
+        raise ValueError(code)
+
+
+def roster():
+    plan = read(PLAN)['days']
+    ids = set()
+    days = {}
+    for d, (add, drop, zero) in sorted(plan.items()):
+        check(not ids.intersection(add) and ids.issuperset(drop), 'bad price roster delta')
+        ids.difference_update(drop)
+        ids.update(add)
+        check(len(ids) >= 900 and ids.issuperset(zero) and d >= START, 'bad price scope')
+        days[d] = (ids.copy(), set(zero))
+    check(min(days) == START and len(days) == 1330 and
+          sum(len(k) for k, _ in days.values()) == 1346652, 'seed scope truncated')
+    for directory in sorted(Path('eod').glob('20??????')):
+        if not directory.name.isdigit():
+            continue
+        day = date.fromisoformat(directory.name).isoformat()
+        if day <= max(plan) or not (directory/'status.json').exists():
+            continue
+        status = read(directory/'status.json')
+        if status.get('price_status') != 'COMPLETE':
+            continue
+        meta = eod._read(directory, 'price', day)
+        check(meta and status['price_sha256'] == meta['sha256'], 'EOD price hash mismatch')
+        vol = {}
+        for name in meta['files']:
+            with (directory/name).open(encoding='utf-8-sig', newline='') as stream:
+                for r in csv.DictReader(stream):
+                    vol[r['Ticker']] = Decimal(r['VolumeShares'].replace(',', ''))
+        check(all(v.is_finite() and v >= 0 for v in vol.values()), 'bad price volumes')
+        days[day] = (set(vol), {s for s, v in vol.items() if not v})
+    return days
+
+
+def integral(v):
+    if isinstance(v, int) and not isinstance(v, bool):
+        check(v >= 0, 'bad_shares')
+        return v
+    n = Decimal(str(v))
+    check(n.is_finite() and n >= 0 and n == int(n), 'bad_shares')
+    return int(n)
+
+
+def aggregate(day, ticker, rows):
+    # Price-level shares; never average per-price averages or round into lots.
+    branches = {}
+    names = {}
+    seen = set()
+    for r in rows:
+        check(str(r['stock_id']) == ticker and str(r['date'])[:10] == day, 'wrong_identity')
+        b = str(r['securities_trader_id'] or '').strip()
+        check(re.fullmatch('[a-zA-Z0-9]{1,12}', b), 'bad_branch')
+        name = str(r.get('securities_trader') or '').strip()
+        check(names.setdefault(b, name) == name, 'branch_conflict')
+        price = Decimal(str(r['price'])) * 100
+        check(price.is_finite() and price > 0 and price == int(price), 'bad_price')
+        p = int(price)
+        check((b, p) not in seen, 'duplicate_level')
+        seen.add((b, p))
+        buy, sell = integral(r['buy']), integral(r['sell'])
+        if not buy and not sell:
+            continue
+        a = branches.setdefault(b, [0, 0, 0, 0])
+        a[0] += buy
+        a[1] += sell
+        a[2] += p * buy
+        a[3] += p * sell
+    check(branches, 'no_published_rows')
+    gross = [v[0]+v[1] for v in branches.values()]
+    hhi = sum(x*x for x in gross) / sum(gross)**2
+    return [[b, names[b], *v] for b,v in sorted(branches.items())], hhi
+
+
+def seal(day, batch):
+    # Numeric columns are lossless integers. VWAP = cents / (100 * shares).
+    payload = encode({'date': day, 'rows': batch, 'version': 1})
+    ephemeral = x25519.X25519PrivateKey.generate()
+    peer = x25519.X25519PublicKey.from_public_bytes(
+        base64.urlsafe_b64decode(PUBLIC_TRANSPORT_KEY_B64 + '='))
+    key = HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=PROTOCOL).derive(
+        ephemeral.exchange(peer))
+    pub = ephemeral.public_key().public_bytes(serialization.Encoding.Raw,
+                                             serialization.PublicFormat.Raw)
+    nonce = os.urandom(12)
+    packed = zstd.ZstdCompressor(level=7).compress(payload)
+    return pub + nonce + ChaCha20Poly1305(key).encrypt(nonce, packed, PROTOCOL+day.encode())
+
+
+class Client:
+    def __init__(self, urgent, cap, seconds):
+        self.end = time.monotonic() + seconds
+        self.calls = 0
+        self.reason = None
+        self.lock = threading.Lock()
+        self.next_slot = 0.
+        self.stop = threading.Event()
+        self.auth = {'Authorization': 'Bearer ' + os.environ['FINMIND_TOKEN']}
+        self.cap = cap
+        self.urgent = urgent
+        self.refresh()
+
+    def refresh(self):
+        try:
+            resp = requests.get(INFO, headers=self.auth, timeout=(6, 15), allow_redirects=False)
+            resp.raise_for_status()
+            obj = resp.json()
+            limit, used = int(obj['api_request_limit']), int(obj['user_count'])
+            check(limit > 0 and used >= 0, 'bad_budget')
+            reserve = 440 if self.urgent else (1600 if 17 <= now().hour <= 23 else 650)
+            self.cap = min(self.cap, self.calls+max(0, limit-used-reserve))
+            print('FinMind limit, used, run budget:', limit, used, self.cap, flush=True)
+        except Exception:
+            # The stock endpoint is independent of the optional account monitor.
+            # Without the monitor, restrict to one day and honor all API stops.
+            self.cap = min(self.cap, 1180)
+            print('Budget monitor unavailable; conservative single-day cap', flush=True)
+
+    def fetch(self, pair):
+        d, ticker = pair
+        if not hasattr(THREAD, 'http'):
+            THREAD.http = requests.Session()
+        for attempt in range(2):
+            with self.lock:
+                if self.stop.is_set() or time.monotonic() >= self.end or self.calls >= self.cap:
+                    return ticker, 'deferred'
+                self.calls += 1
+                slot = max(time.monotonic(), self.next_slot)
+                self.next_slot = slot + .115
+            if self.stop.wait(max(0, slot-time.monotonic())):
+                return ticker, 'deferred'
+            try:
+                r = THREAD.http.get(ENDPOINT, params={'data_id': ticker, 'date': d},
+                                    headers=self.auth, timeout=(7, 35), allow_redirects=False)
+                status = r.status_code
+                if status == 200:
+                    obj = r.json(parse_float=Decimal)
+                    status = int(obj['status'])
+                if status in (401, 402, 403, 429):
+                    self.reason = 'api_' + str(status)
+                    self.stop.set()
+                    return ticker, self.reason
+                if status != 200:
+                    if status < 500 or attempt:
+                        return ticker, 'api_' + str(status)
+                else:
+                    if not isinstance(obj.get('data'), list):
+                        return ticker, 'invalid_response'
+                    try:
+                        return ticker, aggregate(d, ticker, obj['data'])
+                    except Exception as exc:
+                        code = str(exc)
+                        return ticker, code if code in {
+                            'bad_price', 'wrong_identity', 'bad_shares', 'bad_branch',
+                            'branch_conflict', 'duplicate_level','no_published_rows'} else 'invalid_row'
+            except (requests.RequestException, ValueError, KeyError, TypeError):
+                if attempt:
+                    return ticker, 'network_or_response'
+            self.stop.wait(1.5)
+        return ticker, 'deferred'
+
+
+def save_hhi(d, hh, rec):
+    directory = Path('eod')/d.replace('-', '')
+    if not (directory/'status.json').is_file() or now().date().isoformat() != d:
+        return
+    if old.existing_complete(directory,d):
+        return
+    status = old.load_status(directory,d)
+    if not rec['complete'] or len(hh) != rec['traded']:
+        return
+    rows = [{'Date':d, 'Ticker':t, 'BROKER_GROSS_HHI_1D':format(hh[t],'.17g')} for t in sorted(hh)]
+    sha = old.write_derived(directory/old.DERIVED_FILE, rows)
+    receipt = dict(schema_version=2, artifact='EOD_ORIGINAL_VESSEL_BROKER_HHI_AUXILIARY_RECEIPT',
+                   status='COMPLETE', dataset=DATASET, event_date=d, target_date=d,
+                   retrieval_timestamp_taipei=rec['observed_at'], source_plan='Sponsor',
+                   source_revision_class='FORWARD_COLLECTED_VENDOR_SNAPSHOT',
+                   source_manifest_sha256=digest(encode(rec)), feature_id='BROKER_GROSS_HHI_1D',
+                   feature_formula='sum_b ((buy_volume_b+sell_volume_b)/sum_b(buy_volume_b+sell_volume_b))^2',
+                   row_count=rec['rows'], derived_hhi_file=old.DERIVED_FILE,
+                   derived_hhi_sha256=sha, derived_hhi_row_count=len(rows),
+                   model_authority_created=False, trading_authority_created=False,
+                   raw_broker_rows_persisted=False, blocks_core_three_leg_or_mother=False,
+                   authority='RESEARCH_ONLY', earliest_feature_use='after actual publication')
+    write(directory/old.RECEIPT_FILE, encode(receipt))
+    status.update(broker_hhi_status='COMPLETE',broker_hhi_rows=len(rows),
+                  broker_hhi_receipt=str(old.RECEIPT_FILE),broker_hhi_sha256=sha,
+                  broker_hhi_date=d,broker_hhi_source_revision_class=receipt['source_revision_class'],
+                  broker_hhi_last_result='SPONSOR_TWSE_RESEARCH_ONLY')
+    for name in ['broker_hhi_pending_reason','broker_hhi_error']:
+        status.pop(name, None)
+    old.save_status(directory,status)
+
+
+def process(day, scope, state, client):
+    syms, zero = scope
+    path = ROOT / day
+    eligible = sorted(syms-zero)
+    fingerprint = digest(encode([sorted(syms), sorted(zero)]))
+    rec = state.get(day) or dict(scope_sha256=fingerprint, missing=eligible, packets=[],
+                                 traded=len(eligible), zero=sorted(zero), rows=0, attempts=0)
+    check(rec['scope_sha256']==fingerprint and set(rec['missing'])<=set(eligible),
+          'immutable price scope mismatch')
+    todo = rec['missing']
+    rec['attempts'] += 1
+    errors = Counter()
+    batch = {}
+    hh = {}
+    outstanding = []
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        for offset in range(0,len(todo),100):
+            if client.stop.is_set() or client.calls >= client.cap or time.monotonic() >= client.end:
+                outstanding.extend(todo[offset:])
+                break
+            for t,v in pool.map(client.fetch, [(day,t) for t in todo[offset:offset+100]]):
+                if isinstance(v,str):
+                    errors[v] += 1
+                    outstanding.append(t)
+                else:
+                    batch[t], hh[t] = v
+            if offset == 0 or offset % 400 == 0:
+                print(day,'validated',len(batch),'missing so far',dict(errors),flush=True)
+            if offset == 0 and len(batch)==0 and len(todo)>=100:
+                client.stop.set()
+                client.reason = 'no_valid_responses'
+    if batch:
+        data = seal(day, batch)
+        h = digest(data)
+        write(path / (h+'.bin'),data)
+        n = sum(map(len,batch.values()))
+        rec['packets'].append(dict(sha256=h,stocks=len(batch),rows=n,asof=now().isoformat()))
+        rec['rows'] += n
+    rec.update(missing=sorted(outstanding), errors=dict(errors),
+               complete=not outstanding, observed_at=now().isoformat(),
+               vintage='DAILY' if now().date().isoformat()==day else 'HISTORICAL_BACKFILL')
+    check(sum(p['stocks'] for p in rec['packets'])+len(outstanding)==len(eligible),
+          'coverage accounting')
+    state[day] = rec
+    print(day,'rows',rec['rows'],'missing',len(outstanding),dict(errors),flush=True)
+    if len(hh)==len(eligible) and not outstanding:
+        save_hhi(day, hh, rec)
+    return bool(batch)
+
+
+def publish(days, state, client):
+    check(set(state)<=set(days), 'unexpected day outside scope')
+    good = [d for d,v in state.items() if v['complete']]
+    totals = dict(expected_sessions=len(days), downloaded_sessions=len(good),
+                  expected_stock_days=sum(len(ids) for ids,z in days.values()),
+                  expected_traded_stock_days=sum(len(ids-z) for ids,z in days.values()),
+                  validated_traded_stock_days=sum(v['traded']-len(v['missing']) for v in state.values()),
+                  verified_no_trade_stock_days=sum(len(v['zero']) for v in state.values()),
+                  stock_branch_rows=sum(v['rows'] for v in state.values()),
+                  first=min(days),through=max(days),complete=len(good)==len(days))
+    body = dict(schema='HENGCE_TWSE_BROKER_SEALED_V1',dataset=DATASET,
+                price_seed_sha256=digest(PLAN.read_bytes()),scope='TWSE price leg, four digit nonzero leading',
+                key=['Date','Ticker','BrokerID'], model_authority=False, second_mother=False,
+                observed_at=now().isoformat(), requests_this_run=client.calls,
+                stop_reason=client.reason, totals=totals, days=state)
+    write(INDEX,encode(body)+b'\n')
+    write(ROOT/'progress.json',json.dumps({k:v for k,v in body.items() if k!='days'},
+                                        indent=2,sort_keys=True).encode()+b'\n')
+    print('SEALED',json.dumps(totals),flush=True)
+
+
+def run(mode):
+    days=roster()
+    state={}
+    if INDEX.exists():
+        saved=read(INDEX)
+        check(saved['schema']=='HENGCE_TWSE_BROKER_SEALED_V1' and
+              saved['price_seed_sha256']==digest(PLAN.read_bytes()),'scope version changed')
+        state=saved['days']
+    todo=[d for d in sorted(days) if not state.get(d,{}).get('complete')]
+    if not todo:
+        print('No uncollected daily partitions')
+        return
+    # Prioritize each new EOD, then both historical boundaries. Revisit unresolved
+    # instruments separately; a structural gap must never stall the whole calendar.
+    latest=max(days)
+    recent=[d for d in reversed(todo) if d>'2026-12-16' and d not in state]
+    urgent = latest in todo and latest not in state
+    partial = [d for d in todo if d in state]
+    partial.sort(key=lambda d: (state[d]['attempts'],len(state[d]['missing'])<=10,d))
+    new=[d for d in todo if d not in state]
+    if not new and all(state[d]['attempts']>=3 for d in todo) and mode!='daily':
+        print('Unresolved gaps scheduled for nightly retry',len(todo))
+        return
+    order=list(dict.fromkeys(recent + [START, '2026-12-16'] +
+                            [d for d in partial if state[d]['attempts']<3][:2]+new+partial))
+    client=Client(urgent, 1250 if mode=='daily' and state else (2400 if not state else 5050),
+                  890 if mode=='daily' else 1740)
+    for d in order:
+        if d not in days or state.get(d,{}).get('complete'):
+            continue
+        if client.stop.is_set() or time.monotonic() >= client.end or client.calls>=client.cap:
+            break
+        if d==now().date().isoformat() and now().hour<18:
+            continue
+        if client.calls and client.cap-client.calls<100:
+            break
+        if client.calls:
+            client.refresh()
+            if client.calls>=client.cap:
+                break
+        print('START',d,'available budget',client.cap-client.calls,flush=True)
+        process(d,days[d],state,client)
+        publish(days,state,client)
+        if mode=='daily' and d==latest and len(state)>1:
+            break
+    if not client.calls:
+        print('No available quota or eligible date, retry on next tick')
+    if client.reason:
+        print('::warning::Deferred by provider or validation, cursor saved:',client.reason)
+
+
+if __name__ == '__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--mode',choices=['daily','resume'],required=True)
+    run(parser.parse_args().mode)

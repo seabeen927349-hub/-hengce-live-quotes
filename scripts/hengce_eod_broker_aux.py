@@ -3,8 +3,8 @@
 
 This module is not a collector/vessel on its own. It is called only by the
 governed `HENGCE original EOD ingest` workflow after the original three-leg
-ingest. It writes only derived HHI + lineage receipt into the same eod date
-directory and updates that date's existing status.json.
+ingest. It reserves the HHI slot. hengce_broker_sponsor.py collects and seals the
+detail after the three-leg commit and updates the existing research HHI.
 
 Hard boundary:
 - no parallel EOD tree
@@ -30,8 +30,8 @@ from pathlib import Path
 
 import hengce_daily_command_center_core_legacy as core
 
-DATASET = "TaiwanStockTradingDailyReportSecIdAgg"
-SOURCE_PLAN = "SponsorPro"
+DATASET = "TaiwanStockTradingDailyReport"
+SOURCE_PLAN = "Sponsor"
 SOURCE_REVISION_CLASS = "FORWARD_COLLECTED_VENDOR_SNAPSHOT"
 EXPECTED_COLS = [
     "date", "stock_id", "securities_trader_id",
@@ -144,13 +144,6 @@ def existing_complete(eod_dir: Path, iso: str):
     return rec
 
 
-async def download_raw(event_date: str, raw_path: Path) -> None:
-    from finmind_mcp.client import FinMindClient
-    client = FinMindClient()
-    signed_url = await client.storage_object_url(DATASET, event_date)
-    await client.download(signed_url, raw_path)
-
-
 def derive_hhi(table, iso: str):
     import numpy as np
     import pandas as pd
@@ -217,6 +210,8 @@ def capture(eod_dir: Path, target: date) -> dict:
     iso = target.isoformat()
     st = load_status(eod_dir, iso)
 
+    st["broker_detail_catalog"] = "HENGCE_CANONICAL/BROKER_FIFTH_LEG/index.json"
+    st["broker_detail_date"] = iso
     old = existing_complete(eod_dir, iso)
     if old:
         st.update({
@@ -233,118 +228,12 @@ def capture(eod_dir: Path, target: date) -> dict:
         save_status(eod_dir, st)
         return st
 
-    now = core.now_tw()
-    try:
-        if target != now.date():
-            raise NotReady("BROKER_PROSPECTIVE_BACKFILL_FORBIDDEN")
-        if (now.hour, now.minute) < RELEASE_HHMM:
-            raise NotReady("BROKER_SOURCE_BEFORE_1830_TAIPEI")
-        if not os.environ.get("FINMIND_TOKEN"):
-            raise NotReady("BROKER_FINMIND_TOKEN_MISSING")
-
-        import pyarrow.compute as pc
-        import pyarrow.parquet as pq
-
-        retrieval_utc = datetime.now(timezone.utc).isoformat()
-        retrieval_taipei = now.isoformat()
-
-        with tempfile.TemporaryDirectory(prefix="hengce-original-vessel-broker-") as td:
-            raw = Path(td) / f"{iso}.parquet"
-            try:
-                asyncio.run(download_raw(iso, raw))
-            except Exception as exc:
-                raise NotReady(f"BROKER_SOURCE_NOT_READY:{type(exc).__name__}:{exc}") from exc
-            if not raw.is_file() or raw.stat().st_size <= 0:
-                raise NotReady("BROKER_SOURCE_OBJECT_UNAVAILABLE")
-
-            physical_sha = sha256_file(raw)
-            pf = pq.ParquetFile(raw)
-            schema_fields = pf.schema_arrow.names
-            missing = sorted(set(EXPECTED_COLS) - set(schema_fields))
-            if missing:
-                raise RuntimeError(f"BROKER_MISSING_REQUIRED_SCHEMA:{missing}")
-            table = pf.read(columns=EXPECTED_COLS)
-            if table.num_rows <= 0:
-                raise RuntimeError("BROKER_EMPTY_SOURCE_OBJECT")
-            observed_dates = {str(x) for x in pc.unique(table["date"]).to_pylist() if x is not None}
-            if observed_dates != {iso}:
-                raise RuntimeError(f"BROKER_SOURCE_DATE_MISMATCH:{sorted(observed_dates)}")
-
-            logical_sha = logical_content_sha256(table)
-            rows, audit = derive_hhi(table, iso)
-            if not rows:
-                raise RuntimeError("BROKER_NO_VALID_DERIVED_HHI_ROWS")
-            derived_sha = write_derived(eod_dir / DERIVED_FILE, rows)
-
-            receipt = {
-                "system": "HENGCE",
-                "artifact": "EOD_ORIGINAL_VESSEL_BROKER_HHI_AUXILIARY_RECEIPT",
-                "status": "COMPLETE",
-                "authority": "RESEARCH_SOURCE_VINTAGE_ONLY_NO_MODEL_TRADING_OR_CAPITAL_AUTHORITY",
-                "target_date": iso,
-                "dataset": DATASET,
-                "event_date": iso,
-                "retrieval_timestamp_utc": retrieval_utc,
-                "retrieval_timestamp_taipei": retrieval_taipei,
-                "query_or_download_mode": "FinMindClient.storage_object_url whole-day parquet",
-                "source_plan": SOURCE_PLAN,
-                "row_count": int(table.num_rows),
-                "unique_stock_id_count": audit["unique_stock_id_count"],
-                "unique_securities_trader_id_count": audit["unique_securities_trader_id_count"],
-                "physical_object_sha256": physical_sha,
-                "logical_content_sha256": logical_sha,
-                "schema_field_list": schema_fields,
-                "source_revision_class": SOURCE_REVISION_CLASS,
-                "feature_id": "BROKER_GROSS_HHI_1D",
-                "feature_formula": "sum_b ((buy_volume_b+sell_volume_b)/sum_b(buy_volume_b+sell_volume_b))^2",
-                "derived_hhi_file": DERIVED_FILE,
-                "derived_hhi_row_count": len(rows),
-                "derived_hhi_sha256": derived_sha,
-                **{k: audit[k] for k in (
-                    "invalid_duplicate_stock_count",
-                    "invalid_volume_stock_count",
-                    "invalid_identity_stock_count",
-                    "zero_total_gross_stock_count",
-                )},
-                "raw_broker_rows_persisted": False,
-                "signed_url_persisted": False,
-                "token_persisted": False,
-                "immutable_first_observed": True,
-                "same_vessel_path": f"eod/{target.strftime('%Y%m%d')}",
-                "data_vessel_governance": VESSEL_GOVERNANCE,
-                "parallel_eod_tree": False,
-                "second_mother": False,
-                "parallel_universe": False,
-                "blocks_core_three_leg_or_mother": False,
-                "model_authority_created": False,
-                "trading_authority_created": False,
-                "capital_authority_created": False,
-                "earliest_feature_use": "next TWSE open after event date d",
-            }
-            core.atomic_json(eod_dir / RECEIPT_FILE, receipt)
-
-        st.update({
-            "broker_hhi_status": "COMPLETE",
-            "broker_hhi_date": iso,
-            "broker_hhi_rows": len(rows),
-            "broker_hhi_sha256": derived_sha,
-            "broker_hhi_receipt": str(RECEIPT_FILE),
-            "broker_hhi_source_revision_class": SOURCE_REVISION_CLASS,
-            "broker_hhi_last_result": "PROMOTED_SAME_ORIGINAL_VESSEL_RESEARCH_AUXILIARY",
-        })
-        st.pop("broker_hhi_pending_reason", None)
-        st.pop("broker_hhi_error", None)
-    except NotReady as exc:
-        st["broker_hhi_status"] = "PENDING"
-        st["broker_hhi_pending_reason"] = str(exc)
-        st["broker_hhi_last_result"] = "PENDING_RESEARCH_AUXILIARY"
-        st.pop("broker_hhi_error", None)
-    except Exception as exc:
-        st["broker_hhi_status"] = "ERROR"
-        st["broker_hhi_error"] = f"{type(exc).__name__}:{exc}"
-        st["broker_hhi_last_result"] = "ERROR_RESEARCH_AUXILIARY_ONLY"
-        st.pop("broker_hhi_pending_reason", None)
-
+    # Daily Sponsor collection runs in this workflow after the original
+    # three legs have been committed, so API failures cannot block them.
+    st.update(broker_hhi_status="PENDING",
+              broker_hhi_pending_reason="SPONSOR_TWSE_DETAIL_QUEUED",
+              broker_hhi_last_result="PENDING_RESEARCH_AUXILIARY")
+    st.pop("broker_hhi_error", None)
     save_status(eod_dir, st)
     return st
 

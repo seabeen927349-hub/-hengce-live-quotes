@@ -49,6 +49,7 @@ name: HENGCE original EOD ingest
       - 'hengce/market_state/HENGCE_MARKET_STATE_FINMIND_ENHANCEMENT_CONTRACT_v0_5_20261103.json'
   schedule:
     - cron: '0 15 * * 1-5'
+    - cron: '21 * * * *'  # quota-aware broker continuation only
 
 permissions:
   contents: write
@@ -59,6 +60,7 @@ concurrency:
 
 jobs:
   ingest:
+    if: github.event.schedule != '21 * * * *'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -67,7 +69,7 @@ jobs:
       - name: Checkout original HENGCE vessel
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -82,10 +84,12 @@ jobs:
 
       - name: Resolve target date
         id: target
+        env:
+          REQUESTED_DAY: ${{ inputs.date }}
         shell: bash
         run: |
           set -euo pipefail
-          MANUAL='${{ inputs.date }}'
+          MANUAL="$REQUESTED_DAY"
           if [ -n "$MANUAL" ]; then
             D="$MANUAL"
           elif [ '${{ github.event_name }}' = 'push' ] && [ '${{ github.event.head_commit.message == 'HENGCE explicit EOD retry 2026-12-11 after midnight' }}' = 'true' ]; then
@@ -108,7 +112,7 @@ jobs:
           set -euo pipefail
           python scripts/hengce_eod_incremental_ingest.py --mode ingest --date '${{ steps.target.outputs.date }}'
 
-      - name: Capture Broker HHI inside the same original EOD vessel
+      - name: Reserve Sponsor branch detail inside the original EOD vessel
         shell: bash
         run: |
           set -euo pipefail
@@ -356,3 +360,56 @@ jobs:
 # 2026-12-10 authorized original EOD incremental refresh; existing logic unchanged.
 
 # 2026-12-10 authorized late margin retry via original vessel; existing logic unchanged.
+
+  broker:
+    name: Sponsor listed branch volumes and VWAP
+    needs: ingest
+    if: always() && !cancelled() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /eod/*/status.json
+            /eod/*/price_*.csv
+            /eod/*/broker_hhi.csv
+            /eod/*/receipts/broker_hhi.json
+            /HENGCE_CANONICAL/BROKER_FIFTH_LEG/*.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check requests cryptography zstandard
+      - name: Verify the Sponsor adapter offline
+        run: python scripts/test_hengce_broker_sponsor.py
+      - name: Process newest EOD and resume historical partitions
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+          MODE: ${{ github.event.schedule == '21 * * * *' && 'resume' || 'daily' }}
+        run: python -u scripts/hengce_broker_sponsor.py --mode "$MODE"
+      - name: Publish only encrypted detail, receipts and same-day HHI
+        if: always() && !cancelled()
+        shell: bash
+        run: |
+          set -euo pipefail
+          D=HENGCE_CANONICAL/BROKER_FIFTH_LEG
+          test -f "$D/index.json" || exit 0
+          git config user.name 'hengce-original-vessel-bot'
+          git config user.email 'hengce-original-vessel-bot@users.noreply.github.com'
+          git add --sparse "$D/index.json" "$D/progress.json"
+          find "$D" -mindepth 2 -name '*.bin' -type f -print0 | xargs -0 -r git add --sparse --
+          git add -u -- eod
+          find eod -name broker_hhi.csv -o -name broker_hhi.json | xargs -r git add --
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'HENGCE EOD: append encrypted Sponsor branch partitions and exact coverage'
+          for i in 1 2 3 4; do
+            git fetch --no-tags origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep "$((3*i))"
+          done
+          exit 1
