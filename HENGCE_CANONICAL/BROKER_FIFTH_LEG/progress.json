@@ -1,0 +1,28 @@
+{
+  "dataset": "TaiwanStockTradingDailyReport",
+  "key": [
+    "Date",
+    "Ticker",
+    "BrokerID"
+  ],
+  "model_authority": false,
+  "observed_at": "2026-12-17T19:11:34.286199+08:00",
+  "price_seed_sha256": "5a2d014ce117427bbafdc690fce53dc004541c892dc9f2608bf8f69864199021",
+  "requests_this_run": 2400,
+  "schema": "HENGCE_TWSE_BROKER_SEALED_V1",
+  "scope": "TWSE price leg, four digit nonzero leading",
+  "second_mother": false,
+  "stop_reason": null,
+  "totals": {
+    "complete": false,
+    "downloaded_sessions": 1,
+    "expected_sessions": 1331,
+    "expected_stock_days": 1347743,
+    "expected_traded_stock_days": 1346666,
+    "first": "2021-06-30",
+    "stock_branch_rows": 674977,
+    "through": "2026-12-17",
+    "validated_traded_stock_days": 2388,
+    "verified_no_trade_stock_days": 6
+  }
+}

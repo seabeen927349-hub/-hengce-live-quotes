@@ -8,10 +8,9 @@
   "broker_detail_date": "2026-12-17",
   "broker_hhi_blocks_core_three_leg_or_mother": false,
   "broker_hhi_capital_authority_created": false,
-  "broker_hhi_last_result": "PENDING_RESEARCH_AUXILIARY",
+  "broker_hhi_last_result": "SPONSOR_TWSE_RESEARCH_ONLY",
   "broker_hhi_model_authority_created": false,
-  "broker_hhi_pending_reason": "SPONSOR_TWSE_DETAIL_QUEUED",
-  "broker_hhi_status": "PENDING",
+  "broker_hhi_status": "COMPLETE",
   "broker_hhi_trading_authority_created": false,
   "broker_order_execution": false,
   "data_vessel_governance": "ALL_NEW_DATA_ATTACH_TO_EXISTING_GOVERNED_HENGCE_VESSEL_NO_PARALLEL_COLLECTOR",
@@ -87,5 +86,10 @@
   "system": "HENGCE",
   "target_date": "2026-12-17",
   "three_leg_complete": false,
-  "updated_at_taipei": "2026-12-17T19:06:24.516023+08:00"
+  "updated_at_taipei": "2026-12-17T19:08:54.998695+08:00",
+  "broker_hhi_rows": 1088,
+  "broker_hhi_receipt": "receipts/broker_hhi.json",
+  "broker_hhi_sha256": "d2635b0c3be1069758f42a29f6020a92e90df39a4e198c8a5f75b92943fc2f82",
+  "broker_hhi_date": "2026-12-17",
+  "broker_hhi_source_revision_class": "FORWARD_COLLECTED_VENDOR_SNAPSHOT"
 }
