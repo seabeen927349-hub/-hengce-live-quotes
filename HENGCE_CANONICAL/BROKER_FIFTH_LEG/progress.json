@@ -41,12 +41,12 @@
       "unstarted": 243
     },
     "2026": {
-      "branch_rows": 7250861,
-      "complete": 26,
+      "branch_rows": 7830945,
+      "complete": 28,
       "expected": 232,
-      "remaining_traded_stock_days": 221369,
+      "remaining_traded_stock_days": 219235,
       "stock_days": 250748,
-      "unstarted": 205
+      "unstarted": 203
     }
   },
   "dataset": "TaiwanStockTradingDailyReport",
@@ -57,36 +57,36 @@
   ],
   "last_attempt": {
     "attempt": "1",
-    "checked_at": "2026-12-18T02:37:10.909665+08:00",
-    "cron": "21 * * * *",
-    "event": "schedule",
+    "checked_at": "2026-12-18T03:27:18.473995+08:00",
+    "cron": "",
+    "event": "push",
     "mode": "resume",
-    "next_pending_stocks": 222,
-    "next_trade_date": "2026-11-11",
-    "requests": 3214,
+    "next_pending_stocks": 269,
+    "next_trade_date": "2026-11-09",
+    "requests": 2134,
     "result": "DOWNLOADED",
-    "run_id": "50126864737",
-    "watchdog": false
+    "run_id": "50137366439",
+    "watchdog": true
   },
   "model_authority": false,
-  "observed_at": "2026-12-18T02:37:10.897483+08:00",
+  "observed_at": "2026-12-18T03:27:18.457523+08:00",
   "price_seed_sha256": "5a2d014ce117427bbafdc690fce53dc004541c892dc9f2608bf8f69864199021",
   "priority": "current EOD, then 2026 descending, then prior years descending",
-  "requests_this_run": 3214,
+  "requests_this_run": 2134,
   "schema": "HENGCE_TWSE_BROKER_SEALED_V1",
   "scope": "TWSE price leg, four digit nonzero leading",
   "second_mother": false,
   "stop_reason": null,
   "totals": {
     "complete": false,
-    "downloaded_sessions": 26,
+    "downloaded_sessions": 28,
     "expected_sessions": 1331,
     "expected_stock_days": 1347743,
     "expected_traded_stock_days": 1346666,
     "first": "2021-06-30",
-    "stock_branch_rows": 7577591,
+    "stock_branch_rows": 8157675,
     "through": "2026-12-17",
-    "validated_traded_stock_days": 30156,
-    "verified_no_trade_stock_days": 21
+    "validated_traded_stock_days": 32290,
+    "verified_no_trade_stock_days": 22
   }
 }
