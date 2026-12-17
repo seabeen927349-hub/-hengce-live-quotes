@@ -1,4 +1,5 @@
 name: HENGCE original EOD ingest
+run-name: "HENGCE EOD | ${{ github.event_name }} | ${{ github.event.schedule || (startsWith(github.event.head_commit.message, 'HENGCE Sponsor resume watchdog') && 'broker catch-up') || (startsWith(github.event.head_commit.message, 'HENGCE Sponsor resume') && 'broker resume') || 'daily' }}"
 # 2026-12-14 authorized three-leg EOD ingest and canonical mother refresh; existing logic unchanged.
 # 2026-12-11 authorized existing-vessel publication refresh; workflow logic unchanged.
 # 2026-12-08 authorized original three-leg EOD ingest; existing workflow logic unchanged.
@@ -42,6 +43,7 @@ name: HENGCE original EOD ingest
     branches: [main]
     paths:
       - '.github/workflows/hengce-original-eod-ingest.yml'
+      - '.github/hengce-broker-wake.txt'
       - 'scripts/hengce_eod_broker_aux.py'
       - 'scripts/hengce_finmind_twse_common_snapshot_probe.py'
       - 'scripts/hengce_market_state_finmind_aux.py'
@@ -54,7 +56,9 @@ name: HENGCE original EOD ingest
     - cron: '30 6 * * 1-5'
     - cron: '0 6,7,8,9,10,12,14 * * 1-5'
     - cron: '0 15 * * 1-5'
-    - cron: '21,51 * * * *'  # quota-aware broker continuation only
+    # Keep the two broker ticks individually identifiable in run history.
+    - cron: '21 * * * *'
+    - cron: '51 * * * *'
 
 permissions:
   contents: write
@@ -65,7 +69,7 @@ concurrency:
 
 jobs:
   checkpoint:
-    if: github.event_name == 'schedule' && github.event.schedule != '0 15 * * 1-5' && github.event.schedule != '21,51 * * * *' && github.event.schedule != '21 * * * *'
+    if: github.event_name == 'schedule' && github.event.schedule != '0 15 * * 1-5' && github.event.schedule != '21,51 * * * *' && github.event.schedule != '51 * * * *' && github.event.schedule != '21 * * * *'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -406,7 +410,7 @@ jobs:
   broker:
     name: Sponsor listed branch volumes and VWAP
     needs: ingest
-    if: always() && !cancelled() && github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || github.event.schedule == '0 15 * * 1-5' || github.event.schedule == '21,51 * * * *' || github.event.schedule == '21 * * * *')
+    if: always() && !cancelled() && github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || github.event.schedule == '0 15 * * 1-5' || github.event.schedule == '21,51 * * * *' || github.event.schedule == '51 * * * *' || github.event.schedule == '21 * * * *')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -440,8 +444,28 @@ jobs:
         if: ${{ !cancelled() && steps.offline.outcome == 'success' }}
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+          HENGCE_CRON: ${{ github.event.schedule }}
+          HENGCE_WATCHDOG: ${{ github.event_name == 'push' && startsWith(github.event.head_commit.message, 'HENGCE Sponsor resume watchdog') && '1' || '0' }}
           MODE: ${{ ((github.event_name == 'schedule' && github.event.schedule != '0 15 * * 1-5') || startsWith(github.event.head_commit.message, 'HENGCE Sponsor resume')) && 'resume' || 'daily' }}
         run: python -u scripts/hengce_broker_sponsor.py --mode "$MODE"
+      - name: Report the actual broker result, including a wait or a skipped tick
+        if: always() && !cancelled()
+        shell: bash
+        run: |
+          python - <<'PYTHON'
+          import json, os, pathlib
+          p = pathlib.Path('HENGCE_CANONICAL/BROKER_FIFTH_LEG/progress.json')
+          a = json.loads(p.read_text()).get('last_attempt', {}) if p.exists() else {}
+          current = (str(a.get('run_id')) == os.environ['GITHUB_RUN_ID'] and
+                     str(a.get('attempt')) == os.environ['GITHUB_RUN_ATTEMPT'])
+          status = a.get('result') if current else 'NO_NEW_ATTEMPT'
+          count = a.get('requests', 0) if current else 0
+          msg = f"Broker **{status}** · {count} API requests · next {a.get('next_trade_date')} ({a.get('next_pending_stocks')} pending)"
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as out:
+              print(msg, file=out)
+          if status == 'WAIT_QUOTA':
+              print('::notice::Shared quota reserved. No broker rows requested this tick.')
+          PYTHON
       - name: Publish only encrypted detail, receipts and same-day HHI
         if: always() && !cancelled()
         shell: bash

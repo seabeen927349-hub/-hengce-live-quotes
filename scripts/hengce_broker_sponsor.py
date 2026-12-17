@@ -168,6 +168,29 @@ def reserve_calls(at, urgent):
     return 1600 if at.hour in (17,18,21,22,23) else 650
 
 
+def finish_tail_budget(at, mode, urgent, remaining, free):
+    # The next scheduled evening 9A81 export is 22:30 Taipei. Only close a
+    # small, already-started date before 21:30, keeping the off-peak cushion.
+    if (mode == 'resume' and not urgent and at.hour == 21 and at.minute < 30
+            and 0 < remaining <= 100 and free >= 650 + remaining):
+        return remaining
+    return 0
+
+
+def skip_recent(mode, urgent, at, previous, watchdog, cron):
+    # Re-read main after acquiring the shared EOD workflow lock. Protect
+    # against a delayed native trigger racing a catch-up. EOD always wins.
+    if urgent or mode != 'resume' or not (watchdog or cron):
+        return False
+    try:
+        age = (at - datetime.fromisoformat(previous['checked_at'])).total_seconds()
+    except (KeyError, TypeError, ValueError):
+        return False
+    if previous.get('result') == 'WAIT_QUOTA':
+        return 0 <= age < 300
+    return 0 <= age < (1800 if watchdog else 600)
+
+
 class Client:
     def __init__(self, urgent, cap, seconds):
         self.end = time.monotonic() + seconds
@@ -179,6 +202,7 @@ class Client:
         self.auth = {'Authorization': 'Bearer ' + os.environ['FINMIND_TOKEN']}
         self.cap = cap
         self.urgent = urgent
+        self.free = None
         self.refresh()
 
     def refresh(self):
@@ -188,6 +212,7 @@ class Client:
             obj = resp.json()
             limit, used = int(obj['api_request_limit']), int(obj['user_count'])
             check(limit > 0 and used >= 0, 'bad_budget')
+            self.free = max(0,limit-used)
             reserve = reserve_calls(now(),self.urgent)
             self.cap = min(self.cap, self.calls+max(0, limit-used-reserve))
             print('FinMind limit, used, run budget:', limit, used, self.cap, flush=True)
@@ -419,7 +444,11 @@ def report_attempt(mode, days, state, client, first):
     progress['last_attempt']=dict(checked_at=now().isoformat(),mode=mode,result=result,
                                   requests=client.calls,next_trade_date=d,
                                   next_pending_stocks=missing,
-                                  event=os.environ.get('GITHUB_EVENT_NAME','manual'))
+                                  event=os.environ.get('GITHUB_EVENT_NAME','manual'),
+                                  cron=os.environ.get('HENGCE_CRON',''),
+                                  watchdog=os.environ.get('HENGCE_WATCHDOG')=='1',
+                                  run_id=os.environ.get('GITHUB_RUN_ID'),
+                                  attempt=os.environ.get('GITHUB_RUN_ATTEMPT'))
     write(path,json.dumps(progress,indent=2,sort_keys=True).encode()+b'\n')
     print('ATTEMPT',result,client.calls,'requests, next',d,'pending',missing,flush=True)
 
@@ -439,8 +468,22 @@ def run(mode):
     first=sum(r['traded']-len(r['missing']) for r in state.values())
     latest=max(days)
     urgent=order[0]==latest
+    path=ROOT/'progress.json'
+    previous=read(path).get('last_attempt',{}) if path.exists() else {}
+    cron=os.environ.get('HENGCE_CRON','')
+    watchdog=os.environ.get('HENGCE_WATCHDOG')=='1'
+    if skip_recent(mode,urgent,now(),previous,watchdog,cron):
+        print('SKIP recent broker attempt already recorded on main')
+        return
     print('NEXT',order[0],'mode',mode,'pending dates',len(order),flush=True)
     client=Client(urgent, 1250 if mode=='daily' else 5050, 890 if mode=='daily' else 1740)
+    if client.cap==0 and client.free is not None:
+        remaining=len(state.get(order[0],{}).get('missing',[]))
+        tail=finish_tail_budget(now(),mode,urgent,remaining,client.free)
+        if tail:
+            print('TICK finishing a single partial date, capped requests',tail,flush=True)
+            client.cap=tail
+            order=order[:1]
     for d in order:
         if d not in days or state.get(d,{}).get('complete'):
             continue

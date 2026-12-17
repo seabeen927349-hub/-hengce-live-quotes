@@ -34,6 +34,31 @@ class Test(unittest.TestCase):
             self.assertEqual(m.reserve_calls(m.datetime.fromisoformat('2026-12-17T'+clock),False),hold)
         self.assertEqual(m.reserve_calls(m.datetime.fromisoformat('2026-12-17T23:00'),True),440)
 
+    def test_close_small_date_only(self):
+        dt=m.datetime.fromisoformat
+        t=dt('2026-12-17T21:10:00+08:00')
+        self.assertEqual(m.finish_tail_budget(t,'resume',False,64,957),64)
+        for at, mode, urgent, n, free in [
+                (t,'resume',False,64,713),(t,'resume',False,101,957),
+                (t,'daily',False,64,957),(t,'resume',True,64,957),
+                (t,'resume',False,0,957),(t.replace(minute=30),'resume',False,64,957),
+                (t.replace(hour=22),'resume',False,64,957)]:
+            self.assertEqual(m.finish_tail_budget(at,mode,urgent,n,free),0)
+
+    def test_delayed_tick_and_watchdog_race(self):
+        prev={'result':'DOWNLOADED','checked_at':'2026-12-17T21:01:00+08:00'}
+        at=m.datetime.fromisoformat('2026-12-17T21:04:00+08:00')
+        self.assertTrue(m.skip_recent('resume',False,at,prev,False,'21 * * * *'))
+        self.assertTrue(m.skip_recent('resume',False,at,prev,True,''))
+        self.assertFalse(m.skip_recent('resume',False,at,prev,False,''))
+        self.assertFalse(m.skip_recent('daily',False,at,prev,True,''))
+        self.assertFalse(m.skip_recent('resume',True,at,prev,True,''))
+        self.assertFalse(m.skip_recent('resume',False,at.replace(minute=31),prev,True,''))
+        self.assertFalse(m.skip_recent('resume',False,at,{},True,''))
+        wait=dict(prev,result='WAIT_QUOTA')
+        self.assertTrue(m.skip_recent('resume',False,at,wait,True,''))
+        self.assertFalse(m.skip_recent('resume',False,at.replace(minute=7),wait,True,''))
+
     def test_zero_budget_receipt(self):
         with TemporaryDirectory() as tmp,patch.object(m,'ROOT',Path(tmp)):
             f=Path(tmp)/'progress.json'
