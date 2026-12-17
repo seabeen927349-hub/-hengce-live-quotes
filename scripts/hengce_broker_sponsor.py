@@ -292,9 +292,11 @@ def process(day, scope, state, client):
             if offset == 0 or offset % 400 == 0:
                 print(day,'validated',len(batch),'missing so far',dict(errors),flush=True)
             if offset == 0 and len(batch)==0 and len(todo)>=100:
+                # Account for every unrequested ticker, including on a quota stop.
+                outstanding.extend(todo[offset+100:])
                 if errors.get('no_published_rows',0) < 100:
                     client.stop.set()
-                    client.reason = 'no_valid_responses'
+                    client.reason = client.reason or 'no_valid_responses'
                 break
     if batch:
         data = seal(day, batch)
@@ -313,8 +315,17 @@ def process(day, scope, state, client):
           'coverage accounting')
     state[day] = rec
     print(day,'rows',rec['rows'],'missing',len(outstanding),dict(errors),flush=True)
-    if len(hh)==len(eligible) and not outstanding:
-        save_hhi(day, hh, rec)
+    # Only derived same-day HHI is staged across batches. Never reconstruct
+    # a historical partition as a forward-collected feature.
+    prior = rec.pop('pending_same_day_hhi', {})
+    if rec['vintage']=='DAILY':
+        check(not (prior.keys() & hh.keys()), 'duplicate pending HHI')
+        hh.update(prior)
+        check(hh.keys() <= set(eligible)-set(outstanding), 'invalid HHI range')
+        if outstanding and hh:
+            rec['pending_same_day_hhi'] = hh
+        elif not outstanding and hh.keys()==set(eligible):
+            save_hhi(day, hh, rec)
     return bool(batch)
 
 
@@ -346,7 +357,13 @@ def pending(days,state,mode):
                 deferred.append(d)
             continue
         queue.append(d)
-    return queue+deferred
+    if mode=='daily' and deferred:
+        # A previously absent symbol must not wait until all 1,331 days finish.
+        # Preserve the current market day and rotate old failures within each year.
+        latest=max(days)
+        due=sorted(deferred,key=lambda d:state[d].get('observed_at',''))
+        return sorted(due+queue,key=lambda d:(d!=latest,-int(d[:4])))
+    return queue
 
 
 def publish(days, state, client):
@@ -385,6 +402,7 @@ def run(mode):
         return
     latest=max(days)
     urgent=order[0]==latest
+    print('NEXT',order[0],'mode',mode,'pending dates',len(order),flush=True)
     client=Client(urgent, 1250 if mode=='daily' else 5050, 890 if mode=='daily' else 1740)
     for d in order:
         if d not in days or state.get(d,{}).get('complete'):
@@ -406,11 +424,61 @@ def run(mode):
             break
     if not client.calls:
         print('No available quota or eligible date, retry on next tick')
+    if client.reason in {'api_401','api_402','api_403','no_valid_responses'}:
+        raise RuntimeError('Broker download blocked: '+client.reason)
     if client.reason:
         print('::warning::Deferred by provider or validation, cursor saved:',client.reason)
+
+
+def check_source(day, block):
+    """Re-read a bounded 16-stock block with a separate computation; no write."""
+    from collections import defaultdict
+    stocks, zero = roster()[day]
+    names = sorted(stocks-zero)[block*16:(block+1)*16]
+    check(block>=0 and len(names)==16,'invalid check block')
+    client = Client(day==now().date().isoformat(),len(names),180)
+    check(client.cap>=len(names),'not enough quota for check')
+    amounts = defaultdict(lambda:[0,0,Decimal(0),Decimal(0)])
+    levels = 0
+    with requests.Session() as http:
+        for t in names:
+            r = http.get(ENDPOINT,params={'data_id':t,'date':day},headers=client.auth,
+                         allow_redirects=False,timeout=(7,35))
+            check(r.status_code==200,'audit HTTP error')
+            body = r.json(parse_float=Decimal)
+            check(int(body['status'])==200 and body['data'],'audit unavailable')
+            for row in body['data']:
+                check(str(row['date'])[:10]==day and str(row['stock_id'])==t,'audit identity')
+                buy,sell = int(row['buy']),int(row['sell'])
+                if not (buy or sell):
+                    continue
+                levels += 1
+                rate = Decimal(str(row['price']))
+                a = amounts[t,str(row['securities_trader_id']).strip()]
+                a[0] += buy
+                a[1] += sell
+                a[2] += rate*buy
+                a[3] += rate*sell
+            time.sleep(.15)
+    rows = []
+    sides = defaultdict(lambda:[0,0])
+    for (t,b),(buy,sell,ba,sa) in sorted(amounts.items()):
+        check(ba*100==int(ba*100) and sa*100==int(sa*100),'sub-cent amount')
+        rows.append([t,b,buy,sell,int(ba*100),int(sa*100)])
+        sides[t][0] += buy
+        sides[t][1] += sell
+    check(len(sides)==16,'missing audit stock')
+    print('RAW_CHECK',day,'block',block,'price_rows',levels,'stocks',len(sides),
+          'unequal',sum(b!=s for b,s in sides.values()),'rows',len(rows),'sha256',digest(encode(rows)))
 
 
 if __name__ == '__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--mode',choices=['daily','resume'],required=True)
-    run(parser.parse_args().mode)
+    parser.add_argument('--check-block',type=int)
+    parser.add_argument('--check-day')
+    opt=parser.parse_args()
+    if opt.check_block is not None:
+        check_source(opt.check_day,opt.check_block)
+    else:
+        run(opt.mode)

@@ -48,6 +48,48 @@ class Test(unittest.TestCase):
         self.assertEqual(len(days['2026-12-16'][0]),1090)
         self.assertNotIn('0050',days[D][0])
 
+    def test_empty_first_batch_and_quota_stop(self):
+        ids={str(i) for i in range(1100,1321)}
+        for reason in ('no_published_rows','api_429','network_or_response'):
+            state={}
+            client=SimpleNamespace(fetch=lambda p:(p[1],reason),stop=m.threading.Event(),
+               reason='api_429' if reason=='api_429' else None,end=float('inf'),calls=0,cap=1000)
+            self.assertFalse(m.process(D,(ids,set()),state,client))
+            if reason=='api_429':
+                self.assertEqual(client.reason,'api_429')
+                self.assertNotIn(D,state)
+            else:
+                self.assertFalse(state[D]['complete'])
+                self.assertEqual(state[D]['missing'],sorted(ids))
+                self.assertEqual(state[D]['rows'],0)
+                self.assertEqual(state[D]['errors'],{reason:100})
+
+    def test_split_hhi(self):
+        calls=[]
+        state={}
+        def fetch(pair):
+            d,s=pair
+            calls.append(s)
+            return s,('deferred' if s=='2330' and calls.count(s)==1 else m.aggregate(d,s,sample(s)))
+        client=SimpleNamespace(fetch=fetch,stop=m.threading.Event(),end=float('inf'),calls=0,cap=15)
+        with TemporaryDirectory() as tmp,patch.object(m,'ROOT',Path(tmp)),patch.object(m,'now',return_value=m.datetime.fromisoformat(D+'T19:10:00+08:00')),patch.object(m,'save_hhi') as save:
+            scope=({'1101','2330','2409'},{'2409'})
+            m.process(D,scope,state,client)
+            save.assert_not_called()
+            self.assertEqual(state[D]['missing'],['2330'])
+            state=json.loads(m.encode(state))
+            m.process(D,scope,state,client)
+            save.assert_called_once()
+            self.assertEqual(set(save.call_args.args[1]),{'1101','2330'})
+            self.assertNotIn('pending_same_day_hhi',state[D])
+            self.assertEqual(state[D]['rows'],4)
+
+    def test_retry_order(self):
+        dates=['2026-12-17','2026-12-16','2026-12-15','2025-12-31','2021-06-30']
+        state={d:{'complete':False,'consecutive_no_progress':3} for d in (dates[2],dates[-1])}
+        self.assertEqual(m.pending(dates,state,'resume'),[dates[0],dates[1],dates[3]])
+        self.assertEqual(m.pending(dates,state,'daily'),[dates[0],dates[2],dates[1],dates[3],dates[-1]])
+
     def test_envelope_and_resume(self):
         key=m.x25519.X25519PrivateKey.generate()
         target=m.base64.urlsafe_b64encode(key.public_key().public_bytes(
