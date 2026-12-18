@@ -268,6 +268,82 @@ class Test(unittest.TestCase):
         self.assertEqual(m.pending(dates,state,'resume'),[dates[0],dates[1],dates[3]])
         self.assertEqual(m.pending(dates,state,'daily'),[dates[0],dates[2],dates[1],dates[3],dates[-1]])
 
+    def daily_replay(self, *, settled=False, bad_scope=False, incomplete=False,
+                     meter=(2,2,2,2), recent=False):
+        # Exercise the real queue, accounting, receipt and quota checks offline.
+        newest, gap, older = '2026-06-12','2026-06-10','2026-06-11'
+        scope={newest:({'1101','2330','2409'},{'2409'}),
+               gap:({'1101'},set()),older:({'2330'},set())}
+        def record(day, complete):
+            ids,zero=scope[day]
+            count=len(ids-zero)
+            return dict(scope_sha256=m.digest(m.encode([sorted(ids),sorted(zero)])),
+                        missing=[] if complete else sorted(ids-zero), traded=count,
+                        zero=sorted(zero), complete=complete, attempts=1,
+                        rows=count if complete else 0, packets=[])
+        state={gap:dict(record(gap,False),consecutive_no_progress=3)}
+        if settled:
+            state[newest]=record(newest,True)
+            if bad_scope:
+                state[newest]['scope_sha256']='changed'
+        at=m.datetime.fromisoformat(newest+'T23:30:00+08:00')
+        env={'FINMIND_TOKEN':'offline-only','HENGCE_WATCHDOG':'0',
+             'HENGCE_CRON':'0 15 * * 1-5','GITHUB_EVENT_NAME':'schedule'}
+        seen=[]
+        readings=iter(meter)
+        def monitor(*args,**kwargs):
+            used=next(readings)
+            if used is None:
+                raise TimeoutError()
+            return SimpleNamespace(raise_for_status=lambda:None,
+                                   json=lambda:dict(api_request_limit=6000,user_count=used))
+        def fetch(client,pair):
+            with client.lock:
+                seen.append((pair[0],client.calls,client.cap,client.urgent))
+                client.calls+=1
+            if pair[0]==gap or (incomplete and pair[1]=='2330'):
+                return pair[1],'no_published_rows'
+            return pair[1],([['offline','test',1,0,1,0]],1.0)
+        with TemporaryDirectory() as tmp,patch.object(m,'ROOT',Path(tmp)), \
+                patch.object(m,'INDEX',Path(tmp)/'index.json'),patch.dict(os.environ,env), \
+                patch.object(m,'now',return_value=at),patch.object(m,'roster',return_value=scope), \
+                patch.object(m.requests,'get',side_effect=monitor) as info, \
+                patch.object(m.Client,'fetch',fetch),patch.object(m,'seal',return_value=b'offline'), \
+                patch.object(m,'save_hhi'):
+            m.publish(scope,state,SimpleNamespace(calls=0,reason=None))
+            path=Path(tmp)/'progress.json'
+            if recent:
+                p=m.read(path)
+                p['last_attempt']=dict(checked_at=at.isoformat(),result='DOWNLOADED')
+                m.write(path,m.encode(p))
+            m.run('daily')
+            return seen,m.read(path)['last_attempt'],info.call_count
+
+    def test_daily_settled_keeps_nightly_retry_and_shared_cap(self):
+        seen,a,_=self.daily_replay(settled=True)
+        self.assertEqual(seen,[('2026-06-10',0,5050,False),('2026-06-11',1,5050,False)])
+        self.assertEqual((a['requests'],a['added_traded_stock_days']),(2,1))
+        self.assertEqual(self.daily_replay(settled=True,bad_scope=True)[0],[])
+        self.assertEqual(self.daily_replay(settled=True,recent=True)[2],0)
+
+    def test_daily_first_then_history_without_replenishing(self):
+        seen,a,_=self.daily_replay(meter=(4000,4000,4200))
+        self.assertEqual([s[2:] for s in seen[:2]],[(1250,True)]*2)
+        self.assertEqual(seen[2:],[('2026-06-10',2,1350,False),('2026-06-11',3,1153,False)])
+        self.assertEqual((a['requests'],a['added_traded_stock_days'],a['added_branch_rows']),(4,3,3))
+        self.assertEqual(len(self.daily_replay(incomplete=True)[0]),2)
+        self.assertEqual(len(self.daily_replay(meter=(5300,5300))[0]),2)
+
+    def test_daily_backfill_needs_a_fresh_budget(self):
+        seen,a,_=self.daily_replay(meter=(2,None))
+        self.assertEqual((len(seen),a['result'],a['added_traded_stock_days']),(2,'QUOTA_UNKNOWN',2))
+        seen,a,_=self.daily_replay(settled=True,meter=(None,))
+        self.assertEqual((seen,a['result']),([],'QUOTA_UNKNOWN'))
+        seen,a,_=self.daily_replay(settled=True,meter=(5350,))
+        self.assertEqual((seen,a['result']),([],'WAIT_QUOTA'))
+        seen,a,_=self.daily_replay(meter=(2,5500))
+        self.assertEqual((len(seen),a['requests']),(2,2))
+
     def test_envelope_and_resume(self):
         key=m.x25519.X25519PrivateKey.generate()
         target=m.base64.urlsafe_b64encode(key.public_key().public_bytes(

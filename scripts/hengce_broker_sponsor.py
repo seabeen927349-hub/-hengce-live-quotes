@@ -40,6 +40,8 @@ INFO = 'https://api.web.finmindtrade.com/v2/user_info'
 DATASET = 'TaiwanStockTradingDailyReport'
 START = '2021-06-30'
 THREAD = threading.local()
+DAILY_LIMIT = 1250
+RESUME_LIMIT = 5050
 
 
 def digest(b):
@@ -224,7 +226,24 @@ class Client:
         self.urgent = urgent
         self.settled_day = settled_day
         self.free = None
+        self.daily_backfill = False
         self.refresh()
+        self.opening_free = self.free
+
+    def begin_daily_backfill(self, settled_day):
+        # The first meter reading predates ALL requests, including today's.
+        # Reuse this client, its counter, pacing, stop flag and deadline.
+        if self.opening_free is None:
+            self.cap = self.calls
+            self.reason = self.reason or 'QUOTA_UNKNOWN'
+            return
+        self.urgent = False
+        self.daily_backfill = True
+        self.settled_day = settled_day
+        hold = reserve_calls(now(), False, settled_day)
+        self.cap = max(self.calls, min(RESUME_LIMIT, self.opening_free - hold))
+        print('DAILY backfill after', settled_day, 'used', self.calls,
+              'total request ceiling', self.cap, flush=True)
 
     def refresh(self):
         try:
@@ -235,17 +254,21 @@ class Client:
             check(limit > 0 and used >= 0, 'bad_budget')
             self.free = max(0,limit-used)
             reserve = reserve_calls(now(), self.urgent, self.settled_day)
+            if self.daily_backfill:
+                # A lagging meter or a change of reserve window must not
+                # make the opening balance available a second time.
+                self.cap = min(self.cap, max(self.calls, self.opening_free - reserve))
             self.cap = min(self.cap, self.calls+max(0, limit-used-reserve))
             print('FinMind limit, used, run budget:', limit, used, self.cap, flush=True)
             print('FinMind reserved calls:', reserve, flush=True)
         except Exception as exc:
-            if os.environ.get('HENGCE_WATCHDOG') == '1':
-                # An external wake must not spend unconfirmed shared quota.
+            if self.daily_backfill or os.environ.get('HENGCE_WATCHDOG') == '1':
+                # No unattended catch-up may spend unconfirmed shared quota.
                 self.free = None
                 self.cap = self.calls
                 status = getattr(getattr(exc, 'response', None), 'status_code', None)
                 self.reason = 'api_' + str(status) if status in (401,402,403,429) else 'QUOTA_UNKNOWN'
-                print('External wake deferred: quota monitor unavailable', flush=True)
+                print('Catch-up deferred: quota monitor unavailable', flush=True)
                 return
             # The stock endpoint is independent of the optional account monitor.
             # Without the monitor, restrict to one day and honor all API stops.
@@ -521,11 +544,14 @@ def run(mode):
     previous=read(path).get('last_attempt',{}) if path.exists() else {}
     cron=os.environ.get('HENGCE_CRON','')
     watchdog=os.environ.get('HENGCE_WATCHDOG')=='1'
-    if skip_recent(mode,urgent,now(),previous,watchdog,cron):
+    # A historical-only daily tick uses the normal resume guard. A fresh
+    # market date still takes priority over a recent background attempt.
+    guard_mode = 'resume' if mode == 'daily' and not urgent else mode
+    if skip_recent(guard_mode,urgent,now(),previous,watchdog,cron):
         print('SKIP recent broker attempt already recorded on main')
         return
     print('NEXT',order[0],'mode',mode,'pending dates',len(order),flush=True)
-    client=Client(urgent, 1250 if mode=='daily' else 5050, 890 if mode=='daily' else 1740,
+    client=Client(urgent, DAILY_LIMIT if mode=='daily' else RESUME_LIMIT, 890 if mode=='daily' else 1740,
                   settled_day=settled_price_day(days,state))
     if client.cap==0 and client.free is not None:
         remaining=len(state.get(order[0],{}).get('missing',[]))
@@ -534,10 +560,22 @@ def run(mode):
             print('TICK finishing a single partial date, capped requests',tail,flush=True)
             client.cap=tail
             order=order[:1]
+    backfill_started = False
     for d in order:
         if d not in days or state.get(d,{}).get('complete'):
             continue
-        if client.stop.is_set() or time.monotonic() >= client.end or client.calls>=client.cap:
+        if client.stop.is_set() or time.monotonic() >= client.end:
+            break
+        if mode == 'daily' and d != latest and not backfill_started:
+            # Preserve the daily queue (including retries of old gaps).
+            # Both a pre-existing and a freshly sealed day must match the
+            # price roster. An incomplete latest day always ends this tick.
+            settled = settled_price_day(days, state)
+            if settled != latest or client.reason:
+                break
+            client.begin_daily_backfill(settled)
+            backfill_started = True
+        if client.calls>=client.cap:
             break
         if d==now().date().isoformat() and (now().hour,now().minute)<(18,30):
             continue
@@ -550,8 +588,6 @@ def run(mode):
         print('START',d,'available budget',client.cap-client.calls,flush=True)
         process(d,days[d],state,client)
         publish(days,state,client)
-        if mode=='daily' and d==latest:
-            break
     report_attempt(mode,days,state,client,first,first_rows)
     if not client.calls:
         print('No available quota or eligible date, retry on next tick')
