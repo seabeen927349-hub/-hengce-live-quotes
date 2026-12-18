@@ -66,6 +66,7 @@ permissions:
 concurrency:
   group: hengce-original-eod-ingest
   cancel-in-progress: false
+  queue: max
 
 jobs:
   checkpoint:
