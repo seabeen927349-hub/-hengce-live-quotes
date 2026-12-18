@@ -34,6 +34,45 @@ class Test(unittest.TestCase):
             self.assertEqual(m.reserve_calls(m.datetime.fromisoformat('2026-12-17T'+clock),False),hold)
         self.assertEqual(m.reserve_calls(m.datetime.fromisoformat('2026-12-17T23:00'),True),440)
 
+    def test_evening_hold_requires_a_complete_matching_roster(self):
+        stocks={'1101','2330','2409'}
+        zero={'2409'}
+        days={D:(stocks,zero)}
+        rec=dict(complete=True,missing=[],traded=2,rows=100,
+                 scope_sha256=m.digest(m.encode([sorted(stocks),sorted(zero)])))
+        self.assertEqual(m.settled_price_day(days,{D:rec}),D)
+        for diff in (dict(complete=False),dict(missing=['1101']),dict(traded=1),
+                     dict(rows=0),dict(scope_sha256='changed')):
+            self.assertIsNone(m.settled_price_day(days,{D:dict(rec,**diff)}))
+        self.assertIsNone(m.settled_price_day(days,{}))
+        at=m.datetime.fromisoformat(D+'T21:23:58+08:00')
+        for hour in [21,22,23]:
+            clock=at.replace(hour=hour)
+            self.assertEqual(m.reserve_calls(clock,False,D),650)
+            self.assertEqual(m.reserve_calls(clock,False,None),1600)
+            self.assertEqual(m.reserve_calls(clock,False,'2021-06-29'),1600)
+            self.assertEqual(m.reserve_calls(clock,True,D),440)
+        for hour in [17,18]:
+            self.assertEqual(m.reserve_calls(at.replace(hour=hour),False,D),1600)
+
+    def test_evening_shared_budget_and_limits(self):
+        at=m.datetime.fromisoformat(D+'T21:23:58+08:00')
+        with patch.dict(os.environ,{'FINMIND_TOKEN':'offline-only'}), \
+                patch.object(m.requests,'get') as monitor,patch.object(m,'now',return_value=at):
+            for used, expected in [(5050,300),(5350,0),(6000,0),(6100,0),(0,5050)]:
+                monitor.return_value.json.return_value=dict(api_request_limit=6000,user_count=used)
+                self.assertEqual(m.Client(False,5050,100,settled_day=D).cap,expected)
+            self.assertEqual(m.Client(False,1250,100,settled_day=D).cap,1250)
+            monitor.return_value.json.return_value=dict(api_request_limit=6000,user_count=5050)
+            self.assertEqual(m.Client(False,5050,100).cap,0)
+            c=m.Client(False,5050,100,settled_day=D)
+            c.calls=250
+            c.refresh()
+            self.assertEqual(c.cap,300)  # a lagging meter cannot replenish this run
+            monitor.return_value.json.return_value=dict(api_request_limit=6000,user_count=5340)
+            c.refresh()
+            self.assertEqual(c.cap,260)
+
     def test_close_small_date_only(self):
         dt=m.datetime.fromisoformat
         t=dt('2026-12-17T21:10:00+08:00')

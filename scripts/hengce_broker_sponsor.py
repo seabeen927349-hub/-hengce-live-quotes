@@ -158,14 +158,30 @@ def seal(day, batch):
     return pub + nonce + ChaCha20Poly1305(key).encrypt(nonce, packed, PROTOCOL+day.encode())
 
 
-def reserve_calls(at, urgent):
+def settled_price_day(days, state):
+    """Only release the nightly hold for the exact current price universe."""
+    latest = max(days)
+    rec = state.get(latest, {})
+    stocks, zero = days[latest]
+    if (rec.get('complete') is True and rec.get('missing') == []
+            and rec.get('traded') == len(stocks-zero) and rec.get('rows', 0) > 0
+            and rec.get('scope_sha256') == digest(encode([sorted(stocks), sorted(zero)]))):
+        return latest
+    return None
+
+
+def reserve_calls(at, urgent, settled_day=None):
     # The evening gap between the settlement feeds and the late EOD window.
     # Keep the higher shared-account allowance near other scheduled consumers.
     if (19,30) <= (at.hour,at.minute) < (20,30):
         return 200
     if urgent:
         return 440
-    return 1600 if at.hour in (17,18,21,22,23) else 650
+    if at.hour in (21,22,23):
+        # No need to reserve the same day's entire listed batch twice.
+        # Keep the regular shared allowance for 9A81, snapshots and meter lag.
+        return 650 if settled_day == at.date().isoformat() else 1600
+    return 1600 if at.hour in (17,18) else 650
 
 
 def finish_tail_budget(at, mode, urgent, remaining, free):
@@ -196,7 +212,7 @@ def skip_recent(mode, urgent, at, previous, watchdog, cron):
 
 
 class Client:
-    def __init__(self, urgent, cap, seconds):
+    def __init__(self, urgent, cap, seconds, settled_day=None):
         self.end = time.monotonic() + seconds
         self.calls = 0
         self.reason = None
@@ -206,6 +222,7 @@ class Client:
         self.auth = {'Authorization': 'Bearer ' + os.environ['FINMIND_TOKEN']}
         self.cap = cap
         self.urgent = urgent
+        self.settled_day = settled_day
         self.free = None
         self.refresh()
 
@@ -217,9 +234,10 @@ class Client:
             limit, used = int(obj['api_request_limit']), int(obj['user_count'])
             check(limit > 0 and used >= 0, 'bad_budget')
             self.free = max(0,limit-used)
-            reserve = reserve_calls(now(),self.urgent)
+            reserve = reserve_calls(now(), self.urgent, self.settled_day)
             self.cap = min(self.cap, self.calls+max(0, limit-used-reserve))
             print('FinMind limit, used, run budget:', limit, used, self.cap, flush=True)
+            print('FinMind reserved calls:', reserve, flush=True)
         except Exception as exc:
             if os.environ.get('HENGCE_WATCHDOG') == '1':
                 # An external wake must not spend unconfirmed shared quota.
@@ -507,7 +525,8 @@ def run(mode):
         print('SKIP recent broker attempt already recorded on main')
         return
     print('NEXT',order[0],'mode',mode,'pending dates',len(order),flush=True)
-    client=Client(urgent, 1250 if mode=='daily' else 5050, 890 if mode=='daily' else 1740)
+    client=Client(urgent, 1250 if mode=='daily' else 5050, 890 if mode=='daily' else 1740,
+                  settled_day=settled_price_day(days,state))
     if client.cap==0 and client.free is not None:
         remaining=len(state.get(order[0],{}).get('missing',[]))
         tail=finish_tail_budget(now(),mode,urgent,remaining,client.free)
