@@ -178,17 +178,21 @@ def finish_tail_budget(at, mode, urgent, remaining, free):
 
 
 def skip_recent(mode, urgent, at, previous, watchdog, cron):
-    # Re-read main after acquiring the shared EOD workflow lock. Protect
-    # against a delayed native trigger racing a catch-up. EOD always wins.
-    if urgent or mode != 'resume' or not (watchdog or cron):
+    # Recheck after the shared workflow lock. Only native EOD work may
+    # bypass the external timer's cooldown, even if a new date appeared.
+    if mode != 'resume' or not (watchdog or cron) or (urgent and not watchdog):
         return False
+    if watchdog and previous.get('run_id') and previous['run_id'] == os.getenv('GITHUB_RUN_ID'):
+        return True
     try:
         age = (at - datetime.fromisoformat(previous['checked_at'])).total_seconds()
     except (KeyError, TypeError, ValueError):
-        return False
+        return watchdog
+    if watchdog:
+        return age < (900 if previous.get('result') == 'WAIT_QUOTA' else 1800)
     if previous.get('result') == 'WAIT_QUOTA':
         return 0 <= age < 300
-    return 0 <= age < (1800 if watchdog else 600)
+    return 0 <= age < 600
 
 
 class Client:
@@ -216,7 +220,15 @@ class Client:
             reserve = reserve_calls(now(),self.urgent)
             self.cap = min(self.cap, self.calls+max(0, limit-used-reserve))
             print('FinMind limit, used, run budget:', limit, used, self.cap, flush=True)
-        except Exception:
+        except Exception as exc:
+            if os.environ.get('HENGCE_WATCHDOG') == '1':
+                # An external wake must not spend unconfirmed shared quota.
+                self.free = None
+                self.cap = self.calls
+                status = getattr(getattr(exc, 'response', None), 'status_code', None)
+                self.reason = 'api_' + str(status) if status in (401,402,403,429) else 'QUOTA_UNKNOWN'
+                print('External wake deferred: quota monitor unavailable', flush=True)
+                return
             # The stock endpoint is independent of the optional account monitor.
             # Without the monitor, restrict to one day and honor all API stops.
             self.cap = min(self.cap, 1180)
@@ -405,6 +417,13 @@ def pending(days,state,mode):
     return queue
 
 
+def last_data_added_at(state):
+    # Only a nonempty sealed packet counts. Attempts, including failed
+    # retries on an unpublished symbol, can change a day's observed_at.
+    return max((p['asof'] for day in state.values() for p in day['packets']
+                if p['rows'] > 0 and p['stocks'] > 0), default=None)
+
+
 def publish(days, state, client):
     check(set(state)<=set(days), 'unexpected day outside scope')
     good = [d for d,v in state.items() if v['complete']]
@@ -422,33 +441,44 @@ def publish(days, state, client):
                 priority='current EOD, then 2026 descending, then prior years descending',
                 by_year=yearly(days,state), stop_reason=client.reason, totals=totals, days=state)
     write(INDEX,encode(body)+b'\n')
-    write(ROOT/'progress.json',json.dumps({k:v for k,v in body.items() if k!='days'},
-                                        indent=2,sort_keys=True).encode()+b'\n')
+    progress={k:v for k,v in body.items() if k!='days'}
+    progress['last_data_added_at']=last_data_added_at(state)
+    write(ROOT/'progress.json',json.dumps(progress,indent=2,sort_keys=True).encode()+b'\n')
     print('SEALED',json.dumps(totals),flush=True)
 
 
-def report_attempt(mode, days, state, client, first):
+def report_attempt(mode, days, state, client, first, first_rows=0):
     # A zero-budget run is a real scheduling observation, not a data refresh.
     # Do not change the signed-off partition dates or the original EOD status.
     path=ROOT/'progress.json'
     if not path.is_file():
         return
     progress=read(path)
+    progress['last_data_added_at']=last_data_added_at(state)
+    totals=progress.get('totals',{})
+    added_days=totals.get('validated_traded_stock_days',0)-first
+    added_rows=totals.get('stock_branch_rows',0)-first_rows
+    attempt=os.environ.get('GITHUB_RUN_ATTEMPT')
+    origin=('rerun' if attempt and attempt!='1' else
+            'external' if os.environ.get('HENGCE_WATCHDOG')=='1' else
+            os.environ.get('GITHUB_EVENT_NAME','manual'))
     queue=pending(days,state,'resume')
     result=(client.reason or ('WAIT_QUOTA' if client.cap==0 else
             'NO_ELIGIBLE_DATE' if not client.calls else
-            'DOWNLOADED' if progress.get('totals',{}).get('validated_traded_stock_days',0)>first
+            'DOWNLOADED' if added_days>0 and added_rows>0
             else 'NO_NEW_ROWS'))
     d=queue[0] if queue else None
     missing=len(state[d]['missing']) if d in state else (len(days[d][0]-days[d][1]) if d else 0)
     progress['last_attempt']=dict(checked_at=now().isoformat(),mode=mode,result=result,
+                                  origin=origin,added_traded_stock_days=added_days,
+                                  added_branch_rows=added_rows,
                                   requests=client.calls,next_trade_date=d,
                                   next_pending_stocks=missing,
                                   event=os.environ.get('GITHUB_EVENT_NAME','manual'),
                                   cron=os.environ.get('HENGCE_CRON',''),
                                   watchdog=os.environ.get('HENGCE_WATCHDOG')=='1',
                                   run_id=os.environ.get('GITHUB_RUN_ID'),
-                                  attempt=os.environ.get('GITHUB_RUN_ATTEMPT'))
+                                  attempt=attempt)
     write(path,json.dumps(progress,indent=2,sort_keys=True).encode()+b'\n')
     print('ATTEMPT',result,client.calls,'requests, next',d,'pending',missing,flush=True)
 
@@ -466,6 +496,7 @@ def run(mode):
         print('No outstanding eligible work for this tick')
         return
     first=sum(r['traded']-len(r['missing']) for r in state.values())
+    first_rows=sum(r['rows'] for r in state.values())
     latest=max(days)
     urgent=order[0]==latest
     path=ROOT/'progress.json'
@@ -502,7 +533,7 @@ def run(mode):
         publish(days,state,client)
         if mode=='daily' and d==latest:
             break
-    report_attempt(mode,days,state,client,first)
+    report_attempt(mode,days,state,client,first,first_rows)
     if not client.calls:
         print('No available quota or eligible date, retry on next tick')
     if client.reason in {'api_401','api_402','api_403','no_valid_responses'}:

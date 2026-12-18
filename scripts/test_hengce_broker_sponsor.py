@@ -52,12 +52,100 @@ class Test(unittest.TestCase):
         self.assertTrue(m.skip_recent('resume',False,at,prev,True,''))
         self.assertFalse(m.skip_recent('resume',False,at,prev,False,''))
         self.assertFalse(m.skip_recent('daily',False,at,prev,True,''))
-        self.assertFalse(m.skip_recent('resume',True,at,prev,True,''))
+        self.assertTrue(m.skip_recent('resume',True,at,prev,True,''))
+        self.assertFalse(m.skip_recent('resume',True,at,prev,False,'21 * * * *'))
         self.assertFalse(m.skip_recent('resume',False,at.replace(minute=31),prev,True,''))
-        self.assertFalse(m.skip_recent('resume',False,at,{},True,''))
+        self.assertTrue(m.skip_recent('resume',False,at,{},True,''))
         wait=dict(prev,result='WAIT_QUOTA')
         self.assertTrue(m.skip_recent('resume',False,at,wait,True,''))
-        self.assertFalse(m.skip_recent('resume',False,at.replace(minute=7),wait,True,''))
+        self.assertTrue(m.skip_recent('resume',False,at.replace(minute=7),wait,True,''))
+        self.assertFalse(m.skip_recent('resume',False,at.replace(minute=16),wait,True,''))
+        self.assertFalse(m.skip_recent('resume',False,at.replace(minute=7),wait,False,'51 * * * *'))
+
+    def test_external_rereads_after_lock_before_requesting_quota(self):
+        at=m.datetime.fromisoformat('2026-12-18T21:08:00+08:00')
+        env={'HENGCE_WATCHDOG':'1','GITHUB_RUN_ID':'222'}
+        with TemporaryDirectory() as tmp,patch.object(m,'ROOT',Path(tmp)), \
+                patch.object(m,'INDEX',Path(tmp)/'index.json'),patch.dict(os.environ,env), \
+                patch.object(m,'roster',return_value={D:({'1101'},set())}), \
+                patch.object(m,'now',return_value=at),patch.object(m,'Client') as client:
+            for rid,when in [('111','20:53:17'),('222','19:02:00'),('111','21:10:30')]:
+                receipt=dict(run_id=rid,checked_at='2026-12-18T'+when+'+08:00',result='DOWNLOADED')
+                (Path(tmp)/'progress.json').write_text(json.dumps(dict(last_attempt=receipt)))
+                m.run('resume')
+                client.assert_not_called()
+
+    def test_external_quota_monitor_failure_and_recovery(self):
+        env={'HENGCE_WATCHDOG':'1','FINMIND_TOKEN':'offline-only'}
+        with patch.dict(os.environ,env),patch.object(m.requests,'get') as monitor, \
+                patch.object(m,'reserve_calls',return_value=1600):
+            monitor.side_effect=TimeoutError()
+            c=m.Client(False,5050,100)
+            self.assertEqual((c.reason,c.cap,c.free),('QUOTA_UNKNOWN',0,None))
+            monitor.side_effect=None
+            monitor.return_value.json.return_value=dict(api_request_limit=6000,user_count=4700)
+            c=m.Client(False,5050,100)
+            self.assertEqual((c.cap,c.free),(0,1300))
+            monitor.return_value.json.return_value=dict(api_request_limit=6000,user_count=100)
+            c=m.Client(False,5050,100)
+            self.assertEqual(c.cap,4300)
+            c.calls=500
+            monitor.side_effect=TimeoutError()
+            c.refresh()
+            self.assertEqual((c.reason,c.cap,c.free),('QUOTA_UNKNOWN',500,None))
+            for status in (401,402,403,429):
+                monitor.side_effect=m.requests.HTTPError(response=SimpleNamespace(status_code=status))
+                c=m.Client(False,5050,100)
+                self.assertEqual((c.reason,c.cap,c.free),('api_'+str(status),0,None))
+            os.environ['HENGCE_WATCHDOG']='0'
+            self.assertEqual(m.Client(False,5050,100).cap,1180)
+
+    def test_external_resume_and_nonempty_packet_clock(self):
+        scope={D:({'1101','2330','2409'},{'2409'})}
+        called=[]
+        def fetch(pair):
+            c.calls+=1
+            called.append(pair)
+            return pair[1],m.aggregate(D,pair[1],sample(pair[1]))
+        c=SimpleNamespace(fetch=fetch,stop=m.threading.Event(),end=float('inf'),
+                          calls=1,cap=5050,reason=None,free=6000)
+        env={'HENGCE_WATCHDOG':'1','GITHUB_EVENT_NAME':'push','GITHUB_RUN_ID':'222',
+             'GITHUB_RUN_ATTEMPT':'1'}
+        dt=m.datetime.fromisoformat
+        at=dt('2026-12-18T21:30:00+08:00')
+        with TemporaryDirectory() as tmp,patch.object(m,'ROOT',Path(tmp)), \
+                patch.object(m,'INDEX',Path(tmp)/'index.json'),patch.dict(os.environ,env), \
+                patch.object(m,'roster',return_value=scope),patch.object(m,'Client',return_value=c), \
+                patch.object(m,'now',return_value=at) as clock,patch.object(m,'seal',return_value=b'offline'):
+            path=Path(tmp)/'progress.json'
+            state={D:dict(complete=False,scope_sha256=m.digest(m.encode([sorted(scope[D][0]),['2409']])),
+                          traded=2,zero=['2409'],attempts=1,rows=3,missing=['2330'],
+                          packets=[dict(asof='2026-12-18T19:00:00+08:00',rows=3,stocks=1)])}
+            m.publish(scope,state,c)
+            m.report_attempt('resume',scope,state,c,1,3)
+            self.assertEqual(m.read(path)['last_attempt']['result'],'NO_NEW_ROWS')
+            self.assertEqual(m.read(path)['last_data_added_at'],'2026-12-18T19:00:00+08:00')
+            clock.return_value=at.replace(hour=22)
+            os.environ['GITHUB_RUN_ID']='333'
+            c.calls=0
+            m.run('resume')
+            p=m.read(path)
+            self.assertEqual(called,[(D,'2330')])
+            self.assertTrue(p['totals']['complete'])
+            self.assertEqual(p['last_data_added_at'],clock.return_value.isoformat())
+            a=p['last_attempt']
+            self.assertEqual((a['origin'],a['result'],a['added_traded_stock_days'],a['added_branch_rows']),
+                             ('external','DOWNLOADED',1,2))
+            m.run('resume')
+            self.assertEqual(called,[(D,'2330')])
+            clock.return_value=at.replace(hour=23)
+            os.environ['GITHUB_RUN_ATTEMPT']='2'
+            c.calls=c.cap=0
+            m.report_attempt('resume',scope,m.read(m.INDEX)['days'],c,2,5)
+            p2=m.read(path)
+            self.assertEqual(p2['last_data_added_at'],p['last_data_added_at'])
+            self.assertEqual(p2['last_attempt']['origin'],'rerun')
+            self.assertEqual(p2['last_attempt']['added_branch_rows'],0)
 
     def test_zero_budget_receipt(self):
         with TemporaryDirectory() as tmp,patch.object(m,'ROOT',Path(tmp)):
