@@ -17,47 +17,47 @@
   "institutional_rows": 1083,
   "institutional_sha256": "3688fd9b749373a33f6f25dc282fe6c339f69bc87c58bc3bb2369df44e7dd729",
   "institutional_source": "https://www.twse.com.tw/rwd/zh/fund/T86",
-  "margin_status": "PENDING",
-  "margin_pending_reason": "MARGIN_NOT_READY:很抱歉，沒有符合條件的資料",
+  "margin_status": "COMPLETE",
   "mother_pending_reason": "AVAILABLE_LEGS_REQUIRE_CANONICAL_MOTHER_PROMOTION",
   "available_legs": [
     "price",
-    "institutional"
-  ],
-  "pending_legs": [
+    "institutional",
     "margin"
   ],
+  "pending_legs": [],
   "error_legs": [],
   "mother_status": "PENDING",
   "mother_promotion_required": true,
   "mother_pending_legs": [
     "price",
-    "institutional"
+    "institutional",
+    "margin"
   ],
   "downstream_ready": false,
-  "three_leg_complete": false,
-  "formal_complete_day": false,
-  "status": "PARTIAL",
+  "three_leg_complete": true,
+  "formal_complete_day": true,
+  "status": "COMPLETE",
   "last_run_results": [
     {
       "leg": "price",
-      "result": "PROMOTED",
+      "result": "ALREADY_COMPLETE",
       "rows": 1095,
       "sha256": "24fa9c6d66ed6406303d9d1f130b82978238a389975ef742a187fb82b4b9f042"
     },
     {
       "leg": "institutional",
-      "result": "PROMOTED",
+      "result": "ALREADY_COMPLETE",
       "rows": 1083,
       "sha256": "3688fd9b749373a33f6f25dc282fe6c339f69bc87c58bc3bb2369df44e7dd729"
     },
     {
       "leg": "margin",
-      "result": "PENDING",
-      "reason": "MARGIN_NOT_READY:很抱歉，沒有符合條件的資料"
+      "result": "PROMOTED",
+      "rows": 1065,
+      "sha256": "c551d2d5bbc8447bb01510ef4fde41c29ec49c6b3f5a336d636c23c7e6efc6d7"
     }
   ],
-  "updated_at_taipei": "2026-12-18T20:45:24.578841+08:00",
+  "updated_at_taipei": "2026-12-18T21:08:13.163545+08:00",
   "broker_hhi_status": "COMPLETE",
   "broker_hhi_rows": 1095,
   "broker_hhi_receipt": "receipts/broker_hhi.json",
@@ -71,5 +71,9 @@
   "broker_hhi_model_authority_created": false,
   "broker_hhi_trading_authority_created": false,
   "broker_hhi_capital_authority_created": false,
-  "broker_order_execution": false
+  "broker_order_execution": false,
+  "margin_date": "2026-12-18",
+  "margin_rows": 1065,
+  "margin_sha256": "c551d2d5bbc8447bb01510ef4fde41c29ec49c6b3f5a336d636c23c7e6efc6d7",
+  "margin_source": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN"
 }
