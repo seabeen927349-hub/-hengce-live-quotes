@@ -41,10 +41,10 @@
       "unstarted": 243
     },
     "2026": {
-      "branch_rows": 21993550,
+      "branch_rows": 22098716,
       "complete": 74,
       "expected": 233,
-      "remaining_traded_stock_days": 169746,
+      "remaining_traded_stock_days": 169446,
       "stock_days": 251843,
       "unstarted": 157
     }
@@ -56,27 +56,27 @@
     "BrokerID"
   ],
   "last_attempt": {
-    "added_branch_rows": 0,
-    "added_traded_stock_days": 0,
-    "attempt": "1",
-    "checked_at": "2026-12-18T21:23:58.661636+08:00",
-    "cron": "",
-    "event": "push",
+    "added_branch_rows": 105166,
+    "added_traded_stock_days": 300,
+    "attempt": "3",
+    "checked_at": "2026-12-18T21:30:48.052315+08:00",
+    "cron": "21 * * * *",
+    "event": "schedule",
     "mode": "resume",
-    "next_pending_stocks": 733,
+    "next_pending_stocks": 433,
     "next_trade_date": "2026-08-28",
-    "origin": "external",
-    "requests": 0,
-    "result": "WAIT_QUOTA",
-    "run_id": "50304315634",
-    "watchdog": true
+    "origin": "rerun",
+    "requests": 300,
+    "result": "DOWNLOADED",
+    "run_id": "50270241516",
+    "watchdog": false
   },
-  "last_data_added_at": "2026-12-18T20:53:17.269275+08:00",
+  "last_data_added_at": "2026-12-18T21:30:48.002930+08:00",
   "model_authority": false,
-  "observed_at": "2026-12-18T20:53:17.306703+08:00",
+  "observed_at": "2026-12-18T21:30:48.040122+08:00",
   "price_seed_sha256": "5a2d014ce117427bbafdc690fce53dc004541c892dc9f2608bf8f69864199021",
   "priority": "current EOD, then 2026 descending, then prior years descending",
-  "requests_this_run": 5050,
+  "requests_this_run": 300,
   "schema": "HENGCE_TWSE_BROKER_SEALED_V1",
   "scope": "TWSE price leg, four digit nonzero leading",
   "second_mother": false,
@@ -88,9 +88,9 @@
     "expected_stock_days": 1348838,
     "expected_traded_stock_days": 1347761,
     "first": "2021-06-30",
-    "stock_branch_rows": 22320280,
+    "stock_branch_rows": 22425446,
     "through": "2026-12-18",
-    "validated_traded_stock_days": 82874,
+    "validated_traded_stock_days": 83174,
     "verified_no_trade_stock_days": 62
   }
 }
