@@ -1,0 +1,61 @@
+{
+  "system": "HENGCE",
+  "artifact": "EOD_ORIGINAL_VESSEL_INCREMENTAL_INGEST",
+  "target_date": "2026-12-18",
+  "policy": "ORIGINAL_VESSEL_INDEPENDENT_LEG_PROMOTION_NO_WAIT_FOR_MARGIN",
+  "mother_promotion_route": "EXISTING_EOD_TO_CANONICAL_HISTORICAL_MOTHER_BRIDGE",
+  "parallel_eod_tree": false,
+  "second_mother": false,
+  "model_authority_created": false,
+  "price_status": "COMPLETE",
+  "price_date": "2026-12-18",
+  "price_rows": 1095,
+  "price_sha256": "24fa9c6d66ed6406303d9d1f130b82978238a389975ef742a187fb82b4b9f042",
+  "price_source": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX",
+  "institutional_status": "COMPLETE",
+  "institutional_date": "2026-12-18",
+  "institutional_rows": 1083,
+  "institutional_sha256": "3688fd9b749373a33f6f25dc282fe6c339f69bc87c58bc3bb2369df44e7dd729",
+  "institutional_source": "https://www.twse.com.tw/rwd/zh/fund/T86",
+  "margin_status": "PENDING",
+  "margin_pending_reason": "MARGIN_NOT_READY:很抱歉，沒有符合條件的資料",
+  "mother_pending_reason": "AVAILABLE_LEGS_REQUIRE_CANONICAL_MOTHER_PROMOTION",
+  "available_legs": [
+    "price",
+    "institutional"
+  ],
+  "pending_legs": [
+    "margin"
+  ],
+  "error_legs": [],
+  "mother_status": "PENDING",
+  "mother_promotion_required": true,
+  "mother_pending_legs": [
+    "price",
+    "institutional"
+  ],
+  "downstream_ready": false,
+  "three_leg_complete": false,
+  "formal_complete_day": false,
+  "status": "PARTIAL",
+  "last_run_results": [
+    {
+      "leg": "price",
+      "result": "PROMOTED",
+      "rows": 1095,
+      "sha256": "24fa9c6d66ed6406303d9d1f130b82978238a389975ef742a187fb82b4b9f042"
+    },
+    {
+      "leg": "institutional",
+      "result": "PROMOTED",
+      "rows": 1083,
+      "sha256": "3688fd9b749373a33f6f25dc282fe6c339f69bc87c58bc3bb2369df44e7dd729"
+    },
+    {
+      "leg": "margin",
+      "result": "PENDING",
+      "reason": "MARGIN_NOT_READY:很抱歉，沒有符合條件的資料"
+    }
+  ],
+  "updated_at_taipei": "2026-12-18T19:33:26.323406+08:00"
+}
