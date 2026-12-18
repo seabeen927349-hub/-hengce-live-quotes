@@ -57,5 +57,19 @@
       "reason": "MARGIN_NOT_READY:很抱歉，沒有符合條件的資料"
     }
   ],
-  "updated_at_taipei": "2026-12-18T19:33:26.323406+08:00"
+  "updated_at_taipei": "2026-12-18T20:45:24.578841+08:00",
+  "broker_hhi_status": "COMPLETE",
+  "broker_hhi_rows": 1095,
+  "broker_hhi_receipt": "receipts/broker_hhi.json",
+  "broker_hhi_sha256": "936ed5488c73b9c8b51546ec901773422c2c740bc361579d4f553600c761b402",
+  "broker_hhi_date": "2026-12-18",
+  "broker_hhi_source_revision_class": "FORWARD_COLLECTED_VENDOR_SNAPSHOT",
+  "broker_hhi_last_result": "SPONSOR_TWSE_RESEARCH_ONLY",
+  "data_vessel_governance": "ALL_NEW_DATA_ATTACH_TO_EXISTING_GOVERNED_HENGCE_VESSEL_NO_PARALLEL_COLLECTOR",
+  "parallel_universe": false,
+  "broker_hhi_blocks_core_three_leg_or_mother": false,
+  "broker_hhi_model_authority_created": false,
+  "broker_hhi_trading_authority_created": false,
+  "broker_hhi_capital_authority_created": false,
+  "broker_order_execution": false
 }
