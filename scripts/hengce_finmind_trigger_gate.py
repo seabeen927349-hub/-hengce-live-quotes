@@ -60,6 +60,7 @@ def assess(event, now, repo, payload=None, current_ref=None):
 
 
 def main():
+    from hengce_finmind_priority import BROKER_ONLY_YEAR
     now=datetime.now(TW)
     event=os.environ.get("GITHUB_EVENT_NAME","")
     repo=os.environ.get("GITHUB_REPOSITORY","")
@@ -71,6 +72,8 @@ def main():
         except (OSError,KeyError,ValueError):
             payload=None
     allowed,reason=assess(event,now,repo,payload,ref)
+    if BROKER_ONLY_YEAR and event != 'pull_request':
+        allowed,reason=False,'PAUSED_FOR_TWSE_BRANCHES_'+BROKER_ONLY_YEAR
     with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as f:
         f.write("allowed="+str(allowed).lower()+"\n")
         f.write("reason="+reason+"\n")

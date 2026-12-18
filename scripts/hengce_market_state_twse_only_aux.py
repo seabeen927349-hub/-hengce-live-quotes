@@ -217,6 +217,7 @@ def _build_context(target_date: str, observed_at: datetime, rows: list[dict[str,
 
 
 def run(target_date: str, eod_dir: Path, exception_path: Path) -> dict[str, Any]:
+    from hengce_finmind_priority import BROKER_ONLY_YEAR
     target = date.fromisoformat(target_date)
     now = datetime.now(TAIPEI)
     status_path = eod_dir / "status.json"
@@ -224,6 +225,22 @@ def run(target_date: str, eod_dir: Path, exception_path: Path) -> dict[str, Any]
     receipt_path = eod_dir / "receipts" / RECEIPT_NAME
     context_path = eod_dir / CONTEXT_NAME
     receipt = _base(target_date, now)
+
+    if BROKER_ONLY_YEAR:
+        # Do not replace a prior observation (including on a rerun).
+        if receipt_path.is_file():
+            prior = json.loads(receipt_path.read_text(encoding="utf-8"))
+            if prior.get("target_date") != target_date:
+                raise ValueError("Existing shadow receipt date mismatch")
+            return prior
+        receipt.update({
+            "status": "SHADOW_BLOCKED_FAIL_CLOSED",
+            "reason": "PAUSED_FOR_TWSE_BRANCHES_" + BROKER_ONLY_YEAR,
+            "pit_historical_backfill_claim": False,
+        })
+        _atomic_json(receipt_path, receipt)
+        _update_status(status_path, status, receipt)
+        return receipt
 
     if target != now.date():
         receipt.update({

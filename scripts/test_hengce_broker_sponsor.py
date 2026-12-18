@@ -20,6 +20,10 @@ def sample(s='1101'):
 
 
 class Test(unittest.TestCase):
+    def setUp(self):
+        # The existing multi-year, shared-quota contract remains reversible.
+        self.enterContext(patch.object(m,'BROKER_ONLY_YEAR',None))
+
     def test_original_vessel_binding(self):
         with TemporaryDirectory() as tmp,patch.object(m.old.core,'ROOT',Path(tmp)):
             root=Path(tmp)/'eod'/'20210630'
@@ -369,6 +373,66 @@ class Test(unittest.TestCase):
                 z=m.ChaCha20Poly1305(k).decrypt(data[32:44],data[44:],m.PROTOCOL+D.encode())
                 self.assertEqual(json.loads(m.zstd.ZstdDecompressor().decompress(z))['date'],D)
                 self.assertEqual(m.digest(data),p.stem)
+
+
+class Only2026(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(patch.object(m,'BROKER_ONLY_YEAR','2026'))
+
+    def test_selection_and_terminal_receipt_exclude_other_years(self):
+        scope={d:({'1101'},set()) for d in (D,'2025-12-31','2026-01-02','2027-01-04')}
+        state={}
+        for mode in ('daily','resume'):
+            self.assertEqual(m.work_queue(scope,state,mode),['2026-01-02'])
+        state['2026-01-02']=dict(complete=True,missing=[],packets=[])
+        with TemporaryDirectory() as tmp,patch.object(m,'ROOT',Path(tmp)):
+            path=Path(tmp)/'progress.json'
+            path.write_text('{"totals": {"complete": false}}')
+            m.report_attempt('resume',scope,state,SimpleNamespace(reason=None,cap=1,calls=1),0)
+            receipt=m.read(path)
+            self.assertIsNone(receipt['last_attempt']['next_trade_date'])
+            self.assertFalse(receipt['totals']['complete'])
+            self.assertEqual(receipt['focus']['queued_days'],0)
+            with patch.object(m,'roster',return_value={D:scope[D]}),patch.object(m,'Client') as c, \
+                    patch.object(m,'INDEX',Path(tmp)/'index.json'):
+                m.run('resume')
+                c.assert_not_called()
+                with self.assertRaises(ValueError):
+                    m.check_source(D,0)
+
+    def test_unpublished_is_missing_and_retried_only_after_date_changes(self):
+        day='2026-01-02'
+        scope={D:({'1101'},set()),day:({'1101'},set())}
+        state={day:dict(complete=False,consecutive_no_progress=3,missing=['1101'],
+                        observed_at='2026-12-18T23:58:00+08:00')}
+        with patch.object(m,'now',return_value=m.datetime.fromisoformat('2026-12-18T23:59:00+08:00')):
+            self.assertEqual(m.work_queue(scope,state,'resume'),[])
+        with patch.object(m,'now',return_value=m.datetime.fromisoformat('2026-12-19T00:05:00+08:00')):
+            self.assertEqual(m.work_queue(scope,state,'resume'),[day])
+            scope['2026-01-05']=({'1101'},set())
+            self.assertEqual(m.work_queue(scope,state,'resume'),['2026-01-05'])
+            self.assertEqual(state[day]['missing'],['1101'])
+
+    def test_only_confirmed_balance_no_hold_no_refill(self):
+        with patch.dict(os.environ,{'FINMIND_TOKEN':'offline-only','HENGCE_WATCHDOG':'0'}), \
+                patch.object(m.requests,'get') as info:
+            for limit,used,cap in [(6000,0,6000),(6000,4098,1902),(6000,5350,650),
+                                   (6000,6000,0),(6000,6001,0),(300,209,91)]:
+                info.return_value.json.return_value=dict(api_request_limit=limit,user_count=used)
+                self.assertEqual(m.Client(False,m.resume_limit(),100).cap,cap)
+            info.return_value.json.return_value=dict(api_request_limit=6000,user_count=4098)
+            c=m.Client(True,m.DAILY_LIMIT,100)
+            c.calls=1100
+            c.begin_daily_backfill('2026-12-18')
+            c.refresh()
+            self.assertEqual(c.cap,1902)
+            info.return_value.json.return_value=dict(api_request_limit=6000,user_count=5800)
+            c.refresh()
+            self.assertEqual(c.cap,1300)
+            info.side_effect=TimeoutError()
+            c.refresh()
+            self.assertEqual((c.reason,c.cap),('QUOTA_UNKNOWN',1100))
+            self.assertEqual(m.Client(False,m.resume_limit(),100).cap,0)
 
 
 if __name__=='__main__':

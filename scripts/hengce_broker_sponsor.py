@@ -29,6 +29,7 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from hengce_9a81_secure_2026_export import PUBLIC_TRANSPORT_KEY_B64
 import hengce_eod_incremental_ingest as eod
 import hengce_eod_broker_aux as old
+from hengce_finmind_priority import BROKER_ONLY_YEAR
 
 ROOT = Path('HENGCE_CANONICAL/BROKER_FIFTH_LEG')
 INDEX = ROOT / 'index.json'
@@ -42,6 +43,11 @@ START = '2021-06-30'
 THREAD = threading.local()
 DAILY_LIMIT = 1250
 RESUME_LIMIT = 5050
+
+
+def resume_limit():
+    # The live account meter can only lower this ceiling.
+    return 6000 if BROKER_ONLY_YEAR else RESUME_LIMIT
 
 
 def digest(b):
@@ -173,6 +179,8 @@ def settled_price_day(days, state):
 
 
 def reserve_calls(at, urgent, settled_day=None):
+    if BROKER_ONLY_YEAR:
+        return 0
     # The evening gap between the settlement feeds and the late EOD window.
     # Keep the higher shared-account allowance near other scheduled consumers.
     if (19,30) <= (at.hour,at.minute) < (20,30):
@@ -241,7 +249,7 @@ class Client:
         self.daily_backfill = True
         self.settled_day = settled_day
         hold = reserve_calls(now(), False, settled_day)
-        self.cap = max(self.calls, min(RESUME_LIMIT, self.opening_free - hold))
+        self.cap = max(self.calls, min(resume_limit(), self.opening_free - hold))
         print('DAILY backfill after', settled_day, 'used', self.calls,
               'total request ceiling', self.cap, flush=True)
 
@@ -262,7 +270,7 @@ class Client:
             print('FinMind limit, used, run budget:', limit, used, self.cap, flush=True)
             print('FinMind reserved calls:', reserve, flush=True)
         except Exception as exc:
-            if self.daily_backfill or os.environ.get('HENGCE_WATCHDOG') == '1':
+            if BROKER_ONLY_YEAR or self.daily_backfill or os.environ.get('HENGCE_WATCHDOG') == '1':
                 # No unattended catch-up may spend unconfirmed shared quota.
                 self.free = None
                 self.cap = self.calls
@@ -458,6 +466,23 @@ def pending(days,state,mode):
     return queue
 
 
+def work_queue(days, state, mode):
+    # Only restrict selection. The shared catalog and its historical
+    # accounting must continue to cover the whole original roster.
+    queue = pending(days, state, mode)
+    if not BROKER_ONLY_YEAR:
+        return queue
+    prefix = BROKER_ONLY_YEAR + '-'
+    queue = [d for d in queue if d.startswith(prefix)]
+    if queue or mode != 'resume':
+        return queue
+    # Once only deferred gaps remain, allow one retry per Taipei date,
+    # including weekends. Do not request a missing ticker on every tick.
+    today = now().date().isoformat()
+    return [d for d in pending(days, state, 'daily') if d.startswith(prefix)
+            and state[d].get('observed_at', today)[:10] < today]
+
+
 def last_data_added_at(state):
     # Only a nonempty sealed packet counts. Attempts, including failed
     # retries on an unpublished symbol, can change a day's observed_at.
@@ -481,6 +506,8 @@ def publish(days, state, client):
                 observed_at=now().isoformat(), requests_this_run=client.calls,
                 priority='current EOD, then 2026 descending, then prior years descending',
                 by_year=yearly(days,state), stop_reason=client.reason, totals=totals, days=state)
+    if BROKER_ONLY_YEAR:
+        body['priority'] = 'TWSE branch backfill only: ' + BROKER_ONLY_YEAR
     write(INDEX,encode(body)+b'\n')
     progress={k:v for k,v in body.items() if k!='days'}
     progress['last_data_added_at']=last_data_added_at(state)
@@ -503,7 +530,13 @@ def report_attempt(mode, days, state, client, first, first_rows=0):
     origin=('rerun' if attempt and attempt!='1' else
             'external' if os.environ.get('HENGCE_WATCHDOG')=='1' else
             os.environ.get('GITHUB_EVENT_NAME','manual'))
-    queue=pending(days,state,'resume')
+    queue=work_queue(days,state,'resume')
+    if BROKER_ONLY_YEAR:
+        year = progress.get('by_year', {}).get(BROKER_ONLY_YEAR, {})
+        progress['focus'] = dict(year=BROKER_ONLY_YEAR, queued_days=len(queue),
+                                 remaining_traded_stock_days=year.get('remaining_traded_stock_days'))
+    else:
+        progress.pop('focus', None)
     result=(client.reason or ('WAIT_QUOTA' if client.cap==0 else
             'NO_ELIGIBLE_DATE' if not client.calls else
             'DOWNLOADED' if added_days>0 and added_rows>0
@@ -532,7 +565,7 @@ def run(mode):
         check(saved['schema']=='HENGCE_TWSE_BROKER_SEALED_V1' and
               saved['price_seed_sha256']==digest(PLAN.read_bytes()),'scope version changed')
         state=saved['days']
-    order=pending(days,state,mode)
+    order=work_queue(days,state,mode)
     if not order:
         print('No outstanding eligible work for this tick')
         return
@@ -551,9 +584,9 @@ def run(mode):
         print('SKIP recent broker attempt already recorded on main')
         return
     print('NEXT',order[0],'mode',mode,'pending dates',len(order),flush=True)
-    client=Client(urgent, DAILY_LIMIT if mode=='daily' else RESUME_LIMIT, 890 if mode=='daily' else 1740,
+    client=Client(urgent, DAILY_LIMIT if mode=='daily' else resume_limit(), 890 if mode=='daily' else 1740,
                   settled_day=settled_price_day(days,state))
-    if client.cap==0 and client.free is not None:
+    if not BROKER_ONLY_YEAR and client.cap==0 and client.free is not None:
         remaining=len(state.get(order[0],{}).get('missing',[]))
         tail=finish_tail_budget(now(),mode,urgent,remaining,client.free)
         if tail:
@@ -579,7 +612,7 @@ def run(mode):
             break
         if d==now().date().isoformat() and (now().hour,now().minute)<(18,30):
             continue
-        if client.calls and client.cap-client.calls<100:
+        if not BROKER_ONLY_YEAR and client.calls and client.cap-client.calls<100:
             break
         if client.calls:
             client.refresh()
@@ -599,6 +632,8 @@ def run(mode):
 
 def check_source(day, block):
     """Re-read a bounded 16-stock block with a separate computation; no write."""
+    if BROKER_ONLY_YEAR and not day.startswith(BROKER_ONLY_YEAR+'-'):
+        raise ValueError('Audit date outside the active branch year')
     from collections import defaultdict
     stocks, zero = roster()[day]
     names = sorted(stocks-zero)[block*16:(block+1)*16]
