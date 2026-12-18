@@ -41,10 +41,10 @@
       "unstarted": 243
     },
     "2026": {
-      "branch_rows": 19289848,
+      "branch_rows": 19378177,
       "complete": 65,
       "expected": 232,
-      "remaining_traded_stock_days": 178398,
+      "remaining_traded_stock_days": 178099,
       "stock_days": 250748,
       "unstarted": 165
     }
@@ -57,22 +57,22 @@
   ],
   "last_attempt": {
     "attempt": "1",
-    "checked_at": "2026-12-18T15:42:03.352485+08:00",
-    "cron": "51 * * * *",
-    "event": "schedule",
+    "checked_at": "2026-12-18T16:14:50.865856+08:00",
+    "cron": "",
+    "event": "push",
     "mode": "resume",
     "next_pending_stocks": 1,
     "next_trade_date": "2026-09-16",
-    "requests": 5050,
+    "requests": 300,
     "result": "DOWNLOADED",
-    "run_id": "50248825144",
-    "watchdog": false
+    "run_id": "50254888698",
+    "watchdog": true
   },
   "model_authority": false,
-  "observed_at": "2026-12-18T15:42:03.340432+08:00",
+  "observed_at": "2026-12-18T16:14:50.857116+08:00",
   "price_seed_sha256": "5a2d014ce117427bbafdc690fce53dc004541c892dc9f2608bf8f69864199021",
   "priority": "current EOD, then 2026 descending, then prior years descending",
-  "requests_this_run": 5050,
+  "requests_this_run": 300,
   "schema": "HENGCE_TWSE_BROKER_SEALED_V1",
   "scope": "TWSE price leg, four digit nonzero leading",
   "second_mother": false,
@@ -84,9 +84,9 @@
     "expected_stock_days": 1347743,
     "expected_traded_stock_days": 1346666,
     "first": "2021-06-30",
-    "stock_branch_rows": 19616578,
+    "stock_branch_rows": 19704907,
     "through": "2026-12-17",
-    "validated_traded_stock_days": 73127,
+    "validated_traded_stock_days": 73426,
     "verified_no_trade_stock_days": 59
   }
 }
