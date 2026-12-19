@@ -41,10 +41,10 @@
       "unstarted": 243
     },
     "2026": {
-      "branch_rows": 44483332,
+      "branch_rows": 44590156,
       "complete": 139,
       "expected": 233,
-      "remaining_traded_stock_days": 99062,
+      "remaining_traded_stock_days": 98768,
       "stock_days": 251843,
       "unstarted": 92
     }
@@ -52,7 +52,7 @@
   "dataset": "TaiwanStockTradingDailyReport",
   "focus": {
     "queued_days": 93,
-    "remaining_traded_stock_days": 99062,
+    "remaining_traded_stock_days": 98768,
     "year": "2026"
   },
   "key": [
@@ -61,27 +61,27 @@
     "BrokerID"
   ],
   "last_attempt": {
-    "added_branch_rows": 2152883,
-    "added_traded_stock_days": 5671,
+    "added_branch_rows": 106824,
+    "added_traded_stock_days": 294,
     "attempt": "1",
-    "checked_at": "2026-12-19T16:27:26.113712+08:00",
-    "cron": "",
-    "event": "push",
+    "checked_at": "2026-12-19T16:43:26.346157+08:00",
+    "cron": "51 * * * *",
+    "event": "schedule",
     "mode": "resume",
-    "next_pending_stocks": 434,
+    "next_pending_stocks": 140,
     "next_trade_date": "2026-05-27",
-    "origin": "external",
-    "requests": 5671,
+    "origin": "schedule",
+    "requests": 294,
     "result": "DOWNLOADED",
-    "run_id": "50464186930",
-    "watchdog": true
+    "run_id": "50466639955",
+    "watchdog": false
   },
-  "last_data_added_at": "2026-12-19T16:27:26.031949+08:00",
+  "last_data_added_at": "2026-12-19T16:43:26.301468+08:00",
   "model_authority": false,
-  "observed_at": "2026-12-19T16:27:26.100558+08:00",
+  "observed_at": "2026-12-19T16:43:26.333389+08:00",
   "price_seed_sha256": "5a2d014ce117427bbafdc690fce53dc004541c892dc9f2608bf8f69864199021",
   "priority": "TWSE branch backfill only: 2026",
-  "requests_this_run": 5671,
+  "requests_this_run": 294,
   "schema": "HENGCE_TWSE_BROKER_SEALED_V1",
   "scope": "TWSE price leg, four digit nonzero leading",
   "second_mother": false,
@@ -93,9 +93,9 @@
     "expected_stock_days": 1348838,
     "expected_traded_stock_days": 1347761,
     "first": "2021-06-30",
-    "stock_branch_rows": 44810062,
+    "stock_branch_rows": 44916886,
     "through": "2026-12-18",
-    "validated_traded_stock_days": 153558,
+    "validated_traded_stock_days": 153852,
     "verified_no_trade_stock_days": 104
   }
 }
