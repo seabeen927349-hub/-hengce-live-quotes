@@ -1,4 +1,4 @@
-name: HENGCE TDCC 20261211 Original Vessel Export
+name: HENGCE TDCC 20261218 Original Vessel Export
 # One-time read-only transport of already-published official weekly snapshots.
 # This is not a collector, second mother, model, or trading authority.
 on:
@@ -25,7 +25,7 @@ jobs:
           set -euo pipefail
           python - <<'PY'
           import csv,hashlib,json,pathlib,shutil
-          checks={"20261211":["65af1750530d5edf164674891127719c63a674b70d8660179ed8c38320fa9ae3","cd739e1892356b676db0fb323b619cfec26088bbd8cc8cd08592336bc491d25f",2991]}
+          checks={"20261218":["9a32d858ada44c76c13531fd8ee0342b82fd530d38a6e8f02a4631b021d9c2f3","28f86462ca4d32b1a3088abb22842f75685a8de6670510045ca99cb4147fadf0",2994]}
           for date,(expected_summary,expected_raw,expected_rows) in checks.items():
               src=pathlib.Path('ownership/tdcc')/date
               rec=json.loads((src/'receipt.json').read_text(encoding='utf-8'))
@@ -50,7 +50,7 @@ jobs:
       - name: Upload exact verified canonical transport bytes
         uses: actions/upload-artifact@v4
         with:
-          name: HENGCE_TDCC_FOURTH_LEG_20261211_SOURCE
+          name: HENGCE_TDCC_FOURTH_LEG_20261218_SOURCE
           path: transport/
           if-no-files-found: error
           retention-days: 7
