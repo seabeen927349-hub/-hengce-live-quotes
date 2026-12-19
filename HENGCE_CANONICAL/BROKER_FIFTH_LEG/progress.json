@@ -41,18 +41,18 @@
       "unstarted": 243
     },
     "2026": {
-      "branch_rows": 36426036,
-      "complete": 118,
+      "branch_rows": 37641071,
+      "complete": 122,
       "expected": 233,
-      "remaining_traded_stock_days": 121555,
+      "remaining_traded_stock_days": 117893,
       "stock_days": 251843,
-      "unstarted": 113
+      "unstarted": 109
     }
   },
   "dataset": "TaiwanStockTradingDailyReport",
   "focus": {
-    "queued_days": 114,
-    "remaining_traded_stock_days": 121555,
+    "queued_days": 110,
+    "remaining_traded_stock_days": 117893,
     "year": "2026"
   },
   "key": [
@@ -61,41 +61,41 @@
     "BrokerID"
   ],
   "last_attempt": {
-    "added_branch_rows": 760827,
-    "added_traded_stock_days": 2329,
+    "added_branch_rows": 1215035,
+    "added_traded_stock_days": 3662,
     "attempt": "1",
-    "checked_at": "2026-12-19T10:18:03.811730+08:00",
-    "cron": "",
-    "event": "push",
+    "checked_at": "2026-12-19T10:52:13.331253+08:00",
+    "cron": "51 * * * *",
+    "event": "schedule",
     "mode": "resume",
-    "next_pending_stocks": 223,
-    "next_trade_date": "2026-06-26",
-    "origin": "external",
-    "requests": 2329,
+    "next_pending_stocks": 881,
+    "next_trade_date": "2026-06-22",
+    "origin": "schedule",
+    "requests": 3662,
     "result": "DOWNLOADED",
-    "run_id": "50430203695",
-    "watchdog": true
+    "run_id": "50433432346",
+    "watchdog": false
   },
-  "last_data_added_at": "2026-12-19T10:18:03.714248+08:00",
+  "last_data_added_at": "2026-12-19T10:52:13.294046+08:00",
   "model_authority": false,
-  "observed_at": "2026-12-19T10:18:03.799980+08:00",
+  "observed_at": "2026-12-19T10:52:13.318954+08:00",
   "price_seed_sha256": "5a2d014ce117427bbafdc690fce53dc004541c892dc9f2608bf8f69864199021",
   "priority": "TWSE branch backfill only: 2026",
-  "requests_this_run": 2329,
+  "requests_this_run": 3662,
   "schema": "HENGCE_TWSE_BROKER_SEALED_V1",
   "scope": "TWSE price leg, four digit nonzero leading",
   "second_mother": false,
   "stop_reason": null,
   "totals": {
     "complete": false,
-    "downloaded_sessions": 118,
+    "downloaded_sessions": 122,
     "expected_sessions": 1332,
     "expected_stock_days": 1348838,
     "expected_traded_stock_days": 1347761,
     "first": "2021-06-30",
-    "stock_branch_rows": 36752766,
+    "stock_branch_rows": 37967801,
     "through": "2026-12-18",
-    "validated_traded_stock_days": 131065,
-    "verified_no_trade_stock_days": 92
+    "validated_traded_stock_days": 134727,
+    "verified_no_trade_stock_days": 97
   }
 }
