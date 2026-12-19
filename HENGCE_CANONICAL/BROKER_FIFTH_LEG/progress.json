@@ -41,10 +41,10 @@
       "unstarted": 243
     },
     "2026": {
-      "branch_rows": 61589419,
+      "branch_rows": 61743886,
       "complete": 187,
       "expected": 233,
-      "remaining_traded_stock_days": 48010,
+      "remaining_traded_stock_days": 47595,
       "stock_days": 251843,
       "unstarted": 44
     }
@@ -52,7 +52,7 @@
   "dataset": "TaiwanStockTradingDailyReport",
   "focus": {
     "queued_days": 45,
-    "remaining_traded_stock_days": 48010,
+    "remaining_traded_stock_days": 47595,
     "year": "2026"
   },
   "key": [
@@ -61,27 +61,27 @@
     "BrokerID"
   ],
   "last_attempt": {
-    "added_branch_rows": 1989059,
-    "added_traded_stock_days": 5956,
+    "added_branch_rows": 154467,
+    "added_traded_stock_days": 415,
     "attempt": "1",
-    "checked_at": "2026-12-20T05:22:43.856286+08:00",
+    "checked_at": "2026-12-20T06:12:38.276262+08:00",
     "cron": "",
     "event": "push",
     "mode": "resume",
-    "next_pending_stocks": 961,
+    "next_pending_stocks": 546,
     "next_trade_date": "2026-03-17",
     "origin": "external",
-    "requests": 5956,
+    "requests": 415,
     "result": "DOWNLOADED",
-    "run_id": "50540165340",
+    "run_id": "50546242506",
     "watchdog": true
   },
-  "last_data_added_at": "2026-12-20T05:22:43.828245+08:00",
+  "last_data_added_at": "2026-12-20T06:12:38.220614+08:00",
   "model_authority": false,
-  "observed_at": "2026-12-20T05:22:43.844315+08:00",
+  "observed_at": "2026-12-20T06:12:38.264511+08:00",
   "price_seed_sha256": "5a2d014ce117427bbafdc690fce53dc004541c892dc9f2608bf8f69864199021",
   "priority": "TWSE branch backfill only: 2026",
-  "requests_this_run": 5956,
+  "requests_this_run": 415,
   "schema": "HENGCE_TWSE_BROKER_SEALED_V1",
   "scope": "TWSE price leg, four digit nonzero leading",
   "second_mother": false,
@@ -93,9 +93,9 @@
     "expected_stock_days": 1348838,
     "expected_traded_stock_days": 1347761,
     "first": "2021-06-30",
-    "stock_branch_rows": 61916149,
+    "stock_branch_rows": 62070616,
     "through": "2026-12-18",
-    "validated_traded_stock_days": 204610,
+    "validated_traded_stock_days": 205025,
     "verified_no_trade_stock_days": 142
   }
 }
