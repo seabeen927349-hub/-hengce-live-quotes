@@ -43,8 +43,10 @@ START = '2021-06-30'
 THREAD = threading.local()
 DAILY_LIMIT = 1250
 RESUME_LIMIT = 5050
-# Finish the ordinary 2026 queue first. Preserve the existing level catalog
-# for readback. Neither a new trading day nor an empty queue resumes capture.
+# Freeze the verified history. Only the newest EOD after this cutoff may
+# be collected or retried. Set to None to restore the previous queue policy.
+DAILY_ONLY_AFTER = '2026-12-18'
+# Keep the existing price level catalog for readback only.
 PRICE_LEVELS_ENABLED = False
 # Retry policy only. Do not alter the price roster or turn a gap into a
 # confirmed zero. Limit this exception to the ten identified stock dates.
@@ -585,6 +587,13 @@ def pending(days,state,mode):
 def work_queue(days, state, mode):
     # Only restrict selection. The shared catalog and its historical
     # accounting must continue to cover the whole original roster.
+    if DAILY_ONLY_AFTER is not None:
+        latest = max(days, default='')
+        if not DAILY_ONLY_AFTER < latest <= now().date().isoformat():
+            return []
+        # Both the nightly job and the frequent ticks can finish the latest
+        # session. Never fall through to a previous session or a yearly retry.
+        return pending([latest], state, mode)
     queue = pending(days, state, mode)
     if not BROKER_ONLY_YEAR:
         return queue
@@ -622,7 +631,9 @@ def publish(days, state, client):
                 observed_at=now().isoformat(), requests_this_run=client.calls,
                 priority='current EOD, then 2026 descending, then prior years descending',
                 by_year=yearly(days,state), stop_reason=client.reason, totals=totals, days=state)
-    if BROKER_ONLY_YEAR:
+    if DAILY_ONLY_AFTER is not None:
+        body['priority'] = 'Latest TWSE EOD only after ' + DAILY_ONLY_AFTER
+    elif BROKER_ONLY_YEAR:
         body['priority'] = 'TWSE branch backfill only: ' + BROKER_ONLY_YEAR
     if getattr(client, 'level_days', None):
         body['price_levels'] = dict(level_status(days, client.level_days), days=client.level_days)
@@ -651,12 +662,13 @@ def report_attempt(mode, days, state, client, first, first_rows=0):
             'external' if os.environ.get('HENGCE_WATCHDOG')=='1' else
             os.environ.get('GITHUB_EVENT_NAME','manual'))
     queue=work_queue(days,state,'resume')
-    if BROKER_ONLY_YEAR:
-        year = progress.get('by_year', {}).get(BROKER_ONLY_YEAR, {})
+    focus_year = max(days)[:4] if DAILY_ONLY_AFTER is not None else BROKER_ONLY_YEAR
+    if focus_year:
+        year = progress.get('by_year', {}).get(focus_year, {})
         skipped = sum(len(ids.intersection(state.get(day, {}).get('missing', [])))
-                      for day, ids in SKIP_RETRY.items() if day.startswith(BROKER_ONLY_YEAR+'-'))
+                      for day, ids in SKIP_RETRY.items() if day.startswith(focus_year+'-'))
         remaining = year.get('remaining_traded_stock_days')
-        progress['focus'] = dict(year=BROKER_ONLY_YEAR, queued_days=len(queue),
+        progress['focus'] = dict(year=focus_year, queued_days=len(queue),
                                  remaining_traded_stock_days=remaining,
                                  excluded_retry_stock_days=skipped,
                                  actionable_stock_days=remaining-skipped if remaining is not None else None)
@@ -671,10 +683,13 @@ def report_attempt(mode, days, state, client, first, first_rows=0):
             else 'NO_NEW_ROWS'))
     d=queue[0] if queue else None
     missing=len(retryable(d,state[d]['missing'])) if d in state else (len(retryable(d,days[d][0]-days[d][1])) if d else 0)
+    if DAILY_ONLY_AFTER is not None:
+        progress['focus'].update(latest_trade_date=max(days), actionable_stock_days=missing)
     if not queue and replay:
         d=replay[0]
         missing=len(levels[d]['missing']) if d in levels else len(days[d][0]-days[d][1])
     progress['last_attempt']=dict(added_level_stock_days=extra,
+                                  history_paused=DAILY_ONLY_AFTER is not None,
                                   price_levels_paused=not PRICE_LEVELS_ENABLED,
                                   next_pilot_date=replay[0] if replay else None,
                                   checked_at=now().isoformat(),mode=mode,result=result,

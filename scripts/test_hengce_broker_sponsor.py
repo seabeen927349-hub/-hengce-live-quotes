@@ -22,6 +22,7 @@ def sample(s='1101'):
 class Test(unittest.TestCase):
     def setUp(self):
         # The existing multi-year, shared-quota contract remains reversible.
+        self.enterContext(patch.object(m,'DAILY_ONLY_AFTER',None))
         self.enterContext(patch.object(m,'BROKER_ONLY_YEAR',None))
 
     def test_original_vessel_binding(self):
@@ -377,6 +378,7 @@ class Test(unittest.TestCase):
 
 class Only2026(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.object(m,'DAILY_ONLY_AFTER',None))
         self.enterContext(patch.object(m,'BROKER_ONLY_YEAR','2026'))
 
     def test_known_gaps_never_trigger_automatic_retries(self):
@@ -482,6 +484,7 @@ class Only2026(unittest.TestCase):
 
 class PriceLevels(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.object(m,'DAILY_ONLY_AFTER',None))
         self.enterContext(patch.object(m,'PRICE_LEVELS_ENABLED',True))
         self.root = Path(self.enterContext(TemporaryDirectory()))
         self.enterContext(patch.object(m,'ROOT',self.root))
@@ -586,6 +589,7 @@ class PriceLevels(unittest.TestCase):
 
 class DailyOnly(unittest.TestCase):
     def test_pause_keeps_catalog_and_downloads_only_ordinary_gaps(self):
+        self.enterContext(patch.object(m,'DAILY_ONLY_AFTER',None))
         self.enterContext(patch.object(m,'PRICE_LEVELS_ENABLED',False))
         self.enterContext(patch.object(m,'BROKER_ONLY_YEAR','2026'))
         root=Path(self.enterContext(TemporaryDirectory()))
@@ -630,6 +634,64 @@ class DailyOnly(unittest.TestCase):
         self.assertTrue(last['price_levels_paused'])
         self.assertEqual(last['added_level_stock_days'],0)
         self.assertIsNone(last['next_pilot_date'])
+
+
+class LatestSessionOnly(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(patch.object(m,'DAILY_ONLY_AFTER','2026-12-18'))
+        self.enterContext(patch.object(m,'PRICE_LEVELS_ENABLED',False))
+        self.enterContext(patch.object(m,'BROKER_ONLY_YEAR','2026'))
+        self.enterContext(patch.object(m,'now',return_value=m.datetime.fromisoformat(
+            '2027-01-04T20:00:00+08:00')))
+        self.enterContext(patch.dict(os.environ,{'HENGCE_WATCHDOG':'0','HENGCE_CRON':''}))
+        self.root=Path(self.enterContext(TemporaryDirectory()))
+        self.enterContext(patch.object(m,'ROOT',self.root))
+        self.enterContext(patch.object(m,'INDEX',self.root/'index.json'))
+        self.days={d:({'1101'},set()) for d in (D,'2026-01-21','2026-12-18')}
+
+    def test_frozen_history_never_opens_a_client(self):
+        with patch.object(m,'roster',return_value=self.days),patch.object(m,'Client') as init:
+            for mode in ('resume','daily'):
+                m.run(mode)
+            init.assert_not_called()
+        self.assertFalse(m.INDEX.exists())
+
+    def test_late_retries_stay_on_the_latest_date(self):
+        d='2026-12-21'
+        self.days[d]=({'1101','2330'},set())
+        state={d:dict(complete=False,missing=['2330'])}
+        for mode in ('resume','daily'):
+            self.assertEqual(m.work_queue(self.days,state,mode),[d])
+        self.days['2026-12-22']=({'2330'},set())
+        state['2026-12-22']=dict(complete=True,missing=[])
+        for mode in ('resume','daily'):
+            self.assertEqual(m.work_queue(self.days,state,mode),[])
+
+    def test_new_year_downloads_latest_once_and_keeps_history_untouched(self):
+        day='2027-01-04'
+        self.days[day]=({'1101'},set())
+        calls=[]
+        def fetch(pair):
+            calls.append(pair)
+            d,t=pair
+            client.calls+=1
+            return t,m.aggregate(d,t,[dict(row,date=d) for row in sample(t)])
+        client=SimpleNamespace(fetch=fetch,stop=m.threading.Event(),end=float('inf'),calls=0,
+                               cap=5000,free=5000,reason=None)
+        with patch.object(m,'roster',return_value=self.days),patch.object(m,'Client',return_value=client) as init, \
+                patch.object(m,'store_levels',side_effect=AssertionError('price level capture')):
+            m.run('daily')
+            m.run('resume')
+            m.run('daily')
+            self.assertEqual(init.call_count,1)
+        self.assertEqual(calls,[(day,'1101')])
+        self.assertEqual(list(m.read(m.INDEX)['days']),[day])
+        p=m.read(self.root/'progress.json')
+        self.assertTrue(p['last_attempt']['history_paused'])
+        self.assertTrue(p['last_attempt']['price_levels_paused'])
+        self.assertIsNone(p['last_attempt']['next_trade_date'])
+        self.assertEqual(p['focus']['actionable_stock_days'],0)
+        self.assertEqual(p['by_year']['2026']['remaining_traded_stock_days'],2)
 
 
 if __name__=='__main__':
