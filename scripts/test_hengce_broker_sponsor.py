@@ -149,7 +149,7 @@ class Test(unittest.TestCase):
         def fetch(pair):
             c.calls+=1
             called.append(pair)
-            return pair[1],m.aggregate(D,pair[1],sample(pair[1]))
+            return pair[1],m.aggregate(D,pair[1],sample(pair[1]),with_levels=True)
         c=SimpleNamespace(fetch=fetch,stop=m.threading.Event(),end=float('inf'),
                           calls=1,cap=5050,reason=None,free=6000)
         env={'HENGCE_WATCHDOG':'1','GITHUB_EVENT_NAME':'push','GITHUB_RUN_ID':'222',
@@ -307,7 +307,7 @@ class Test(unittest.TestCase):
                 client.calls+=1
             if pair[0]==gap or (incomplete and pair[1]=='2330'):
                 return pair[1],'no_published_rows'
-            return pair[1],([['offline','test',1,0,1,0]],1.0)
+            return pair[1],([['offline','test',1,0,1,0]],1.0,[['offline',1,1,0]])
         with TemporaryDirectory() as tmp,patch.object(m,'ROOT',Path(tmp)), \
                 patch.object(m,'INDEX',Path(tmp)/'index.json'),patch.dict(os.environ,env), \
                 patch.object(m,'now',return_value=at),patch.object(m,'roster',return_value=scope), \
@@ -433,6 +433,110 @@ class Only2026(unittest.TestCase):
             c.refresh()
             self.assertEqual((c.reason,c.cap),('QUOTA_UNKNOWN',1100))
             self.assertEqual(m.Client(False,m.resume_limit(),100).cap,0)
+
+
+
+class PriceLevels(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(TemporaryDirectory()))
+        self.enterContext(patch.object(m,'ROOT',self.root))
+        self.enterContext(patch.object(m,'INDEX',self.root/'index.json'))
+        self.enterContext(patch.object(m,'BROKER_ONLY_YEAR','2026'))
+        self.enterContext(patch.object(m,'now',return_value=m.datetime.fromisoformat(
+            '2026-12-20T14:00:00+08:00')))
+        self.enterContext(patch.dict(os.environ,{'HENGCE_WATCHDOG':'0','HENGCE_CRON':''}))
+        self.day='2026-12-18'
+        self.scope=({'1101','2330','2409'},{'2409'})
+        self.fingerprint=m.digest(m.encode([sorted(self.scope[0]),sorted(self.scope[1])]))
+        self.done=dict(complete=True, missing=[], rows=4, attempts=1, scope_sha256=self.fingerprint,
+                       traded=2, zero=['2409'], packets=[dict(sha256='a'*64, stocks=2, rows=4,
+                       asof='2026-12-18T20:00:00+08:00')])
+        self.asked=[]
+
+    def client(self,cap):
+        c=SimpleNamespace(stop=m.threading.Event(),end=float('inf'),calls=0,cap=cap,
+                          free=cap,reason=None,refresh=lambda:None,lock=m.threading.Lock())
+        def fetch(pair):
+            d,t=pair
+            with c.lock:
+                if c.calls>=cap:
+                    return t,'deferred'
+                c.calls+=1
+                self.asked.append(pair)
+            return t,m.aggregate(d,t,[dict(r,date=d) for r in sample(t)],with_levels=True)
+        c.fetch=fetch
+        return c
+
+    def test_exact_levels_and_legacy_totals(self):
+        a,h,rows=m.aggregate(D,'1101',sample(),with_levels=True)
+        self.assertEqual((a,h),m.aggregate(D,'1101',sample()))
+        self.assertEqual(rows,[['9A9v',2125,1000,0],['9A9v',2250,500,4],['9A9V',2300,0,1200]])
+        with self.assertRaisesRegex(ValueError,'duplicate_level'):
+            m.aggregate(D,'1101',sample()+sample(),with_levels=True)
+
+    def test_new_fetch_once_and_no_plaintext(self):
+        state={}; levels={}
+        m.process(self.day,self.scope,state,self.client(9),levels=levels)
+        self.assertEqual(len(self.asked),2)
+        self.assertEqual(state[self.day]['rows'],4)
+        self.assertEqual(levels[self.day]['rows'],6)
+        self.assertTrue(levels[self.day]['complete'])
+        self.assertEqual(m.pilot_queue({self.day:self.scope},state,levels),[])
+        files=list(self.root.rglob('*.bin'))
+        self.assertEqual(len(files),2)
+        for f in files:
+            self.assertEqual(m.digest(f.read_bytes()),f.stem)
+            self.assertNotIn(b'"9A9v"',f.read_bytes())
+
+    def test_price_only_retry_is_incremental(self):
+        days={self.day:self.scope}
+        state={self.day:self.done}
+        saved=m.encode(state)
+        m.publish(days,state,self.client(0))
+        with patch.object(m,'roster',return_value=days),patch.object(
+                m,'Client',side_effect=[self.client(1),self.client(1)]) as clients:
+            for expected in (1,2):
+                m.run('resume')
+                catalog=m.read(m.INDEX)
+                self.assertEqual(m.encode(catalog['days']),saved)
+                data=catalog['price_levels']
+                self.assertEqual(data['stock_days'],expected)
+                self.assertEqual(data['rows'],3*expected)
+                self.assertEqual(data['pilot_sessions'],expected-1)
+                p=m.read(self.root/'progress.json')
+                self.assertEqual(p['totals']['stock_branch_rows'],4)
+                self.assertEqual(p['last_attempt']['added_level_stock_days'],1)
+                self.assertEqual(p['last_attempt']['added_branch_rows'],0)
+                self.assertEqual(p['last_attempt']['result'],'DOWNLOADED')
+            m.run('resume')
+            self.assertEqual(clients.call_count,2)
+        self.assertEqual(sorted(t for _,t in self.asked),['1101','2330'])
+        self.assertEqual(len(list((self.root/self.day/'levels').glob('*.bin'))),2)
+
+    def test_no_expansion_and_new_day_priority(self):
+        days={d:self.scope for d in ['2026-10-22',m.PILOT_FIRST,self.day,'2026-12-21']}
+        state={d:self.done for d in list(days)[:-1]}
+        self.assertEqual(m.pilot_queue(days,state,{}),[self.day,m.PILOT_FIRST])
+        m.publish(days,state,self.client(0))
+        with patch.object(m,'roster',return_value=days),patch.object(m,'Client',return_value=self.client(3)):
+            m.run('resume')
+        self.assertEqual([d for d,t in self.asked],['2026-12-21','2026-12-21',self.day])
+        levels=m.read(m.INDEX)['price_levels']
+        self.assertEqual((levels['stock_days'],levels['pilot_stock_days']),(3,1))
+        self.assertEqual(levels['pilot_expected_stock_days'],4)
+        with self.assertRaisesRegex(ValueError,'unexpected level replay'):
+            m.process('2026-10-22',self.scope,state,self.client(9),levels={},levels_only=True)
+
+    def test_wait_and_no_unmetered_replay(self):
+        days={self.day:self.scope}
+        state={self.day:self.done}
+        m.publish(days,state,self.client(0))
+        client=self.client(9)
+        client.free=None
+        with patch.object(m,'roster',return_value=days),patch.object(m,'Client',return_value=client):
+            m.run('resume')
+        self.assertEqual(self.asked,[])
+        self.assertNotIn('price_levels',m.read(m.INDEX))
 
 
 if __name__=='__main__':

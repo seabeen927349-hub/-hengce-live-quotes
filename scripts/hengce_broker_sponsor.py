@@ -1,5 +1,5 @@
 """FinMind Sponsor extension of the original TWSE EOD vessel.
-One stock per trade date. Publish only recipient-sealed, lossless branch aggregates.
+One stock per trade date. Publish only recipient-sealed, lossless branch totals and numeric price levels.
 No trading, rank or three-leg release authority.
 """
 from __future__ import annotations
@@ -121,11 +121,12 @@ def integral(v):
     return int(n)
 
 
-def aggregate(day, ticker, rows):
+def aggregate(day, ticker, rows, *, with_levels=False):
     # Price-level shares; never average per-price averages or round into lots.
     branches = {}
     names = {}
     seen = set()
+    levels = []
     for r in rows:
         check(str(r['stock_id']) == ticker and str(r['date'])[:10] == day, 'wrong_identity')
         b = str(r['securities_trader_id'] or '').strip()
@@ -140,6 +141,8 @@ def aggregate(day, ticker, rows):
         buy, sell = integral(r['buy']), integral(r['sell'])
         if not buy and not sell:
             continue
+        if with_levels:
+            levels.append([b, p, buy, sell])
         a = branches.setdefault(b, [0, 0, 0, 0])
         a[0] += buy
         a[1] += sell
@@ -148,7 +151,8 @@ def aggregate(day, ticker, rows):
     check(branches, 'no_published_rows')
     gross = [v[0]+v[1] for v in branches.values()]
     hhi = sum(x*x for x in gross) / sum(gross)**2
-    return [[b, names[b], *v] for b,v in sorted(branches.items())], hhi
+    totals = [[b, names[b], *v] for b,v in sorted(branches.items())]
+    return (totals, hhi, levels) if with_levels else (totals, hhi)
 
 
 def seal(day, batch):
@@ -314,7 +318,7 @@ class Client:
                     if not isinstance(obj.get('data'), list):
                         return ticker, 'invalid_response'
                     try:
-                        return ticker, aggregate(d, ticker, obj['data'])
+                        return ticker, aggregate(d, ticker, obj['data'], with_levels=True)
                     except Exception as exc:
                         code = str(exc)
                         return ticker, code if code in {
@@ -363,7 +367,57 @@ def save_hhi(d, hh, rec):
     old.save_status(directory,status)
 
 
-def process(day, scope, state, client):
+LEVEL_SCHEMA = 'HENGCE_TWSE_PRICE_LEVELS_V1'
+# Frozen pilot. No rolling expansion or second pass over earlier history.
+PILOT_FIRST, PILOT_LAST = '2026-10-27', '2026-12-18'
+
+
+def pilot_dates(days):
+    return sorted(d for d in days if PILOT_FIRST <= d <= PILOT_LAST)
+
+
+def pilot_queue(days, state, levels):
+    today = now().date().isoformat()
+    todo = []
+    for d in reversed(pilot_dates(days)):
+        if BROKER_ONLY_YEAR and d[:4] != BROKER_ONLY_YEAR:
+            continue
+        # An unfinished aggregate remains owned exclusively by the ordinary queue.
+        rec = levels.get(d, {})
+        if not state.get(d, {}).get('complete') or rec.get('complete'):
+            continue
+        if rec.get('consecutive_no_progress', 0) >= 3 and rec['observed_at'][:10] >= today:
+            continue
+        todo.append(d)
+    return todo
+
+
+def level_status(days, levels):
+    pilot = pilot_dates(days)
+    expected = sum(len(days[d][0] - days[d][1]) for d in pilot)
+    def captured(d):
+        r = levels.get(d)
+        return r['traded'] - len(r['missing']) if r else 0
+    return dict(schema=LEVEL_SCHEMA, pilot_days=pilot,
+                pilot_expected_stock_days=expected,
+                pilot_stock_days=sum(captured(d) for d in pilot),
+                pilot_sessions=sum(bool(levels.get(d, {}).get('complete')) for d in pilot),
+                stock_days=sum(captured(d) for d in levels),
+                rows=sum(r['rows'] for r in levels.values()),
+                last_data_added_at=last_data_added_at(levels))
+
+
+def store_levels(day, batch):
+    # One bounded batch, same recipient and transport as the original totals.
+    # Never write supplier responses or unsealed prices to the checkout/log.
+    packed = seal(day, batch)
+    tag = digest(packed)
+    write(ROOT / day / 'levels' / (tag+'.bin'), packed)
+    return dict(sha256=tag, stocks=len(batch), rows=sum(map(len, batch.values())),
+                asof=now().isoformat())
+
+
+def process(day, scope, state, client, *, levels=None, levels_only=False):
     syms, zero = scope
     path = ROOT / day
     eligible = sorted(syms-zero)
@@ -372,8 +426,25 @@ def process(day, scope, state, client):
                                  traded=len(eligible), zero=sorted(zero), rows=0, attempts=0)
     check(rec['scope_sha256']==fingerprint and set(rec['missing'])<=set(eligible),
           'immutable price scope mismatch')
-    todo = rec['missing']
-    rec['attempts'] += 1
+    if levels_only:
+        check(levels is not None and PILOT_FIRST <= day <= PILOT_LAST
+              and rec.get('complete') and not rec['missing'], 'unexpected level replay')
+    if levels is not None:
+        level = levels.get(day) or dict(scope_sha256=fingerprint, traded=len(eligible),
+                                        missing=eligible, rows=0, packets=[])
+        remaining = set(level['missing'])
+        check(level['scope_sha256']==fingerprint and level['traded']==len(eligible)
+              and remaining <= set(eligible) and len(remaining)==len(level['missing'])
+              and sum(p['stocks'] for p in level['packets'])+len(remaining)==len(eligible)
+              and sum(p['rows'] for p in level['packets'])==level['rows'],
+              'level coverage mismatch')
+        # Also required for mixed days already partly loaded before this change.
+        check(set(rec['missing']) <= remaining, 'levels ahead of original totals')
+    todo = level['missing'] if levels_only else rec['missing']
+    captured = 0
+    packets = []
+    if not levels_only:
+        rec['attempts'] += 1
     errors = Counter()
     batch = {}
     hh = {}
@@ -383,21 +454,40 @@ def process(day, scope, state, client):
             if client.stop.is_set() or client.calls >= client.cap or time.monotonic() >= client.end:
                 outstanding.extend(todo[offset:])
                 break
+            price_batch = {}
             for t,v in pool.map(client.fetch, [(day,t) for t in todo[offset:offset+100]]):
                 if isinstance(v,str):
                     errors[v] += 1
                     outstanding.append(t)
                 else:
-                    batch[t], hh[t] = v
+                    if levels is not None:
+                        check(len(v)==3 and v[2] and t in remaining, 'invalid level batch')
+                        price_batch[t] = v[2]
+                        remaining.remove(t)
+                    if not levels_only:
+                        batch[t], hh[t] = v[:2]
+            if price_batch:
+                packets.append(store_levels(day, price_batch))
+                captured += len(price_batch)
             if offset == 0 or offset % 400 == 0:
-                print(day,'validated',len(batch),'missing so far',dict(errors),flush=True)
-            if offset == 0 and len(batch)==0 and len(todo)>=100:
+                print(day,'level replay' if levels_only else 'validated',captured if levels_only else len(batch),'missing so far',dict(errors),flush=True)
+            if offset == 0 and not (batch or captured) and len(todo)>=100:
                 # Account for every unrequested ticker, including on a quota stop.
                 outstanding.extend(todo[offset+100:])
                 if errors.get('no_published_rows',0) < 100:
                     client.stop.set()
                     client.reason = client.reason or 'no_valid_responses'
                 break
+    if levels is not None and (captured or errors.keys()-{'deferred','api_401','api_402','api_403','api_429'}):
+        check(captured + len(outstanding)==len(todo), 'incomplete level accounting')
+        level['packets'].extend(packets)
+        level.update(complete=not remaining, missing=sorted(remaining),
+                     rows=sum(p['rows'] for p in level['packets']),
+                     errors=dict(errors), observed_at=now().isoformat(),
+                     consecutive_no_progress=0 if captured else level.get('consecutive_no_progress',0)+1)
+        levels[day] = level
+    if levels_only:
+        return bool(captured)
     if batch:
         data = seal(day, batch)
         h = digest(data)
@@ -508,8 +598,12 @@ def publish(days, state, client):
                 by_year=yearly(days,state), stop_reason=client.reason, totals=totals, days=state)
     if BROKER_ONLY_YEAR:
         body['priority'] = 'TWSE branch backfill only: ' + BROKER_ONLY_YEAR
+    if getattr(client, 'level_days', None):
+        body['price_levels'] = dict(level_status(days, client.level_days), days=client.level_days)
     write(INDEX,encode(body)+b'\n')
     progress={k:v for k,v in body.items() if k!='days'}
+    if 'price_levels' in body:
+        progress['price_levels'] = {k:v for k,v in body['price_levels'].items() if k!='days'}
     progress['last_data_added_at']=last_data_added_at(state)
     write(ROOT/'progress.json',json.dumps(progress,indent=2,sort_keys=True).encode()+b'\n')
     print('SEALED',json.dumps(totals),flush=True)
@@ -537,13 +631,21 @@ def report_attempt(mode, days, state, client, first, first_rows=0):
                                  remaining_traded_stock_days=year.get('remaining_traded_stock_days'))
     else:
         progress.pop('focus', None)
+    levels = getattr(client, 'level_days', {})
+    replay = pilot_queue(days, state, levels)
+    extra = progress.get('price_levels', {}).get('stock_days',0) - getattr(client,'initial_levels',0)
     result=(client.reason or ('WAIT_QUOTA' if client.cap==0 else
             'NO_ELIGIBLE_DATE' if not client.calls else
-            'DOWNLOADED' if added_days>0 and added_rows>0
+            'DOWNLOADED' if (added_days>0 and added_rows>0) or extra>0
             else 'NO_NEW_ROWS'))
     d=queue[0] if queue else None
     missing=len(state[d]['missing']) if d in state else (len(days[d][0]-days[d][1]) if d else 0)
-    progress['last_attempt']=dict(checked_at=now().isoformat(),mode=mode,result=result,
+    if not queue and replay:
+        d=replay[0]
+        missing=len(levels[d]['missing']) if d in levels else len(days[d][0]-days[d][1])
+    progress['last_attempt']=dict(added_level_stock_days=extra,
+                                  next_pilot_date=replay[0] if replay else None,
+                                  checked_at=now().isoformat(),mode=mode,result=result,
                                   origin=origin,added_traded_stock_days=added_days,
                                   added_branch_rows=added_rows,
                                   requests=client.calls,next_trade_date=d,
@@ -560,19 +662,26 @@ def report_attempt(mode, days, state, client, first, first_rows=0):
 def run(mode):
     days=roster()
     state={}
+    levels={}
     if INDEX.exists():
         saved=read(INDEX)
         check(saved['schema']=='HENGCE_TWSE_BROKER_SEALED_V1' and
               saved['price_seed_sha256']==digest(PLAN.read_bytes()),'scope version changed')
         state=saved['days']
+        if 'price_levels' in saved:
+            side = saved['price_levels']
+            levels = side['days']
+            check(levels.keys() <= state.keys() and
+                  dict(level_status(days, levels),days=levels)==side, 'level catalog mismatch')
     order=work_queue(days,state,mode)
-    if not order:
+    replay=pilot_queue(days,state,levels)
+    if not order and not replay:
         print('No outstanding eligible work for this tick')
         return
     first=sum(r['traded']-len(r['missing']) for r in state.values())
     first_rows=sum(r['rows'] for r in state.values())
     latest=max(days)
-    urgent=order[0]==latest
+    urgent=bool(order and order[0]==latest)
     path=ROOT/'progress.json'
     previous=read(path).get('last_attempt',{}) if path.exists() else {}
     cron=os.environ.get('HENGCE_CRON','')
@@ -583,23 +692,35 @@ def run(mode):
     if skip_recent(guard_mode,urgent,now(),previous,watchdog,cron):
         print('SKIP recent broker attempt already recorded on main')
         return
-    print('NEXT',order[0],'mode',mode,'pending dates',len(order),flush=True)
+    print('NEXT',(order or replay)[0],'mode',mode,'pending dates',len(order),'pilot',len(replay),flush=True)
     client=Client(urgent, DAILY_LIMIT if mode=='daily' else resume_limit(), 890 if mode=='daily' else 1740,
                   settled_day=settled_price_day(days,state))
-    if not BROKER_ONLY_YEAR and client.cap==0 and client.free is not None:
+    client.level_days = levels
+    client.initial_levels = level_status(days, levels)['stock_days']
+    if order and not BROKER_ONLY_YEAR and client.cap==0 and client.free is not None:
         remaining=len(state.get(order[0],{}).get('missing',[]))
         tail=finish_tail_budget(now(),mode,urgent,remaining,client.free)
         if tail:
             print('TICK finishing a single partial date, capped requests',tail,flush=True)
             client.cap=tail
             order=order[:1]
+            replay=[]
     backfill_started = False
-    for d in order:
-        if d not in days or state.get(d,{}).get('complete'):
+    # Always settle fresh EOD first. Interleave at most one pilot date ahead
+    # of ordinary history, then spend only the same client's remaining budget.
+    jobs = [(d, False) for d in order]
+    insert_at = 1 if urgent else 0
+    jobs[insert_at:insert_at] = [(d, True) for d in replay[:1]]
+    jobs.extend((d,True) for d in replay[1:])
+    for d, levels_only in jobs:
+        if not levels_only and state.get(d,{}).get('complete'):
+            continue
+        if levels_only and (client.reason or client.free is None
+                            or settled_price_day(days,state) != latest):
             continue
         if client.stop.is_set() or time.monotonic() >= client.end:
             break
-        if mode == 'daily' and d != latest and not backfill_started:
+        if mode == 'daily' and (d != latest or levels_only) and not backfill_started:
             # Preserve the daily queue (including retries of old gaps).
             # Both a pre-existing and a freshly sealed day must match the
             # price roster. An incomplete latest day always ends this tick.
@@ -619,7 +740,9 @@ def run(mode):
             if client.calls>=client.cap:
                 break
         print('START',d,'available budget',client.cap-client.calls,flush=True)
-        process(d,days[d],state,client)
+        if levels_only and (client.reason or client.free is None):
+            break
+        process(d,days[d],state,client,levels=levels,levels_only=levels_only)
         publish(days,state,client)
     report_attempt(mode,days,state,client,first,first_rows)
     if not client.calls:
