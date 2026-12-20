@@ -46,6 +46,17 @@ RESUME_LIMIT = 5050
 # Finish the ordinary 2026 queue first. Preserve the existing level catalog
 # for readback. Neither a new trading day nor an empty queue resumes capture.
 PRICE_LEVELS_ENABLED = False
+# Retry policy only. Do not alter the price roster or turn a gap into a
+# confirmed zero. Limit this exception to the ten identified stock dates.
+SKIP_RETRY = {
+    '2026-02-02': frozenset(('3006','3037','3044','3443','4958','4967','4989','5269','6415')),
+    '2026-09-16': frozenset(('1541',)),
+}
+
+
+def retryable(day, missing):
+    excluded = SKIP_RETRY.get(day, ())
+    return [ticker for ticker in missing if ticker not in excluded]
 
 
 def resume_limit():
@@ -449,7 +460,9 @@ def process(day, scope, state, client, *, levels=None, levels_only=False):
               'level coverage mismatch')
         # Also required for mixed days already partly loaded before this change.
         check(set(rec['missing']) <= remaining, 'levels ahead of original totals')
-    todo = level['missing'] if levels_only else rec['missing']
+    todo = level['missing'] if levels_only else retryable(day, rec['missing'])
+    if not todo and not levels_only and rec['missing']:
+        return False
     captured = 0
     packets = []
     if not levels_only:
@@ -497,6 +510,8 @@ def process(day, scope, state, client, *, levels=None, levels_only=False):
         levels[day] = level
     if levels_only:
         return bool(captured)
+    # Skipped tickers remain missing, even after all eligible requests succeed.
+    outstanding.extend(SKIP_RETRY.get(day, frozenset()).intersection(rec['missing']))
     if batch:
         data = seal(day, batch)
         h = digest(data)
@@ -550,6 +565,8 @@ def pending(days,state,mode):
     for d in sorted(days,reverse=True):
         r=state.get(d)
         if r and r['complete']:
+            continue
+        if d in SKIP_RETRY and r and r.get('missing') and not retryable(d, r['missing']):
             continue
         if r and r.get('consecutive_no_progress',0)>=3:
             if mode=='daily':
@@ -636,8 +653,13 @@ def report_attempt(mode, days, state, client, first, first_rows=0):
     queue=work_queue(days,state,'resume')
     if BROKER_ONLY_YEAR:
         year = progress.get('by_year', {}).get(BROKER_ONLY_YEAR, {})
+        skipped = sum(len(ids.intersection(state.get(day, {}).get('missing', [])))
+                      for day, ids in SKIP_RETRY.items() if day.startswith(BROKER_ONLY_YEAR+'-'))
+        remaining = year.get('remaining_traded_stock_days')
         progress['focus'] = dict(year=BROKER_ONLY_YEAR, queued_days=len(queue),
-                                 remaining_traded_stock_days=year.get('remaining_traded_stock_days'))
+                                 remaining_traded_stock_days=remaining,
+                                 excluded_retry_stock_days=skipped,
+                                 actionable_stock_days=remaining-skipped if remaining is not None else None)
     else:
         progress.pop('focus', None)
     levels = getattr(client, 'level_days', {})
@@ -648,7 +670,7 @@ def report_attempt(mode, days, state, client, first, first_rows=0):
             'DOWNLOADED' if (added_days>0 and added_rows>0) or extra>0
             else 'NO_NEW_ROWS'))
     d=queue[0] if queue else None
-    missing=len(state[d]['missing']) if d in state else (len(days[d][0]-days[d][1]) if d else 0)
+    missing=len(retryable(d,state[d]['missing'])) if d in state else (len(retryable(d,days[d][0]-days[d][1])) if d else 0)
     if not queue and replay:
         d=replay[0]
         missing=len(levels[d]['missing']) if d in levels else len(days[d][0]-days[d][1])
@@ -708,7 +730,7 @@ def run(mode):
     client.level_days = levels
     client.initial_levels = level_status(days, levels)['stock_days']
     if order and not BROKER_ONLY_YEAR and client.cap==0 and client.free is not None:
-        remaining=len(state.get(order[0],{}).get('missing',[]))
+        remaining=len(retryable(order[0],state.get(order[0],{}).get('missing',[])))
         tail=finish_tail_budget(now(),mode,urgent,remaining,client.free)
         if tail:
             print('TICK finishing a single partial date, capped requests',tail,flush=True)

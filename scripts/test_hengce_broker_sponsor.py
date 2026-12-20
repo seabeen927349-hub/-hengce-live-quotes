@@ -379,6 +379,50 @@ class Only2026(unittest.TestCase):
     def setUp(self):
         self.enterContext(patch.object(m,'BROKER_ONLY_YEAR','2026'))
 
+    def test_known_gaps_never_trigger_automatic_retries(self):
+        excluded={'2026-02-02':'3006 3037 3044 3443 4958 4967 4989 5269 6415'.split(),
+                  '2026-09-16':['1541']}
+        scope={d:(set(ids),set()) for d,ids in excluded.items()}
+        state={d:dict(complete=False,missing=ids,traded=len(ids),packets=[],rows=0,
+                      attempts=3,consecutive_no_progress=5,observed_at=d,
+                      scope_sha256=m.digest(m.encode([sorted(ids),[]]))) for d,ids in excluded.items()}
+        before=m.encode(state)
+        for mode in ('daily','resume'):
+            self.assertEqual(m.work_queue(scope,state,mode),[])
+        for d in scope:
+            self.assertFalse(m.process(d,scope[d],state,None))
+        self.assertEqual(m.encode(state),before)
+        self.assertEqual(m.yearly(scope,state)['2026']['remaining_traded_stock_days'],10)
+        self.assertEqual(m.work_queue(dict(scope,**{'2026-01-21':({'1541','3006'},set())}),
+                                      state,'resume'),['2026-01-21'])
+        self.assertEqual(m.retryable('2026-01-21',['1541','3006']),['1541','3006'])
+
+    def test_other_tickers_proceed_without_faking_complete(self):
+        day='2026-02-02'
+        scope={day:({'3006','1101'},set())}
+        state={}
+        calls=[]
+        def fetch(pair):
+            calls.append(pair)
+            return pair[1],m.aggregate(day,pair[1],[dict(row,date=day) for row in sample(pair[1])])
+        c=SimpleNamespace(fetch=fetch,stop=m.threading.Event(),end=float('inf'),
+                          calls=1,cap=9,reason=None)
+        with TemporaryDirectory() as tmp,patch.object(m,'ROOT',Path(tmp)), \
+                patch.object(m,'INDEX',Path(tmp)/'index.json'),patch.object(m,'seal',return_value=b'test'):
+            self.assertTrue(m.process(day,scope[day],state,c))
+            self.assertEqual(calls,[(day,'1101')])
+            self.assertEqual(state[day]['missing'],['3006'])
+            self.assertFalse(state[day]['complete'])
+            self.assertEqual(state[day]['zero'],[])
+            m.publish(scope,state,c)
+            m.report_attempt('resume',scope,state,c,0)
+            p=m.read(Path(tmp)/'progress.json')
+            self.assertEqual(p['focus']['actionable_stock_days'],0)
+            self.assertEqual(p['focus']['excluded_retry_stock_days'],1)
+            self.assertEqual(p['totals']['downloaded_sessions'],0)
+            self.assertEqual(p['totals']['validated_traded_stock_days'],1)
+            self.assertIsNone(p['last_attempt']['next_trade_date'])
+
     def test_selection_and_terminal_receipt_exclude_other_years(self):
         scope={d:({'1101'},set()) for d in (D,'2025-12-31','2026-01-02','2027-01-04')}
         state={}
