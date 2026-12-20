@@ -438,6 +438,7 @@ class Only2026(unittest.TestCase):
 
 class PriceLevels(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.object(m,'PRICE_LEVELS_ENABLED',True))
         self.root = Path(self.enterContext(TemporaryDirectory()))
         self.enterContext(patch.object(m,'ROOT',self.root))
         self.enterContext(patch.object(m,'INDEX',self.root/'index.json'))
@@ -537,6 +538,54 @@ class PriceLevels(unittest.TestCase):
             m.run('resume')
         self.assertEqual(self.asked,[])
         self.assertNotIn('price_levels',m.read(m.INDEX))
+
+
+class DailyOnly(unittest.TestCase):
+    def test_pause_keeps_catalog_and_downloads_only_ordinary_gaps(self):
+        self.enterContext(patch.object(m,'PRICE_LEVELS_ENABLED',False))
+        self.enterContext(patch.object(m,'BROKER_ONLY_YEAR','2026'))
+        root=Path(self.enterContext(TemporaryDirectory()))
+        self.enterContext(patch.object(m,'ROOT',root))
+        self.enterContext(patch.object(m,'INDEX',root/'index.json'))
+        self.enterContext(patch.dict(os.environ,{'HENGCE_CRON':'','HENGCE_WATCHDOG':'0'}))
+        latest='2026-12-18'
+        gap='2026-01-21'
+        days={d:({'1101','2330'},set()) for d in (D,gap,latest)}
+        sig=m.digest(m.encode([['1101','2330'],[]]))
+        old=dict(complete=True,scope_sha256=sig,missing=[],traded=2,zero=[],rows=4,
+                 attempts=1,packets=[dict(sha256='a'*64,stocks=2,rows=4,asof=latest+'T21:00:00+08:00')])
+        levels={latest:dict(complete=False,scope_sha256=sig,missing=['2330'],traded=2,rows=3,
+                           packets=[dict(sha256='b'*64,stocks=1,rows=3,asof=latest+'T21:15:00+08:00')])}
+        seen=[]
+        def fetch(pair):
+            d,t=pair
+            seen.append(pair)
+            client.calls+=1
+            return t,m.aggregate(d,t,[dict(row,date=d) for row in sample(t)])
+        client=SimpleNamespace(fetch=fetch,stop=m.threading.Event(),end=float('inf'),calls=0,
+                               cap=9,free=9,reason=None,level_days=levels)
+        m.publish(days,{latest:old},client)
+        before=m.read(m.INDEX)['price_levels']
+        with patch.object(m,'roster',return_value=days),patch.object(m,'Client',return_value=client) as init, \
+                patch.object(m,'store_levels',side_effect=AssertionError('unexpected level capture')):
+            m.run('resume')
+            m.run('daily')
+            m.run('resume')
+            self.assertEqual(init.call_count,1)
+            with self.assertRaisesRegex(ValueError,'price levels paused'):
+                m.process(latest,days[latest],{latest:old},client,levels=levels,levels_only=True)
+            with self.assertRaisesRegex(ValueError,'price levels paused'):
+                m.check_source(latest,0)
+        self.assertEqual(sorted(seen),[(gap,'1101'),(gap,'2330')])
+        after=m.read(m.INDEX)
+        self.assertEqual(before,after['price_levels'])
+        self.assertEqual(after['days'][latest],old)
+        self.assertTrue(after['days'][gap]['complete'])
+        self.assertNotIn(D,after['days'])
+        last=m.read(root/'progress.json')['last_attempt']
+        self.assertTrue(last['price_levels_paused'])
+        self.assertEqual(last['added_level_stock_days'],0)
+        self.assertIsNone(last['next_pilot_date'])
 
 
 if __name__=='__main__':

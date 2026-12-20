@@ -43,6 +43,9 @@ START = '2021-06-30'
 THREAD = threading.local()
 DAILY_LIMIT = 1250
 RESUME_LIMIT = 5050
+# Finish the ordinary 2026 queue first. Preserve the existing level catalog
+# for readback. Neither a new trading day nor an empty queue resumes capture.
+PRICE_LEVELS_ENABLED = False
 
 
 def resume_limit():
@@ -318,7 +321,7 @@ class Client:
                     if not isinstance(obj.get('data'), list):
                         return ticker, 'invalid_response'
                     try:
-                        return ticker, aggregate(d, ticker, obj['data'], with_levels=True)
+                        return ticker, aggregate(d, ticker, obj['data'], with_levels=PRICE_LEVELS_ENABLED)
                     except Exception as exc:
                         code = str(exc)
                         return ticker, code if code in {
@@ -377,6 +380,8 @@ def pilot_dates(days):
 
 
 def pilot_queue(days, state, levels):
+    if not PRICE_LEVELS_ENABLED:
+        return []
     today = now().date().isoformat()
     todo = []
     for d in reversed(pilot_dates(days)):
@@ -418,6 +423,10 @@ def store_levels(day, batch):
 
 
 def process(day, scope, state, client, *, levels=None, levels_only=False):
+    if not PRICE_LEVELS_ENABLED:
+        check(not levels_only, 'price levels paused')
+        # Keep client.level_days for publish(), but do not append to it.
+        levels = None
     syms, zero = scope
     path = ROOT / day
     eligible = sorted(syms-zero)
@@ -644,6 +653,7 @@ def report_attempt(mode, days, state, client, first, first_rows=0):
         d=replay[0]
         missing=len(levels[d]['missing']) if d in levels else len(days[d][0]-days[d][1])
     progress['last_attempt']=dict(added_level_stock_days=extra,
+                                  price_levels_paused=not PRICE_LEVELS_ENABLED,
                                   next_pilot_date=replay[0] if replay else None,
                                   checked_at=now().isoformat(),mode=mode,result=result,
                                   origin=origin,added_traded_stock_days=added_days,
@@ -757,6 +767,7 @@ def check_source(day, block):
     """Re-read a bounded 16-stock block with a separate computation; no write."""
     if BROKER_ONLY_YEAR and not day.startswith(BROKER_ONLY_YEAR+'-'):
         raise ValueError('Audit date outside the active branch year')
+    check(PRICE_LEVELS_ENABLED, 'price levels paused')
     from collections import defaultdict
     stocks, zero = roster()[day]
     names = sorted(stocks-zero)[block*16:(block+1)*16]
