@@ -5,10 +5,10 @@
   "expected_us_session": "2026-12-18",
   "expected_us_session_basis": "US_EASTERN_1600_WEEKDAY_CLOCK_ONLY",
   "observation_window": "ANYTIME_SOURCE_ONLY",
-  "observed_at_taipei": "2026-12-22T02:18:23.003825+08:00",
+  "observed_at_taipei": "2026-12-22T04:23:07.706701+08:00",
   "reference_prev_tw_date": null,
   "schema": "HENGCE_OVERSEAS_SOURCE_OBSERVATION_V1",
-  "source_observation_sha256": "e6e2f6210641785247dddfdeabdf7c4f3704e96c8a3e14f52ee2d73eae3c6831",
+  "source_observation_sha256": "858e515ed4ab3fdba759ac9440b4da1cdbb7ab9889e9f6fc185b02e6eb20eb79",
   "sources": {
     "sox": {
       "latest_close": 10194.41172647126,
@@ -17,7 +17,7 @@
       "prior_us_session": "2026-12-17",
       "publisher": "Nasdaq",
       "raw_bytes": 8365,
-      "raw_sha256": "7e43d97fba58a3ff7ac077ec8bd3da72b7991de0ee1d4a29d36e5341562dd2ee",
+      "raw_sha256": "4cbb5c53b343d8693ef251af3800a659957e98afb97e2b2739bec502908d6bf3",
       "source_status": "EXPECTED_US_EOD_PRESENT",
       "symbol": "SOX",
       "url": "https://indexes.nasdaq.com/Index/ExportHistory/SOX?startDate=2026-11-27T00:00:00.000&endDate=2026-12-23T00:00:00.000&timeOfDay=EOD"
