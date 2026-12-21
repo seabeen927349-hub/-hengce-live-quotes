@@ -11,7 +11,7 @@
   "broker_hhi_blocks_core_three_leg_or_mother": false,
   "broker_hhi_capital_authority_created": false,
   "broker_hhi_date": "2026-12-21",
-  "broker_hhi_last_result": "SPONSOR_TWSE_RESEARCH_ONLY",
+  "broker_hhi_last_result": "ALREADY_COMPLETE_IMMUTABLE",
   "broker_hhi_model_authority_created": false,
   "broker_hhi_receipt": "receipts/broker_hhi.json",
   "broker_hhi_rows": 1095,
@@ -32,19 +32,19 @@
   "last_run_results": [
     {
       "leg": "price",
-      "result": "PROMOTED",
+      "result": "ALREADY_COMPLETE",
       "rows": 1095,
       "sha256": "427d3bc961cee883304fc8c8a061d74fe6bf09a413ac846267e2b1b7d5b35ec9"
     },
     {
       "leg": "institutional",
-      "result": "PROMOTED",
+      "result": "ALREADY_COMPLETE",
       "rows": 1086,
       "sha256": "4a1ce0565b9fb5ef7d0bed64273803bda2b78d602586fac85e54b703172cc16c"
     },
     {
       "leg": "margin",
-      "result": "PROMOTED",
+      "result": "ALREADY_COMPLETE",
       "rows": 1064,
       "sha256": "c2e81b6d749161c90e396916e04f53dda8d4ce1cc8c681a06fa3431f99b2a3d2"
     }
@@ -54,18 +54,16 @@
   "margin_sha256": "c2e81b6d749161c90e396916e04f53dda8d4ce1cc8c681a06fa3431f99b2a3d2",
   "margin_source": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN",
   "margin_status": "COMPLETE",
-  "market_state_finmind_context_path": "market_state_finmind_context.json",
-  "market_state_finmind_context_sha256": "a19df1d2fea0c4e01e3036f0db447fc6e16e57bce74cb6b2ceaa56de5c44c4b2",
-  "market_state_finmind_context_status": "ATTACHED_RESEARCH_SHADOW",
+  "market_state_finmind_context_status": "NOT_ATTACHED_CURRENT_RUN",
   "market_state_finmind_finmind_latest_lag_seconds": 23174.676,
   "market_state_finmind_market_scope_definition": "TWSE_CURRENT_LISTED_ORDINARY_EQUITIES_ONLY_EXCLUDES_TPEX_AND_EMERGING",
   "market_state_finmind_primary_scope": "twse_all_listed_equities",
   "market_state_finmind_shadow_blocks_core_three_leg_or_mother": false,
   "market_state_finmind_shadow_formal_classifier_mutated": false,
   "market_state_finmind_shadow_model_authority_created": false,
-  "market_state_finmind_shadow_observed_at_taipei": "2026-12-21T21:27:04.676025+08:00",
+  "market_state_finmind_shadow_observed_at_taipei": "2026-12-22T06:28:08.926522+08:00",
   "market_state_finmind_shadow_receipt": "receipts/market_state_finmind_shadow.json",
-  "market_state_finmind_shadow_status": "OBSERVED_CONTEXT_ATTACHED",
+  "market_state_finmind_shadow_status": "SKIP_NO_HISTORICAL_REALTIME_SNAPSHOT",
   "market_state_finmind_shadow_trading_authority_created": false,
   "market_state_finmind_twse_current_date_count": 1091,
   "market_state_finmind_twse_current_date_coverage_ratio": 0.9990842490842491,
@@ -99,5 +97,5 @@
   "system": "HENGCE",
   "target_date": "2026-12-21",
   "three_leg_complete": true,
-  "updated_at_taipei": "2026-12-21T22:03:40+08:00"
+  "updated_at_taipei": "2026-12-22T06:28:08.642660+08:00"
 }
