@@ -16,9 +16,9 @@ def dump(path,obj):
     tmp.write_text(json.dumps(obj,separators=(",",":"))+"\n",encoding="utf-8")
     tmp.replace(path)
 def main():
-    from hengce_finmind_priority import BROKER_ONLY_YEAR
-    if BROKER_ONLY_YEAR:
-        print('::notice::9A81 paused for TWSE branch backfill', BROKER_ONLY_YEAR)
+    from hengce_finmind_priority import INCREMENTAL_9A81_ENABLED
+    if not INCREMENTAL_9A81_ENABLED:
+        print('::notice::9A81 price-level downloads disabled; existing data preserved')
         return
     ROOT.mkdir(parents=True,exist_ok=True)
     token=os.environ.get("FINMIND_TOKEN","").strip()
