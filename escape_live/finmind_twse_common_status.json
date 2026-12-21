@@ -1,13 +1,13 @@
 {
-  "active_covered_count": 1088,
-  "active_required_count": 1088,
+  "active_covered_count": 1092,
+  "active_required_count": 1092,
   "active_universe_transport_full_coverage": true,
   "cached_fugle_cross_source_audit": {
     "cross_source_candidate_count": 0,
-    "finmind_active_scope_count": 1088,
+    "finmind_active_scope_count": 1092,
     "formal_eod_authority": false,
     "frozen_scope_count": 3,
-    "fugle_snapshot_id": "20261217T193407+0800",
+    "fugle_snapshot_id": "20261218T190730+0800",
     "fully_independently_verified_count": 0,
     "model_authority": false,
     "new_vendor_requests": 0,
@@ -21,43 +21,34 @@
     "role": "RESEARCH_DIAGNOSTIC_ONLY",
     "schema": "HENGCE_FUGLE_FINMIND_CACHED_AUDIT_V1",
     "selection_authority": false,
-    "session_date": "2026-12-18",
+    "session_date": "2026-12-21",
     "status": "NO_COMPARABLE_CANDIDATES",
     "trading_authority": false
   },
-  "context_payload_sha256": "d8511cabe9bc06d09248ab2fec5357bf548f78530fe0c03397a5bbaeaed8ba9a",
-  "current_market_date_count": 1088,
+  "context_payload_sha256": "1172674090d2860d7b4d87134f3bf24ce897a9f18015f6e99b3a45034b90d0bb",
+  "current_market_date_count": 1091,
   "current_market_date_observed": true,
-  "current_market_date_ratio": 1.0,
+  "current_market_date_ratio": 0.99908425,
   "exception_governance": {
-    "active_rows": [
-      {
-        "effective_end": "2026-12-18",
-        "effective_start": "2026-12-10",
-        "source_count": 2,
-        "ticker": "6141"
-      }
-    ],
+    "active_rows": [],
     "path": "governance/HENGCE_TWSE_COMMON_NONTRADING_EXCEPTIONS_20261103.json",
     "sha256": "75d17b24dd55934c32b6763aab261e65ee7e74ac29583603805fd1a939e87092"
   },
-  "exempt_missing": [
-    "6141"
-  ],
+  "exempt_missing": [],
   "feature_detector_input_authority": false,
   "finmind_endpoint": "taiwan_stock_tick_snapshot",
-  "finmind_metric_observation_count": 1088,
+  "finmind_metric_observation_count": 1091,
   "formal_eod_authority": false,
   "formal_escape_authority": false,
   "formal_metric_authority": false,
-  "generated_at_taipei": "2026-12-18T13:13:25.893272+08:00",
+  "generated_at_taipei": "2026-12-21T12:20:51.348284+08:00",
   "healthy_transport": true,
   "inmemory_cross_source_audit": {
-    "active_scope_count": 1088,
-    "comparison_completed_at_taipei": "2026-12-18T13:13:28.537536+08:00",
+    "active_scope_count": 1092,
+    "comparison_completed_at_taipei": "2026-12-21T12:21:07.347102+08:00",
     "cross_source_candidate_count": 0,
-    "finmind_current_day_count": 1088,
-    "finmind_response_received_at_taipei": "2026-12-18T13:13:26.836769+08:00",
+    "finmind_current_day_count": 1091,
+    "finmind_response_received_at_taipei": "2026-12-21T12:20:52.368620+08:00",
     "formal_eod_authority": false,
     "fully_independently_verified_count": 0,
     "mis_existing_scope_count": 0,
@@ -66,21 +57,24 @@
     "per_security_rows_persisted": false,
     "raw_vendor_rows_persisted": false,
     "reason_counts": {
-      "FINMIND_STALE_TRADE_TIME": 506,
-      "SECOND_SOURCE_NOT_COLLECTED": 582
+      "FINMIND_NOT_TODAY": 1,
+      "FINMIND_STALE_TRADE_TIME": 653,
+      "SECOND_SOURCE_NOT_COLLECTED": 438
     },
     "role": "RESEARCH_INTRADAY_DIAGNOSTIC_ONLY",
     "schema": "HENGCE_FINMIND_IN_MEMORY_SAME_TICK_AUDIT_V1",
     "selection_authority": false,
-    "session_date": "2026-12-18",
+    "session_date": "2026-12-21",
     "status": "BLOCKED_NO_SAME_TIME_SECOND_SOURCE",
     "trading_authority": false
   },
   "intraday_metric_role": "PROVISIONAL_PRICE_LIQUIDITY_CONTEXT_ONLY",
-  "latest_source_timestamp": "2026-12-18 13:13:20.000000",
+  "latest_source_timestamp": "2026-12-21 12:20:50.000000",
   "metric_contract_sha256": "1d93c171b0b06d49eef19e0bf63e3b086fc366052d6bbc45516928c672f47281",
-  "metric_unknown_count": 0,
-  "metric_unknown_sample": [],
+  "metric_unknown_count": 1,
+  "metric_unknown_sample": [
+    "2314"
+  ],
   "missing_as_zero_forbidden": true,
   "monitoring_universe": "ALL_TWSE_LISTED_COMMON_STOCKS",
   "one_day_change_rate_may_substitute_locked_ew_return": false,
@@ -90,23 +84,40 @@
   "raw_twse_mis_rows_persisted": false,
   "rolling_metric_authority": false,
   "schema": "HENGCE_ESCAPE_FINMIND_TWSE_COMMON_SHADOW_STATUS_V3",
-  "session_context_count": 1088,
+  "session_context_count": 1091,
   "session_context_may_substitute_metric_observation": false,
-  "session_context_ratio": 1.0,
+  "session_context_ratio": 0.99908425,
   "source": "FinMind",
   "source_binding_promotion_authority": false,
-  "stale_or_noncurrent_count": 0,
-  "stale_or_noncurrent_sample": [],
+  "stale_or_noncurrent_count": 1,
+  "stale_or_noncurrent_sample": [
+    "2314"
+  ],
   "stale_rows_neutralized_as_zero": false,
   "state": "SHADOW_CONTEXT_READY_NO_FORMAL_AUTHORITY",
   "trading_authority": false,
-  "twse_common_master_count": 1089,
-  "twse_master_report_date": "1151217",
-  "twse_mis_meta": {},
+  "twse_common_master_count": 1092,
+  "twse_master_report_date": "1151220",
+  "twse_mis_meta": {
+    "current_date_target_count": 0,
+    "query_time": {
+      "sessionFromTime": "-1",
+      "sessionLatestTime": "-1",
+      "sessionStr": "UserSession",
+      "showChart": "False",
+      "stockInfo": "17547",
+      "stockInfoItem": "4334",
+      "sysDate": "20261221",
+      "sysTime": "12:21:07"
+    },
+    "target_match_count": 0
+  },
   "twse_mis_metric_values_used": false,
-  "twse_mis_secondary_session_status": "NOT_NEEDED_NO_STALE_FINMIND_ROWS",
-  "twse_mis_session_unresolved_count": 0,
-  "twse_mis_session_unresolved_sample": [],
+  "twse_mis_secondary_session_status": "PARTIAL_CURRENT_SESSION_CONTEXT",
+  "twse_mis_session_unresolved_count": 1,
+  "twse_mis_session_unresolved_sample": [
+    "2314"
+  ],
   "twse_mis_session_verified_count": 0,
   "twse_mis_session_verified_sample": [],
   "unexpected_missing_count": 0
