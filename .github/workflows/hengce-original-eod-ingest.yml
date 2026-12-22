@@ -1,5 +1,6 @@
 name: HENGCE original EOD ingest
 run-name: "HENGCE EOD | ${{ github.event_name }} | ${{ github.event.schedule || (startsWith(github.event.head_commit.message, 'HENGCE Sponsor resume watchdog') && 'broker catch-up') || (startsWith(github.event.head_commit.message, 'HENGCE Sponsor resume') && 'broker resume') || 'daily' }}"
+# 2026-12-22 requested original three-leg EOD refresh; workflow logic unchanged.
 # 2026-12-14 authorized three-leg EOD ingest and canonical mother refresh; existing logic unchanged.
 # 2026-12-11 authorized existing-vessel publication refresh; workflow logic unchanged.
 # 2026-12-08 authorized original three-leg EOD ingest; existing workflow logic unchanged.
