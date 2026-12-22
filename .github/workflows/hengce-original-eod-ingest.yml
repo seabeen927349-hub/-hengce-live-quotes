@@ -490,3 +490,5 @@ jobs:
             sleep "$((3*i))"
           done
           exit 1
+
+# HENGCE EOD: package verified 2026-12-22 shards after margin checkpoint; reuse all complete legs
