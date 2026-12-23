@@ -13,6 +13,11 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+if __package__:
+    from . import hengce_hba_december_inputs as december
+else:
+    import hengce_hba_december_inputs as december
+
 SCHEMA = 'HENGCE_HBA_INTEGRATED_CONTEXT_RESEARCH_V1'
 
 
@@ -106,8 +111,8 @@ def read_lifelong_summary(path, day):
 
 
 
-def fold_verified_original_eod(root, day, mother, stocks):
-    """Fold post-cache formal EOD days into the existing *in-memory* research proxy.
+def fold_verified_original_eod(root, day, mother, stocks, *, research_target=None):
+    """Fold verified post-cache days into the existing in-memory research proxy.
 
     The frozen nine-year mother summary on disk is immutable here; the original
     eod/YYYYMMDD institutional + price legs supply only newer verified rows.
@@ -135,10 +140,28 @@ def fold_verified_original_eod(root, day, mother, stocks):
     # A later receipt gap invalidates the whole fold. Check all receipts
     # before parsing any daily CSVs, without advancing the frozen summary.
     verified_days = []
+    # Only reports from the authorization date onward may use the two
+    # independently checked historical inputs. Never promote a current EOD.
+    try:
+        report_date = date.fromisoformat(research_target) if research_target else None
+    except (ValueError, TypeError):
+        report_date = None
+    eligible = (report_date is not None and report_date >= date(2026, 12, 23)
+                and date(2026, 12, 22) <= until <= report_date)
+    pinned_metadata = {}
     for trade_day in pending:
         folder = root/'eod'/trade_day.replace('-','')
         status = load(folder/'status.json') or {}
         receipt = load(folder/'receipts/mother.json') or {}
+        if (eligible and trade_day in december.PINS and
+                (receipt.get('formal_daily_close_ready') is not True or
+                 receipt.get('original_gate_status') == 'NOT_RUN')):
+            try:
+                pinned_metadata[trade_day] = december.precheck(folder, trade_day)
+            except (OSError, ValueError):
+                return stale('HBA_RESEARCH_RECEIPT_MISMATCH:'+trade_day)
+            verified_days.append((trade_day, folder, status))
+            continue
         if not (status.get('formal_complete_day') is True and
                 status.get('downstream_ready') is True and
                 status.get('mother_status') == 'COMPLETE' and
@@ -161,6 +184,18 @@ def fold_verified_original_eod(root, day, mother, stocks):
             return stale('ORIGINAL_EOD_LEG_HASH_MISMATCH:'+trade_day)
         verified_days.append((trade_day, folder, status))
 
+    # A failed audit discards the entire fold. Reuse the exact validated
+    # rows below, without opening any of the frozen shards a second time.
+    checked_rows = {}
+    evidence_by_day = {}
+    for trade_day, metadata in pinned_metadata.items():
+        folder = root/'eod'/trade_day.replace('-','')
+        try:
+            price, inst, evidence = december.audit(folder, trade_day, metadata)
+        except (OSError, ValueError, KeyError, TypeError, ArithmeticError, csv.Error):
+            return stale('HBA_RESEARCH_INPUT_INVALID:'+trade_day)
+        checked_rows[trade_day] = (price, inst)
+        evidence_by_day[trade_day] = evidence
     totals = {t:dict(v) for t,v in stocks.items()}
     raw_fields = ('ForeignBuy','ForeignSell','ForeignDealerBuy','ForeignDealerSell',
                   'TrustBuy','TrustSell','DealerProprietaryBuy','DealerProprietarySell',
@@ -191,8 +226,11 @@ def fold_verified_original_eod(root, day, mother, stocks):
                 raise ValueError(leg.upper()+'_ROW_COUNT_MISMATCH')
             return out
         try:
-            prices = rows_for('price')
-            inst = rows_for('institutional')
+            if trade_day in checked_rows:
+                prices, inst = checked_rows[trade_day]
+            else:
+                prices = rows_for('price')
+                inst = rows_for('institutional')
         except (OSError,UnicodeError,csv.Error,ValueError) as exc:
             return stale('EOD_ORIGINAL_SOURCE_INVALID:'+trade_day+':'+str(exc)[:90])
         valid_on_day = 0
@@ -241,6 +279,12 @@ def fold_verified_original_eod(root, day, mother, stocks):
                  original_cache_asof=base, incremental_eod_dates=pending,
                  incremental_valid_stock_days=increments,
                  source_scope='EXISTING_VERIFIED_EOD_PRICE_AND_T86_FOLD_NO_SECOND_MOTHER')
+    if evidence_by_day:
+        updated['source_scope'] = 'HBA_RESEARCH_GROSS_WITH_PINNED_HISTORICAL_INPUTS'
+        updated['research_only_inputs'] = evidence_by_day
+        updated['research_input_notice'] = (
+            '、'.join(evidence_by_day) + ' 僅經 HBA 研究替代驗證，用於累計買賣股數。'
+            '原母體正式驗收仍待補，不授予選股或交易權限。')
     return updated, totals
 
 
@@ -549,7 +593,11 @@ def build(root, original, summary=None):
             'latest_source_timestamp':finmind.get('latest_source_timestamp'),
             'role':'INTRADAY_PRICE_LIQUIDITY_SHADOW_ONLY'}}
     m,stocks=read_lifelong_summary(summary,day)
-    m,stocks=fold_verified_original_eod(root,day,m,stocks)
+    research_target = None
+    if (e['canonical_eod'] == 'COMPLETE' and original.get('data_gate') in
+            ('EOD_VALID_MACRO_VALID', 'EOD_VALID_MACRO_UNKNOWN')):
+        research_target = target
+    m,stocks=fold_verified_original_eod(root,day,m,stocks,research_target=research_target)
     output['mother']=m
     # Research annotation only: the original HBA thresholds, tiers and registry stay frozen.
     # Raw TDCC grade 1-3 shares cannot be inferred from TotalHolders or Big400Pct.
@@ -636,6 +684,8 @@ def markdown(x):
      '- S5及Escape正式級別：缺來源憑證時保持「資料不足」，不自行新增評級',
      f"- 多年資金紀錄：{mother.get('status','資料不足')}",
      '- **多年播種／施肥／收割：歷史階段未判定**。累計買賣總和與短期偵查警示不能代替完整逐日資金＋集保時序稽核。','']
+    if mother.get('research_input_notice'):
+        lines.append('> ' + mother['research_input_notice'])
     tg=x.get('two_group_research') or {}
     lines.extend(['','## 散戶與其他所有持有人：原始實股側錄（不改原HBA分層）',
         f"- 研究側錄狀態：{tg.get('status','資料不足')}；集保週：{tg.get('last_tdcc_date') or '無'}；最早可知收件：{tg.get('first_observed_taipei') or '未核對'}",
@@ -698,6 +748,29 @@ def card_rows(payloads, required, date_col, effective_date, expected_count):
     return rows
 
 
+def card_mother_time(mother, status, source_time):
+    """Read the formal receipt timestamp. The gross-only audit cannot authorize cards."""
+    if any(x.get('formal_daily_close_ready', True) is not True or
+           str(x.get('full_gate_status', '')).startswith('PENDING') for x in (mother, status)):
+        raise ValueError('FORMAL_RELEASE_NOT_CONFIRMED')
+    if 'updated_at_taipei' in mother:
+        return card_time(mother['updated_at_taipei'])
+    # V2 records its check on the release receipt, and the last status
+    # update separately. Do not make evidence available before either.
+    if not (mother.get('gate') == 'CANONICAL_INTEGRITY_GATE_v2_20261210'
+            and mother.get('full_gate_status') == 'PASS_AUTHORIZED_REPLACEMENT_V2'
+            and mother.get('replacement_gate_status') == mother.get('canonical_integrity') == 'PASS'
+            and mother.get('formal_daily_close_ready') is True
+            and mother.get('verified_library_readback') is True
+            and mother.get('three_leg_complete') is True and mother.get('pending_legs') == []
+            and status.get('mother_status') == 'COMPLETE'):
+        raise ValueError('FORMAL_RELEASE_NOT_CONFIRMED')
+    checked = card_time(mother['checked_at_taipei'])
+    if checked < source_time:
+        raise ValueError('EOD_NOT_AVAILABLE_AT_CUTOFF')
+    return max(checked, card_time(status['updated_at_taipei']))
+
+
 def card_eod_leg(root, day, leg, cutoff):
     folder = root / 'eod' / day.replace('-', '')
     path = folder / 'receipts' / (leg + '.json')
@@ -710,7 +783,9 @@ def card_eod_leg(root, day, leg, cutoff):
             raise FileNotFoundError('RECEIPT_MISSING')
         digest = receipt['sha256']
         source_time = card_time(receipt['promoted_at_taipei'])
-        mother_time = card_time(mother['updated_at_taipei'])
+        mother_time = card_mother_time(mother, status, source_time)
+        if 'updated_at_taipei' not in mother:
+            proof['mother_time_basis'] = 'LATER_OF_V2_CHECK_AND_STATUS_UPDATE'
         if not (date.fromisoformat(day) <= source_time.date() <= mother_time.date()
                 and source_time <= mother_time <= cutoff):
             raise ValueError('EOD_NOT_AVAILABLE_AT_CUTOFF')
@@ -822,7 +897,8 @@ def receipt_block(mother):
     """Only print known receipt codes and dates, never file errors or rows."""
     code, _, day = str(mother.get('reason', '')).partition(':')
     if code not in ('GAP_OR_UNVERIFIED_CANONICAL_DAY', 'ORIGINAL_EOD_LEG_HASH_MISMATCH',
-                    'FORMAL_RELEASE_NOT_CONFIRMED'):
+                    'FORMAL_RELEASE_NOT_CONFIRMED', 'HBA_RESEARCH_RECEIPT_MISMATCH',
+                    'HBA_RESEARCH_INPUT_INVALID'):
         return None
     try:
         return {'code': code, 'day': date.fromisoformat(day).isoformat()}
