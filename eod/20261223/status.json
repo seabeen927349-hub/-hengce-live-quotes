@@ -17,45 +17,49 @@
   "institutional_rows": 1067,
   "institutional_sha256": "919a337a552fe5c76eb60472fc9d3ad5880eb8aa5be95d4be3d1423d0523f3c8",
   "institutional_source": "https://www.twse.com.tw/rwd/zh/fund/T86",
-  "margin_status": "PENDING",
-  "margin_pending_reason": "MARGIN_NOT_READY:很抱歉，沒有符合條件的資料",
+  "margin_status": "COMPLETE",
   "mother_pending_reason": "AVAILABLE_LEGS_REQUIRE_CANONICAL_MOTHER_PROMOTION",
   "available_legs": [
     "price",
-    "institutional"
-  ],
-  "pending_legs": [
+    "institutional",
     "margin"
   ],
+  "pending_legs": [],
   "error_legs": [],
   "mother_status": "PENDING",
   "mother_promotion_required": true,
   "mother_pending_legs": [
     "price",
-    "institutional"
+    "institutional",
+    "margin"
   ],
   "downstream_ready": false,
-  "three_leg_complete": false,
-  "formal_complete_day": false,
-  "status": "PARTIAL",
+  "three_leg_complete": true,
+  "formal_complete_day": true,
+  "status": "COMPLETE",
   "last_run_results": [
     {
       "leg": "price",
-      "result": "PROMOTED",
+      "result": "ALREADY_COMPLETE",
       "rows": 1095,
       "sha256": "5f9c423cddfff71ecbafbf60a593a835cdcea4126dd02e79a3a5aea2fdd0c57a"
     },
     {
       "leg": "institutional",
-      "result": "PROMOTED",
+      "result": "ALREADY_COMPLETE",
       "rows": 1067,
       "sha256": "919a337a552fe5c76eb60472fc9d3ad5880eb8aa5be95d4be3d1423d0523f3c8"
     },
     {
       "leg": "margin",
-      "result": "PENDING",
-      "reason": "MARGIN_NOT_READY:很抱歉，沒有符合條件的資料"
+      "result": "PROMOTED",
+      "rows": 1064,
+      "sha256": "054644c151bf92ce5fe36fea5b38a2b7e1b99d18b6b217ee21704e3d4e77cef6"
     }
   ],
-  "updated_at_taipei": "2026-12-23T20:36:40.917576+08:00"
+  "updated_at_taipei": "2026-12-23T21:00:54.621782+08:00",
+  "margin_date": "2026-12-23",
+  "margin_rows": 1064,
+  "margin_sha256": "054644c151bf92ce5fe36fea5b38a2b7e1b99d18b6b217ee21704e3d4e77cef6",
+  "margin_source": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN"
 }
