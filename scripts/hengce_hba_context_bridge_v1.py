@@ -132,11 +132,9 @@ def fold_verified_original_eod(root, day, mother, stocks):
         d += timedelta(days=1)
     if not pending:
         return stale('NO_NEW_VERIFIED_MARKET_SESSION')
-    totals = {t:dict(v) for t,v in stocks.items()}
-    raw_fields = ('ForeignBuy','ForeignSell','ForeignDealerBuy','ForeignDealerSell',
-                  'TrustBuy','TrustSell','DealerProprietaryBuy','DealerProprietarySell',
-                  'DealerHedgeBuy','DealerHedgeSell')
-    increments = 0
+    # A later receipt gap invalidates the whole fold. Check all receipts
+    # before parsing any daily CSVs, without advancing the frozen summary.
+    verified_days = []
     for trade_day in pending:
         folder = root/'eod'/trade_day.replace('-','')
         status = load(folder/'status.json') or {}
@@ -151,10 +149,24 @@ def fold_verified_original_eod(root, day, mother, stocks):
                 receipt.get('second_mother') is False and
                 set(receipt.get('promoted_legs') or ()) == {'price','institutional','margin'}):
             return stale('GAP_OR_UNVERIFIED_CANONICAL_DAY:'+trade_day)
+        # Physical promotion can pass while formal release is still pending.
+        # A later ingest may reset downstream_ready without a new receipt.
+        for evidence in (status, receipt):
+            if (evidence.get('formal_daily_close_ready', True) is not True or
+                    str(evidence.get('full_gate_status', '')).startswith('PENDING')):
+                return stale('FORMAL_RELEASE_NOT_CONFIRMED:'+trade_day)
         hashes = receipt.get('promoted_leg_sha256') or {}
         if any(hashes.get(leg)!=status.get(leg+'_sha256') or not hashes.get(leg)
                for leg in ('price','institutional','margin')):
             return stale('ORIGINAL_EOD_LEG_HASH_MISMATCH:'+trade_day)
+        verified_days.append((trade_day, folder, status))
+
+    totals = {t:dict(v) for t,v in stocks.items()}
+    raw_fields = ('ForeignBuy','ForeignSell','ForeignDealerBuy','ForeignDealerSell',
+                  'TrustBuy','TrustSell','DealerProprietaryBuy','DealerProprietarySell',
+                  'DealerHedgeBuy','DealerHedgeSell')
+    increments = 0
+    for trade_day, folder, status in verified_days:
         # Read the original published bytes, not any new vendor endpoint.
         def rows_for(leg):
             paths = sorted(folder.glob(leg+'_[1-9].csv'))
@@ -806,6 +818,18 @@ def card_evidence(root, market_day, cutoff):
     return dates, eod, card_tdcc(root, market_day, cutoff), calendar_sha
 
 
+def receipt_block(mother):
+    """Only print known receipt codes and dates, never file errors or rows."""
+    code, _, day = str(mother.get('reason', '')).partition(':')
+    if code not in ('GAP_OR_UNVERIFIED_CANONICAL_DAY', 'ORIGINAL_EOD_LEG_HASH_MISMATCH',
+                    'FORMAL_RELEASE_NOT_CONFIRMED'):
+        return None
+    try:
+        return {'code': code, 'day': date.fromisoformat(day).isoformat()}
+    except ValueError:
+        return None
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--root',type=Path,default=Path('.'))
@@ -820,6 +844,8 @@ def main():
     out.write_text(json.dumps(result,ensure_ascii=False,sort_keys=True,indent=2)+'\n',encoding='utf-8')
     out.with_suffix('.md').write_text(markdown(result),encoding='utf-8')
     print(json.dumps({'readiness':result['readiness'],'observed_eod_date':result.get('observed_eod_date'),
-       'mother_status':result['mother'].get('status')},ensure_ascii=False))
+       'mother_status':result['mother'].get('status'),
+       'mother_asof':result['mother'].get('asof'),
+       'receipt_block':receipt_block(result['mother'])},ensure_ascii=False))
 
 if __name__=='__main__':main()
