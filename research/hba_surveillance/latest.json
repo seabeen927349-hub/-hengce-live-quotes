@@ -6599,9 +6599,9 @@
       "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
       "expected_us_session": "2026-12-22",
       "observation_window": "ANYTIME_SOURCE_ONLY",
-      "observed_at_taipei": "2026-12-23T22:09:33.458595+08:00",
+      "observed_at_taipei": "2026-12-24T00:03:53.813018+08:00",
       "preopen_forecast_authority": false,
-      "source_observation_sha256": "6cc7918ffa20b3f1d9df54ec4550144eb96793d2ab1c754a238139549ae3cb81",
+      "source_observation_sha256": "4284f4727f85c97921e92f1f06082d4b974113f1f806d31785e585eefbf14701",
       "sox": {
         "change_pct": -4.5724,
         "latest_close": 9662.63516493768,
@@ -6621,9 +6621,9 @@
       "data_role": "OFFICIAL_INDEX_EOD_OBSERVATION_NO_TRADING_OR_FORECAST_AUTHORITY",
       "expected_us_session": "2026-12-22",
       "observation_window": "ANYTIME_SOURCE_ONLY",
-      "observed_at_taipei": "2026-12-23T22:09:33.458595+08:00",
+      "observed_at_taipei": "2026-12-24T00:03:53.813018+08:00",
       "preopen_forecast_authority": false,
-      "source_observation_sha256": "6cc7918ffa20b3f1d9df54ec4550144eb96793d2ab1c754a238139549ae3cb81",
+      "source_observation_sha256": "4284f4727f85c97921e92f1f06082d4b974113f1f806d31785e585eefbf14701",
       "sox": {
         "change_pct": -4.5724,
         "latest_close": 9662.63516493768,
@@ -6689,6 +6689,6 @@
     "疑似症狀": 74,
     "行情確認（待人工評估）": 5
   },
-  "target_tw_date": "2026-12-23",
+  "target_tw_date": "2026-12-24",
   "total_candidates_before_limit": 168
 }
