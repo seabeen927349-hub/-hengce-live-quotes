@@ -123,6 +123,14 @@ def build(root, original, integrated, raw_hba_hash=None, raw_integrated_hash=Non
         return out
     if not isinstance(original,dict) or not isinstance(integrated,dict):
         out['missing_data'].append('原HBA或整合報告不存在／不可解析');return out
+    mother = integrated.get('mother') or {}
+    if mother.get('source_scope') == 'HBA_RESEARCH_GROSS_WITH_PINNED_HISTORICAL_INPUTS':
+        if not mother.get('research_only_inputs') or not mother.get('research_input_notice'):
+            out['missing_data'].append('HBA 研究替代驗證明細或限制說明缺失')
+            return out
+        out['research_only_inputs'] = mother['research_only_inputs']
+        out['research_input_notice'] = mother['research_input_notice']
+        out['decision_notes'].append(out['research_input_notice'])
     d=out['observed_eod_date']
     target=out['target_tw_date']
     if not isinstance(d,str) or not isinstance(target,str) or d>target or \
@@ -305,6 +313,8 @@ def markdown(obj):
        '', '**正式選股器：0套；沒有買賣訊號、下單或投資組合指令。**',
        '',f'資料依據：正式EOD {day}；集保最近兩週必須有原始憑證；最新收盤價不是盤中即時價。',
        '',f"研究報告狀態：**{obj.get('status')}**。此報告只提供人工研究優先度，沒有交易績效驗證。"]
+    if obj.get('research_input_notice'):
+        lines.extend(['', '> ' + obj['research_input_notice']])
     if obj['status']!='RESEARCH_ADVISORY_READY':
         lines += ['','資料未通過：'+('；'.join(obj['missing_data']) or '未知原因'),
                   '缺證據不填入「中性」、不建立候選名單。']
