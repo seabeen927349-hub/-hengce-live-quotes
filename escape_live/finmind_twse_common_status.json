@@ -25,7 +25,7 @@
     "status": "NO_COMPARABLE_CANDIDATES",
     "trading_authority": false
   },
-  "context_payload_sha256": "1a18d1f1698b3239291ac82245561cc474925fd6b4695bbc542df46626e5b566",
+  "context_payload_sha256": "c8d08cf291e7d67deb3c0617a62a09b30e6ae4f34d6b5f8e23ac8f5dd60117d0",
   "current_market_date_count": 1090,
   "current_market_date_observed": true,
   "current_market_date_ratio": 0.99908341,
@@ -41,14 +41,14 @@
   "formal_eod_authority": false,
   "formal_escape_authority": false,
   "formal_metric_authority": false,
-  "generated_at_taipei": "2026-12-23T10:24:37.334572+08:00",
+  "generated_at_taipei": "2026-12-23T10:35:42.147642+08:00",
   "healthy_transport": true,
   "inmemory_cross_source_audit": {
     "active_scope_count": 1091,
-    "comparison_completed_at_taipei": "2026-12-23T10:25:10.978159+08:00",
+    "comparison_completed_at_taipei": "2026-12-23T10:35:49.087910+08:00",
     "cross_source_candidate_count": 0,
     "finmind_current_day_count": 1090,
-    "finmind_response_received_at_taipei": "2026-12-23T10:24:38.232918+08:00",
+    "finmind_response_received_at_taipei": "2026-12-23T10:35:42.932024+08:00",
     "formal_eod_authority": false,
     "fully_independently_verified_count": 0,
     "mis_existing_scope_count": 0,
@@ -58,8 +58,8 @@
     "raw_vendor_rows_persisted": false,
     "reason_counts": {
       "FINMIND_NOT_TODAY": 1,
-      "FINMIND_STALE_TRADE_TIME": 436,
-      "SECOND_SOURCE_NOT_COLLECTED": 654
+      "FINMIND_STALE_TRADE_TIME": 497,
+      "SECOND_SOURCE_NOT_COLLECTED": 593
     },
     "role": "RESEARCH_INTRADAY_DIAGNOSTIC_ONLY",
     "schema": "HENGCE_FINMIND_IN_MEMORY_SAME_TICK_AUDIT_V1",
@@ -69,7 +69,7 @@
     "trading_authority": false
   },
   "intraday_metric_role": "PROVISIONAL_PRICE_LIQUIDITY_CONTEXT_ONLY",
-  "latest_source_timestamp": "2026-12-23 10:24:30.000000",
+  "latest_source_timestamp": "2026-12-23 10:35:40.000000",
   "metric_contract_sha256": "1d93c171b0b06d49eef19e0bf63e3b086fc366052d6bbc45516928c672f47281",
   "metric_unknown_count": 1,
   "metric_unknown_sample": [
@@ -98,9 +98,22 @@
   "trading_authority": false,
   "twse_common_master_count": 1091,
   "twse_master_report_date": "1151222",
-  "twse_mis_meta": {},
+  "twse_mis_meta": {
+    "current_date_target_count": 0,
+    "query_time": {
+      "sessionFromTime": "-1",
+      "sessionLatestTime": "-1",
+      "sessionStr": "UserSession",
+      "showChart": "False",
+      "stockInfo": "62340",
+      "stockInfoItem": "8354",
+      "sysDate": "20261223",
+      "sysTime": "10:35:49"
+    },
+    "target_match_count": 0
+  },
   "twse_mis_metric_values_used": false,
-  "twse_mis_secondary_session_status": "ERROR:TimeoutError:The read operation timed out",
+  "twse_mis_secondary_session_status": "PARTIAL_CURRENT_SESSION_CONTEXT",
   "twse_mis_session_unresolved_count": 1,
   "twse_mis_session_unresolved_sample": [
     "6674"
