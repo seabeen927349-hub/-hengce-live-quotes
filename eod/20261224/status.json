@@ -22,7 +22,6 @@
   "margin_rows": 1064,
   "margin_sha256": "bd345e5c9efee0045da58633b9603d580d20b8dce4d603f160c121fb94401507",
   "margin_source": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN",
-  "mother_pending_reason": "AVAILABLE_LEGS_REQUIRE_CANONICAL_MOTHER_PROMOTION",
   "available_legs": [
     "price",
     "institutional",
@@ -30,14 +29,10 @@
   ],
   "pending_legs": [],
   "error_legs": [],
-  "mother_status": "PENDING",
+  "mother_status": "COMPLETE",
   "mother_promotion_required": true,
-  "mother_pending_legs": [
-    "price",
-    "institutional",
-    "margin"
-  ],
-  "downstream_ready": false,
+  "mother_pending_legs": [],
+  "downstream_ready": true,
   "three_leg_complete": true,
   "formal_complete_day": true,
   "status": "COMPLETE",
@@ -61,5 +56,13 @@
       "sha256": "bd345e5c9efee0045da58633b9603d580d20b8dce4d603f160c121fb94401507"
     }
   ],
-  "updated_at_taipei": "2026-12-24T20:44:08.007909+08:00"
+  "updated_at_taipei": "2026-12-24T23:03:05.654776+08:00",
+  "mother_receipt": "receipts/mother.json",
+  "mother_sha256": "19f3c47d3c0269915af65fd43a476ea398c910e27a4c1fa4849e6efc9fa143f0",
+  "mother_latest_date": "2026-12-24",
+  "mother_promoted_legs": [
+    "price",
+    "institutional",
+    "margin"
+  ]
 }
