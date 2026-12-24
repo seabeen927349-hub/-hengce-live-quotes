@@ -41,11 +41,11 @@
       "unstarted": 243
     },
     "2026": {
-      "branch_rows": 77814803,
-      "complete": 234,
-      "expected": 236,
+      "branch_rows": 78057035,
+      "complete": 235,
+      "expected": 237,
       "remaining_traded_stock_days": 10,
-      "stock_days": 255129,
+      "stock_days": 256224,
       "unstarted": 0
     }
   },
@@ -53,7 +53,7 @@
   "focus": {
     "actionable_stock_days": 0,
     "excluded_retry_stock_days": 10,
-    "latest_trade_date": "2026-12-23",
+    "latest_trade_date": "2026-12-24",
     "queued_days": 0,
     "remaining_traded_stock_days": 10,
     "year": "2026"
@@ -64,11 +64,11 @@
     "BrokerID"
   ],
   "last_attempt": {
-    "added_branch_rows": 265426,
+    "added_branch_rows": 242232,
     "added_level_stock_days": 0,
     "added_traded_stock_days": 1092,
     "attempt": "1",
-    "checked_at": "2026-12-23T22:04:05.652430+08:00",
+    "checked_at": "2026-12-25T00:04:09.830678+08:00",
     "cron": "",
     "event": "workflow_dispatch",
     "history_paused": true,
@@ -80,12 +80,12 @@
     "price_levels_paused": true,
     "requests": 1092,
     "result": "DOWNLOADED",
-    "run_id": "51350201177",
+    "run_id": "51620135529",
     "watchdog": false
   },
-  "last_data_added_at": "2026-12-23T22:04:05.567847+08:00",
+  "last_data_added_at": "2026-12-25T00:04:09.755368+08:00",
   "model_authority": false,
-  "observed_at": "2026-12-23T22:04:05.638213+08:00",
+  "observed_at": "2026-12-25T00:04:09.820675+08:00",
   "price_levels": {
     "last_data_added_at": "2026-12-20T14:22:25.472714+08:00",
     "pilot_days": [
@@ -145,14 +145,14 @@
   "stop_reason": null,
   "totals": {
     "complete": false,
-    "downloaded_sessions": 234,
-    "expected_sessions": 1335,
-    "expected_stock_days": 1352124,
-    "expected_traded_stock_days": 1351036,
+    "downloaded_sessions": 235,
+    "expected_sessions": 1336,
+    "expected_stock_days": 1353219,
+    "expected_traded_stock_days": 1352128,
     "first": "2021-06-30",
-    "stock_branch_rows": 78141533,
-    "through": "2026-12-23",
-    "validated_traded_stock_days": 255885,
-    "verified_no_trade_stock_days": 177
+    "stock_branch_rows": 78383765,
+    "through": "2026-12-24",
+    "validated_traded_stock_days": 256977,
+    "verified_no_trade_stock_days": 180
   }
 }
