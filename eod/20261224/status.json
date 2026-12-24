@@ -56,7 +56,7 @@
   "market_state_finmind_shadow_blocks_core_three_leg_or_mother": false,
   "market_state_finmind_shadow_formal_classifier_mutated": false,
   "market_state_finmind_shadow_model_authority_created": false,
-  "market_state_finmind_shadow_observed_at_taipei": "2026-12-25T00:01:22.082922+08:00",
+  "market_state_finmind_shadow_observed_at_taipei": "2026-12-25T04:31:11.391035+08:00",
   "market_state_finmind_shadow_receipt": "receipts/market_state_finmind_shadow.json",
   "market_state_finmind_shadow_status": "SKIP_NO_HISTORICAL_REALTIME_SNAPSHOT",
   "market_state_finmind_shadow_trading_authority_created": false,
@@ -87,5 +87,5 @@
   "system": "HENGCE",
   "target_date": "2026-12-24",
   "three_leg_complete": true,
-  "updated_at_taipei": "2026-12-25T00:01:21.835522+08:00"
+  "updated_at_taipei": "2026-12-25T04:31:11.181099+08:00"
 }
