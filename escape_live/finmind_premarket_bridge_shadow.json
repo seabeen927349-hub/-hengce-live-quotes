@@ -1,20 +1,20 @@
 {
-  "asof_taipei": "2026-12-24T08:32:13.375941+08:00",
+  "asof_taipei": "2026-12-24T09:27:23.185088+08:00",
   "escape_formal_state": "UNVERIFIED_NO_FRESH_CANONICAL_PACKET",
   "finmind": {
-    "canonical_previous_twse_date": "2026-12-23",
-    "context_digest": "a52f13f6d3830d54e78a6b8a9fd2d845193a5ccdbbe075b3a4e2313d32449214",
+    "canonical_previous_twse_date": "2026-12-24",
+    "context_digest": "4012b0a3f94314eff8cfe72c1631f5fd42d2a5d103bad323c435da9eb5cedfef",
     "current_session_coverage": 0.99908341,
-    "data_role": "PREVIOUS_COMPLETED_TW_SESSION",
+    "data_role": "CURRENT_INTRADAY_OBSERVATION",
     "existing_transport": "taiwan_stock_tick_snapshot",
-    "generated_at_taipei": "2026-12-23T11:22:24.756359+08:00",
-    "latest_source_taipei": "2026-12-23T11:22:20+08:00",
+    "generated_at_taipei": "2026-12-24T09:25:58.386878+08:00",
+    "latest_source_taipei": "2026-12-24T09:25:50+08:00",
     "metric_contract_sha256": "1d93c171b0b06d49eef19e0bf63e3b086fc366052d6bbc45516928c672f47281",
-    "monitor_digest": "926bd7c3bb59c20cf805f80ef142968b5434c607f4fdbb97da4b5ef1d197ba31",
+    "monitor_digest": "8120d8d6bc7c750ea059da7d65c4063329c7646aa13526f8663cf62716ceb0e1",
     "observed_count": 1090,
     "required_count": 1091,
-    "source_market_date": "2026-12-23",
-    "status_digest": "6a655b45a8cf90aa961f3f6fb1df71f402f2faff581119b4855dd70980721e91",
+    "source_market_date": "2026-12-24",
+    "status_digest": "7b791b01df9f26943a1f2092e8a685159c813ff4a6f92199c625bb78f5506874",
     "unknown_count": 1
   },
   "governance": {
@@ -29,13 +29,13 @@
   },
   "macro_regime": "UNVERIFIED_NO_FRESH_CANONICAL_PACKET",
   "observed_breadth": {
-    "advancer_share_directional": 0.21187308,
-    "advancers": 207,
-    "decliners": 770,
-    "equal_weight_change_rate_vendor_units": -1.47505505,
+    "advancer_share_directional": 0.53140097,
+    "advancers": 440,
+    "decliners": 388,
+    "equal_weight_change_rate_vendor_units": 0.07347706,
     "interpretation": "Historical session observations, NOT future fund flows or formal Escape metrics.",
-    "unchanged": 113,
-    "vendor_turnover_units": 405658320590.0
+    "unchanged": 262,
+    "vendor_turnover_units": 140704226300.0
   },
   "premarket_forecast": {
     "expected_gap_log_pct": null,
