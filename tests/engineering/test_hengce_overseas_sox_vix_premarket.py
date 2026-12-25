@@ -8,6 +8,8 @@ import sys
 import unittest
 from pathlib import Path
 from zoneinfo import ZoneInfo
+# Discover the calendar-specific offline regressions in the existing PR check.
+from scripts.test_hengce_us_session_calendar import HolidaySessions
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"scripts"))
 from hengce_overseas_sox_vix_premarket_v1 import (
     build, nasdaq_rows, cboe_rows, vendor_url, canonical, COEFFICIENTS, CUTS, MODEL,
