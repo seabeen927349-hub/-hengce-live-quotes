@@ -157,7 +157,8 @@ def build(asof,tw_previous,sox,vix,sox_raw,vix_raw,url,*,vix_url=VIX_URL):
     prior=previous_us_session(expected)
     us_s=max((d for d in sox if d<=expected and is_us_session(d)),default=None)
     us_v=max((d for d in vix if d<=expected and is_us_session(d)),default=None)
-    details=(" sox="+str(us_s)+" vix="+str(us_v)+" expected="+str(expected))
+    common=max((d for d in set(sox)&set(vix) if d<=expected and is_us_session(d)),default=None)
+    details=(" sox="+str(us_s)+" vix="+str(us_v)+" common="+str(common)+" expected="+str(expected))
     if us_s!=us_v:
         raise ValueError("LATEST_US_SOURCE_SESSION_MISMATCH"+details)
     require(us_s==expected and us_v==expected,"LATEST_EXPECTED_US_EOD_NOT_VERIFIED"+details)
