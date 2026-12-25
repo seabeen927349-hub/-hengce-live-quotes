@@ -9,9 +9,9 @@ from collections import defaultdict
 from pathlib import Path
 from zoneinfo import ZoneInfo
 try:
-    from hengce_overseas_sox_vix_premarket_v1 import last_completed_us_weekday
+    from hengce_overseas_sox_vix_premarket_v1 import last_completed_us_weekday,previous_us_session,is_us_session
 except ModuleNotFoundError:
-    from scripts.hengce_overseas_sox_vix_premarket_v1 import last_completed_us_weekday
+    from scripts.hengce_overseas_sox_vix_premarket_v1 import last_completed_us_weekday,previous_us_session,is_us_session
 
 TZ=ZoneInfo('Asia/Taipei')
 SCOPE='HENGCE_HBA_SURVEILLANCE_RESEARCH_ONLY_V1'
@@ -106,11 +106,11 @@ def individual_overseas_sources(root,target,source_path="source_status_latest.js
         if anytime:
             expected=last_completed_us_weekday(stamp)
             if (window!='ANYTIME_SOURCE_ONLY' or
-                x.get('expected_us_session_basis')!='US_EASTERN_1600_WEEKDAY_CLOCK_ONLY' or
+                x.get('expected_us_session_basis') not in ('US_EASTERN_1600_WEEKDAY_CLOCK_ONLY','US_EASTERN_1600_TRADING_CALENDAR_V1') or
                 x.get('composite_readiness')!='ANYTIME_SOURCE_ONLY_NO_PREOPEN_FORECAST' or
                 x.get('reference_prev_tw_date') is not None):return None
         else:
-            expected=target_day-dt.timedelta(days=3 if target_day.weekday()==0 else 1)
+            expected=previous_us_session(target_day)
             if (window not in ('PREOPEN_SOURCE_ONLY','POST_OPEN_SOURCE_ONLY') or
                 ((window=='PREOPEN_SOURCE_ONLY')!=(stamp.hour<9)) or
                 (source_path=='source_status_postopen_latest.json')!=(window=='POST_OPEN_SOURCE_ONLY')):return None
@@ -135,8 +135,10 @@ def individual_overseas_sources(root,target,source_path="source_status_latest.js
             close is None or close<=0 or old_close is None or old_close<=0):
             return None
         try:
-            if not(dt.date.fromisoformat(prior)<dt.date.fromisoformat(latest)<target_day):return None
-            if anytime and dt.date.fromisoformat(latest)>expected:return None
+            actual=dt.date.fromisoformat(latest)
+            base=dt.date.fromisoformat(prior)
+            if not(is_us_session(actual) and actual<=expected and actual<target_day
+                   and base==previous_us_session(actual)):return None
         except ValueError:return None
         status='當期已更新' if latest==expected.isoformat() else '官方資料待更新'
         result[key]={'latest_us_session':latest,'latest_close':close,
@@ -172,6 +174,14 @@ def env(root,target):
       a.get('latest_us_session')==b.get('latest_us_session')==x.get('latest_us_session') and
       all(isinstance(s.get('raw_sha256'),str) and len(s['raw_sha256'])==64 for s in (a,b)) and
       x.get('trading_authority') is False and x.get('capital_authority') is False)
+    # Independent consumer validation: a valid hash cannot make a stale
+    # or non-session US close current.
+    try:
+        expected=previous_us_session(dt.date.fromisoformat(target))
+        base=previous_us_session(expected).isoformat()
+        verified=verified and x.get('latest_us_session')==expected.isoformat() and (
+            x.get('base_us_session')==a.get('prior_us_session')==b.get('prior_us_session')==base)
+    except (TypeError, ValueError):verified=False
     original=x.copy();claimed=original.pop('packet_sha256',None)
     if not verified or claimed!=stable_hash(original):
         result['reason']='SOX/VIX 來源或封包 SHA 不符';return result
