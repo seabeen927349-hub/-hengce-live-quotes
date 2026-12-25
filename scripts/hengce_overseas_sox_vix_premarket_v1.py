@@ -31,6 +31,39 @@ COEFFICIENTS=(0.041642424724208524,0.15095610356018835,-0.0036574564504370257)
 CUTS=(-0.19055541322518293,0.0000503213262588,0.12993431163319522,0.32424484685128574)
 LABELS=("強烈偏空","偏空","中性","偏多","強烈偏多")
 
+# Common US cash-index session dates, checked against the published Nasdaq
+# and Cboe 2026/2027 exchange schedules on 2026-12-25:
+# https://www.nasdaq.com/market-activity/stock-market-holiday-schedule
+# https://www.cboe.com/about/hours
+# 2025 exchange schedule and additional January 9 closure:
+# https://www.nasdaq.com/press-release/nyse-group-announces-2024-2025-and-2026-holiday-and-early-closings-calendar-2023-11
+# https://ir.nasdaq.com/news-releases/news-release-details/nasdaq-announces-closure-its-us-markets-honor-national-day-0
+# Add a verified year/exception before use; unknown years fail closed.
+US_CALENDAR_YEARS={2025,2026,2027}
+US_CLOSED=frozenset(dt.date.fromisoformat(s) for s in """
+2025-01-01 2025-01-09 2025-01-20 2025-02-17 2025-04-18 2025-05-26
+2025-06-19 2025-07-04 2025-09-01 2025-11-27 2025-12-25
+2026-01-01 2026-01-19 2026-02-16 2026-04-03 2026-05-25 2026-06-19
+2026-07-03 2026-09-07 2026-11-26 2026-12-25
+2027-01-01 2027-01-18 2027-02-15 2027-03-26 2027-05-31 2027-06-18
+2027-07-05 2027-09-06 2027-11-25 2027-12-24
+""".split())
+
+
+def is_us_session(date):
+    return date.year in US_CALENDAR_YEARS and date.weekday()<5 and date not in US_CLOSED
+
+
+def previous_us_session(target):
+    """Last actual common session strictly before a Taipei market date."""
+    require(target.year in US_CALENDAR_YEARS,"US_CALENDAR_YEAR_UNVERIFIED")
+    date=target-dt.timedelta(days=1)
+    while date.year in US_CALENDAR_YEARS:
+        if is_us_session(date):return date
+        date-=dt.timedelta(days=1)
+    raise ValueError("US_CALENDAR_PREVIOUS_SESSION_UNVERIFIED")
+
+
 def require(ok,why):
     if not ok:
         raise ValueError(why)
@@ -118,29 +151,19 @@ def build(asof,tw_previous,sox,vix,sox_raw,vix_raw,url,*,vix_url=VIX_URL):
     require(target.weekday()<5 and now.hour<9,"NOT_TAIWAN_PREOPEN_WEEKDAY")
     prev=dt.date.fromisoformat(tw_previous)
     require(prev<target and (target-prev).days<=7,"STALE_PREVIOUS_TW_SESSION")
-    # Each official publisher can expose newer rows at different times.
-    # Select the latest *common* completed weekday, never mixing sessions.
-    # A common session older than the expected US EOD remains BLOCKED.
-    us_s=max((d for d in sox if d<target and d.weekday()<5),default=None)
-    us_v=max((d for d in vix if d<target and d.weekday()<5),default=None)
-    common=sorted(d for d in set(sox)&set(vix)
-                  if d<target and d.weekday()<5)
-    latest=common[-1] if common else None
-    details=(" sox="+str(us_s)+" vix="+str(us_v)+
-             " common="+str(latest))
-    require(latest is not None,"LATEST_US_SOURCE_SESSION_MISMATCH"+details)
-    # This strict gate deliberately rejects a vendor that has not published
-    # yesterday's US EOD. No stale prior-day fallback and no synthetic row.
-    expected=target-dt.timedelta(days=3 if target.weekday()==0 else 1)
-    if us_s!=us_v and latest<expected:
-        raise ValueError("LATEST_US_SOURCE_SESSION_MISMATCH"+
-                         details+" expected="+str(expected))
-    require(latest>=expected,"LATEST_EXPECTED_US_EOD_NOT_VERIFIED"+
-            details+" expected="+str(expected))
-    require((target-latest).days<=4,"STALE_OR_NONTRADING_US_SESSION")
-    require(len(common)>=2,"NO_TWO_ALIGNED_US_EOD_SESSIONS")
-    prior=common[-2]
-    require((latest-prior).days<=5,"PREVIOUS_US_SESSION_TOO_OLD")
+    # Require the actual previous session AND its consecutive base. A
+    # missing ordinary session cannot be substituted by an older close.
+    expected=previous_us_session(target)
+    prior=previous_us_session(expected)
+    us_s=max((d for d in sox if d<=expected and is_us_session(d)),default=None)
+    us_v=max((d for d in vix if d<=expected and is_us_session(d)),default=None)
+    common=max((d for d in set(sox)&set(vix) if d<=expected and is_us_session(d)),default=None)
+    details=(" sox="+str(us_s)+" vix="+str(us_v)+" common="+str(common)+" expected="+str(expected))
+    if us_s!=us_v:
+        raise ValueError("LATEST_US_SOURCE_SESSION_MISMATCH"+details)
+    require(us_s==expected and us_v==expected,"LATEST_EXPECTED_US_EOD_NOT_VERIFIED"+details)
+    require(prior in sox and prior in vix,"PREVIOUS_EXPECTED_US_EOD_NOT_VERIFIED "+str(prior))
+    latest=expected
     sa,sb=sox[latest],sox[prior];va,vb=vix[latest],vix[prior]
     logsox=100*math.log(sa/sb); logvix=100*math.log(va/vb)
     gap=COEFFICIENTS[0]+COEFFICIENTS[1]*logsox+COEFFICIENTS[2]*logvix
@@ -193,19 +216,17 @@ def vendor_url(target):
     return SOX_URL+"?startDate="+start+"&endDate="+end+"&timeOfDay=EOD"
 
 def last_completed_us_weekday(asof):
-    """Latest possible completed US stock close in NY wall clock.
+    """Calendar-aware US date; retain conservative 16:00 ET clock gate.
 
-    This is a weekday clock gate for *source observations*, not a certified
-    US exchange holiday calendar and NOT an official-publisher freshness
-    guarantee. The two vendors' actual sessions and publication lags always
-    remain separate.
+    Early-close days remain sessions, but no earlier publication is assumed.
+    The two vendors must still provide the exact actual EOD rows.
     """
     local=asof.astimezone(NEW_YORK)
+    require(local.year in US_CALENDAR_YEARS,"US_CALENDAR_YEAR_UNVERIFIED")
     close=dt.datetime.combine(local.date(),dt.time(16,0),NEW_YORK)
-    candidate=local.date() if local>=close else local.date()-dt.timedelta(days=1)
-    while candidate.weekday()>=5:
-        candidate-=dt.timedelta(days=1)
-    return candidate
+    if local>=close and is_us_session(local.date()):
+        return local.date()
+    return previous_us_session(local.date())
 
 
 def source_observation(asof,tw_previous,sox,vix,sox_raw,vix_raw,url,*,
@@ -221,7 +242,7 @@ def source_observation(asof,tw_previous,sox,vix,sox_raw,vix_raw,url,*,
     require(not(late_source_only and continuous_source_only),"SOURCE_OBSERVATION_MODE_CONFLICT")
     if continuous_source_only:
         # Pure source observations have no Taipei weekday/hour gate. The
-        # underlying US session MUST have completed by US/Eastern 16:00.
+        # actual US session MUST have completed by US/Eastern 16:00.
         previous_date=None
         expected=last_completed_us_weekday(asof)
     else:
@@ -235,13 +256,15 @@ def source_observation(asof,tw_previous,sox,vix,sox_raw,vix_raw,url,*,
         else:
             require(prev<target and (target-prev).days<=7,"STALE_PREVIOUS_TW_SESSION")
             previous_date=prev.isoformat()
-        expected=target-dt.timedelta(days=3 if target.weekday()==0 else 1)
+        expected=previous_us_session(target)
 
     def leg(symbol,publisher,url,rows,raw):
-        valid=sorted(d for d in rows if d.weekday()<5 and
-                     d<=(expected if continuous_source_only else target-dt.timedelta(days=1)))
+        valid=sorted(d for d in rows if is_us_session(d) and d<=expected)
         latest=valid[-1] if valid else None
-        prior=valid[-2] if len(valid)>=2 else None
+        prior=None
+        if latest is not None:
+            candidate=previous_us_session(latest)
+            if candidate in rows:prior=candidate
         return {"symbol":symbol,"publisher":publisher,"url":url,
                 "raw_sha256":sha(raw),"raw_bytes":len(raw),
                 "latest_us_session":latest.isoformat() if latest else None,
@@ -253,11 +276,10 @@ def source_observation(asof,tw_previous,sox,vix,sox_raw,vix_raw,url,*,
 
     a=leg("SOX","Nasdaq",url,sox,sox_raw)
     b=leg("VIX","Cboe",vix_url,vix,vix_raw)
-    common=sorted(d for d in set(sox)&set(vix)
-                  if d<target and d.weekday()<5)
+    prior_expected=previous_us_session(expected).isoformat()
     aligned=(a["source_status"]=="EXPECTED_US_EOD_PRESENT" and
              b["source_status"]=="EXPECTED_US_EOD_PRESENT" and
-             len(common)>=2 and common[-1]==expected)
+             a["prior_us_session"]==b["prior_us_session"]==prior_expected)
     result={"schema":"HENGCE_OVERSEAS_SOURCE_OBSERVATION_V1",
             "status":"OFFICIAL_SOURCES_OBSERVED_NO_MODEL_AUTHORITY",
             "target_tw_date":target.isoformat(),
@@ -266,9 +288,9 @@ def source_observation(asof,tw_previous,sox,vix,sox_raw,vix_raw,url,*,
             "observation_window":("ANYTIME_SOURCE_ONLY" if continuous_source_only
                                   else "POST_OPEN_SOURCE_ONLY" if late_source_only
                                   else "PREOPEN_SOURCE_ONLY"),
-            "expected_us_session_basis":("US_EASTERN_1600_WEEKDAY_CLOCK_ONLY"
+            "expected_us_session_basis":("US_EASTERN_1600_TRADING_CALENDAR_V1"
                                         if continuous_source_only else
-                                        "TAIPEI_PREMARKET_PREVIOUS_WEEKDAY"),
+                                        "TAIPEI_PREMARKET_PREVIOUS_US_SESSION_V1"),
             "expected_us_session":expected.isoformat(),
             "sources":{"sox":a,"vix":b},
             "composite_readiness":("ANYTIME_SOURCE_ONLY_NO_PREOPEN_FORECAST"
@@ -320,7 +342,7 @@ def get_vix_eod(expected):
         try:
             raw=fetch(endpoint)
             rows=cboe_rows(raw)
-            days=[d for d in rows if d<=expected and d.weekday()<5]
+            days=[d for d in rows if d<=expected and is_us_session(d)]
             latest=max(days) if days else dt.date(1900,1,1)
         except (OSError,ValueError,RuntimeError) as error:
             errors.append(endpoint+":"+type(error).__name__)
@@ -348,7 +370,7 @@ def produce(asof,previous,observations_out=None):
     for attempt in range(3):
         sr=fetch(url)
         current=dt.datetime.now(TAIPEI)
-        expected=current.date()-dt.timedelta(days=3 if current.weekday()==0 else 1)
+        expected=previous_us_session(current.date())
         vr,v,vix_url=get_vix_eod(expected)
         s=nasdaq_rows(sr)
         if observations_out is not None:
@@ -361,7 +383,8 @@ def produce(asof,previous,observations_out=None):
             return build(current,previous,s,v,sr,vr,url,vix_url=vix_url)
         except ValueError as error:
             if not str(error).startswith(("LATEST_US_SOURCE_SESSION_MISMATCH",
-                                          "LATEST_EXPECTED_US_EOD_NOT_VERIFIED")) or attempt==2:
+                                          "LATEST_EXPECTED_US_EOD_NOT_VERIFIED",
+                                          "PREVIOUS_EXPECTED_US_EOD_NOT_VERIFIED")) or attempt==2:
                 raise
             print(json.dumps({"status":"RETRY_SOURCE_SESSION","attempt":attempt+1,
                               "reason":str(error)},ensure_ascii=False),file=sys.stderr)
@@ -377,7 +400,7 @@ def main():
     if args.mode=="probe":
         url=vendor_url(dt.datetime.now(TAIPEI).date())
         sr=fetch(url)
-        expected=dt.datetime.now(TAIPEI).date()-dt.timedelta(days=1)
+        expected=previous_us_session(dt.datetime.now(TAIPEI).date())
         vr,v,vix_url=get_vix_eod(expected)
         s=nasdaq_rows(sr)
         z={"status":"SOURCE_PROBE_ONLY","sox_dates":[str(x) for x in sorted(s)[-3:]],
