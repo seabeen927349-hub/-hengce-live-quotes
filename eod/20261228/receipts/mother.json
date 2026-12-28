@@ -33,9 +33,9 @@
   "pending_legs": [],
   "prior_coordination_ledger_modified": false,
   "promoted_leg_sha256": {
-    "institutional": "c58c6ef44d26bb48cdc86c301e268b06c5ba74aadba9db3919e0b54f9350a445",
-    "margin": "e2d77c2116efba34c9db26c5be774e4d707e9affd50926246eb0946e2f240be1",
-    "price": "89b4ed9c03b9ad024bca6b70a5709dc9e743600eaea3168e462ea7f68f2b58c6"
+    "institutional": "5cb04cfd4bd2af95513a3d159c52b11ef6d30f7c59ec9c253bbbff02911f0e9f",
+    "margin": "f0dc1be5341a535a6b4d8147d2668b92179eedb1e3f23999eb34f9289b7473e2",
+    "price": "b3d9fddff969e9367005b53720a80cd3252c1e21d4c9ff046392752808c80b3b"
   },
   "promoted_legs": [
     "price",
