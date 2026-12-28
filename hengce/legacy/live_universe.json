@@ -1,10 +1,10 @@
 {
   "system": "HENGCE",
   "artifact": "LEGACY_LIVE_UNIVERSE",
-  "version": "HENGCE_TWSE_ELECTRONICS100_20261225",
-  "generated_at_taipei": "2026-12-25T15:04:03.266212+08:00",
-  "target_date": "2026-12-25",
-  "source_run_id": "HENGCE_TWSE_ELECTRONICS100_20261225",
+  "version": "HENGCE_TWSE_ELECTRONICS100_20261228",
+  "generated_at_taipei": "2026-12-28T15:29:14.331250+08:00",
+  "target_date": "2026-12-28",
+  "source_run_id": "HENGCE_TWSE_ELECTRONICS100_20261228",
   "policy": "TWSE_LISTED_ELECTRONICS_100_HARD_BIND",
   "scope": "TWSE_LISTED_ELECTRONICS_ONLY",
   "authority": "QUOTE_TRANSPORT_MEMBERSHIP_ONLY_NO_MODEL_RANKING_AUTHORITY",
@@ -1038,5 +1038,5 @@
       "reference_trade_value": 541490853.0
     }
   ],
-  "payload_sha256": "a04bf50e0a6023a0efa53affecaae15f573b521cc7f4ad88873556653eced451"
+  "payload_sha256": "abde7ccf45722fa58d84c6949ab4957bab145567707dd7e9d33447d744944711"
 }
