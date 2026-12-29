@@ -5,10 +5,13 @@
     "institutional",
     "margin"
   ],
+  "broker_detail_catalog": "HENGCE_CANONICAL/BROKER_FIFTH_LEG/index.json",
+  "broker_detail_date": "2026-12-29",
+  "broker_detail_same_vessel_path": "eod/20261229",
   "broker_hhi_blocks_core_three_leg_or_mother": false,
   "broker_hhi_capital_authority_created": false,
   "broker_hhi_date": "2026-12-29",
-  "broker_hhi_last_result": "SPONSOR_TWSE_RESEARCH_ONLY",
+  "broker_hhi_last_result": "ALREADY_COMPLETE_IMMUTABLE",
   "broker_hhi_model_authority_created": false,
   "broker_hhi_receipt": "receipts/broker_hhi.json",
   "broker_hhi_rows": 1093,
@@ -41,7 +44,7 @@
     },
     {
       "leg": "margin",
-      "result": "PROMOTED",
+      "result": "ALREADY_COMPLETE",
       "rows": 1064,
       "sha256": "fa4cb02132f1c119d5c8c27161c0732c7488ce947f245a395a8a6d8fcc39ae5e"
     }
@@ -51,6 +54,16 @@
   "margin_sha256": "fa4cb02132f1c119d5c8c27161c0732c7488ce947f245a395a8a6d8fcc39ae5e",
   "margin_source": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN",
   "margin_status": "COMPLETE",
+  "market_state_finmind_context_status": "NOT_ATTACHED_CURRENT_RUN",
+  "market_state_finmind_market_scope_definition": "TWSE_CURRENT_LISTED_ORDINARY_EQUITIES_ONLY_EXCLUDES_TPEX_AND_EMERGING",
+  "market_state_finmind_primary_scope": "twse_all_listed_equities",
+  "market_state_finmind_shadow_blocks_core_three_leg_or_mother": false,
+  "market_state_finmind_shadow_formal_classifier_mutated": false,
+  "market_state_finmind_shadow_model_authority_created": false,
+  "market_state_finmind_shadow_observed_at_taipei": "2026-12-30T05:46:57.781884+08:00",
+  "market_state_finmind_shadow_receipt": "receipts/market_state_finmind_shadow.json",
+  "market_state_finmind_shadow_status": "SKIP_NO_HISTORICAL_REALTIME_SNAPSHOT",
+  "market_state_finmind_shadow_trading_authority_created": false,
   "model_authority_created": false,
   "mother_latest_date": "2026-12-29",
   "mother_pending_legs": [],
@@ -78,5 +91,5 @@
   "system": "HENGCE",
   "target_date": "2026-12-29",
   "three_leg_complete": true,
-  "updated_at_taipei": "2026-12-29T22:06:40.294162+08:00"
+  "updated_at_taipei": "2026-12-30T05:46:57.571858+08:00"
 }
