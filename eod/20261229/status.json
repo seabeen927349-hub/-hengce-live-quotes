@@ -53,9 +53,23 @@
       "reason": "MARGIN_NOT_READY:很抱歉，沒有符合條件的資料"
     }
   ],
-  "updated_at_taipei": "2026-12-29T20:21:15.196657+08:00",
+  "updated_at_taipei": "2026-12-29T20:39:25.781940+08:00",
   "institutional_date": "2026-12-29",
   "institutional_rows": 1058,
   "institutional_sha256": "d4177961d48af5f49649b462d13ff6c8d1afd6a5d6e39a466ba9ba46bd3610fe",
-  "institutional_source": "https://www.twse.com.tw/rwd/zh/fund/T86"
+  "institutional_source": "https://www.twse.com.tw/rwd/zh/fund/T86",
+  "broker_hhi_status": "COMPLETE",
+  "broker_hhi_rows": 1093,
+  "broker_hhi_receipt": "receipts/broker_hhi.json",
+  "broker_hhi_sha256": "09c9cc892f4ce5690a9e61af5c3d5dbe2fadd942e325ac5fb18fc03a0f0097b8",
+  "broker_hhi_date": "2026-12-29",
+  "broker_hhi_source_revision_class": "FORWARD_COLLECTED_VENDOR_SNAPSHOT",
+  "broker_hhi_last_result": "SPONSOR_TWSE_RESEARCH_ONLY",
+  "data_vessel_governance": "ALL_NEW_DATA_ATTACH_TO_EXISTING_GOVERNED_HENGCE_VESSEL_NO_PARALLEL_COLLECTOR",
+  "parallel_universe": false,
+  "broker_hhi_blocks_core_three_leg_or_mother": false,
+  "broker_hhi_model_authority_created": false,
+  "broker_hhi_trading_authority_created": false,
+  "broker_hhi_capital_authority_created": false,
+  "broker_order_execution": false
 }
