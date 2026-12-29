@@ -12,23 +12,23 @@
   "price_rows": 1095,
   "price_sha256": "ac7fcd6bd8b2af545d2a77dc675e9c0fc22aa110fc1b374a38cb7f765f0c39e0",
   "price_source": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX",
-  "institutional_status": "PENDING",
-  "institutional_pending_reason": "INST_NOT_READY:很抱歉，沒有符合條件的資料!",
+  "institutional_status": "COMPLETE",
   "margin_status": "PENDING",
   "margin_pending_reason": "MARGIN_NOT_READY:很抱歉，沒有符合條件的資料",
   "mother_pending_reason": "AVAILABLE_LEGS_REQUIRE_CANONICAL_MOTHER_PROMOTION",
   "available_legs": [
-    "price"
+    "price",
+    "institutional"
   ],
   "pending_legs": [
-    "institutional",
     "margin"
   ],
   "error_legs": [],
   "mother_status": "PENDING",
   "mother_promotion_required": true,
   "mother_pending_legs": [
-    "price"
+    "price",
+    "institutional"
   ],
   "downstream_ready": false,
   "three_leg_complete": false,
@@ -37,14 +37,15 @@
   "last_run_results": [
     {
       "leg": "price",
-      "result": "PROMOTED",
+      "result": "ALREADY_COMPLETE",
       "rows": 1095,
       "sha256": "ac7fcd6bd8b2af545d2a77dc675e9c0fc22aa110fc1b374a38cb7f765f0c39e0"
     },
     {
       "leg": "institutional",
-      "result": "PENDING",
-      "reason": "INST_NOT_READY:很抱歉，沒有符合條件的資料!"
+      "result": "PROMOTED",
+      "rows": 1058,
+      "sha256": "d4177961d48af5f49649b462d13ff6c8d1afd6a5d6e39a466ba9ba46bd3610fe"
     },
     {
       "leg": "margin",
@@ -52,5 +53,9 @@
       "reason": "MARGIN_NOT_READY:很抱歉，沒有符合條件的資料"
     }
   ],
-  "updated_at_taipei": "2026-12-29T14:59:56.777115+08:00"
+  "updated_at_taipei": "2026-12-29T20:21:15.196657+08:00",
+  "institutional_date": "2026-12-29",
+  "institutional_rows": 1058,
+  "institutional_sha256": "d4177961d48af5f49649b462d13ff6c8d1afd6a5d6e39a466ba9ba46bd3610fe",
+  "institutional_source": "https://www.twse.com.tw/rwd/zh/fund/T86"
 }
