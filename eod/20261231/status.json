@@ -53,7 +53,7 @@
       "sha256": "91a7ce424ab41a2b1872d5a5b1fa8ee86d86f0492dabf2b21653ecd4b45e7b74"
     }
   ],
-  "updated_at_taipei": "2026-12-31T21:24:53.589690+08:00",
+  "updated_at_taipei": "2026-12-31T21:37:09.371221+08:00",
   "institutional_date": "2026-12-31",
   "institutional_rows": 1053,
   "institutional_sha256": "fc042e45bd9f2ac326c241f3a3b0672a1ec776ca216048d6d9ba99e1bc4deb34",
@@ -61,5 +61,19 @@
   "margin_date": "2026-12-31",
   "margin_rows": 1063,
   "margin_sha256": "91a7ce424ab41a2b1872d5a5b1fa8ee86d86f0492dabf2b21653ecd4b45e7b74",
-  "margin_source": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN"
+  "margin_source": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN",
+  "broker_hhi_status": "COMPLETE",
+  "broker_hhi_rows": 1080,
+  "broker_hhi_receipt": "receipts/broker_hhi.json",
+  "broker_hhi_sha256": "bd6a5057fd92ce37f91c5eaa4fd77da337aabc03a0fa70d69db9432ce42143f7",
+  "broker_hhi_date": "2026-12-31",
+  "broker_hhi_source_revision_class": "FORWARD_COLLECTED_VENDOR_SNAPSHOT",
+  "broker_hhi_last_result": "SPONSOR_TWSE_RESEARCH_ONLY",
+  "data_vessel_governance": "ALL_NEW_DATA_ATTACH_TO_EXISTING_GOVERNED_HENGCE_VESSEL_NO_PARALLEL_COLLECTOR",
+  "parallel_universe": false,
+  "broker_hhi_blocks_core_three_leg_or_mother": false,
+  "broker_hhi_model_authority_created": false,
+  "broker_hhi_trading_authority_created": false,
+  "broker_hhi_capital_authority_created": false,
+  "broker_order_execution": false
 }
